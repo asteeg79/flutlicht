@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-29T19:20:25.792Z",
+  "fetchedAt": "2026-11-30T01:26:43.967Z",
   "url": "https://api.openligadb.de/getmatchdata/bl1/2026",
   "phase": "season",
   "data": [
@@ -10525,8 +10525,8 @@
         "tla": null,
         "wikidataId": "Q104761"
       },
-      "lastUpdateDateTime": "2026-11-29T20:20:03.19",
-      "matchIsFinished": false,
+      "lastUpdateDateTime": "2026-11-29T21:24:56.217",
+      "matchIsFinished": true,
       "matchResults": [
         {
           "resultID": 131967,
@@ -10542,7 +10542,7 @@
           "resultID": 131968,
           "resultName": "Endergebnis",
           "pointsTeam1": 1,
-          "pointsTeam2": 0,
+          "pointsTeam2": 2,
           "resultOrderID": 2,
           "resultTypeID": 2,
           "resultTypeKind": "After90Minutes",
@@ -10558,6 +10558,32 @@
           "goalGetterID": 19605,
           "goalGetterName": "F. Nmecha",
           "scoringTeamId": 7,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        },
+        {
+          "goalID": 154308,
+          "scoreTeam1": 1,
+          "scoreTeam2": 1,
+          "matchMinute": 69,
+          "goalGetterID": 18331,
+          "goalGetterName": "P. Schick",
+          "scoringTeamId": 6,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        },
+        {
+          "goalID": 154309,
+          "scoreTeam1": 1,
+          "scoreTeam2": 2,
+          "matchMinute": 80,
+          "goalGetterID": 19677,
+          "goalGetterName": "E. Fernández",
+          "scoringTeamId": 6,
           "isPenalty": false,
           "isOwnGoal": false,
           "isOvertime": false,
