@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-04T06:04:24.131Z",
+  "fetchedAt": "2026-12-04T19:44:29.142Z",
   "url": "https://api.openligadb.de/getmatchdata/bl1/2026",
   "phase": "season",
   "data": [
@@ -10629,10 +10629,45 @@
         "tla": null,
         "wikidataId": "Q160532"
       },
-      "lastUpdateDateTime": "2026-11-20T12:03:48.8",
+      "lastUpdateDateTime": "2026-12-04T20:41:55.947",
       "matchIsFinished": false,
-      "matchResults": [],
-      "goals": [],
+      "matchResults": [
+        {
+          "resultID": 132216,
+          "resultName": "Halbzeit",
+          "pointsTeam1": 1,
+          "pointsTeam2": 0,
+          "resultOrderID": 1,
+          "resultTypeID": 1,
+          "resultTypeKind": "HalfTime",
+          "resultDescription": "Ergebnis nach Ende der ersten Halbzeit"
+        },
+        {
+          "resultID": 132217,
+          "resultName": "Endergebnis",
+          "pointsTeam1": 1,
+          "pointsTeam2": 0,
+          "resultOrderID": 2,
+          "resultTypeID": 2,
+          "resultTypeKind": "After90Minutes",
+          "resultDescription": "Ergebnis nach Ende der offiziellen Spielzeit"
+        }
+      ],
+      "goals": [
+        {
+          "goalID": 154717,
+          "scoreTeam1": 1,
+          "scoreTeam2": 0,
+          "matchMinute": 11,
+          "goalGetterID": 23135,
+          "goalGetterName": "M. Olise",
+          "scoringTeamId": 40,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        }
+      ],
       "location": {
         "locationID": 34,
         "locationCity": "München",
