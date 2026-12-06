@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-06T01:00:20.970Z",
+  "fetchedAt": "2026-12-06T14:30:28.893Z",
   "url": "https://api.openligadb.de/getmatchdata/bl1/2026",
   "phase": "season",
   "data": [
@@ -11227,7 +11227,7 @@
         "tla": null,
         "wikidataId": null
       },
-      "lastUpdateDateTime": "2026-12-05T20:24:55.453",
+      "lastUpdateDateTime": "2026-12-06T06:29:05.897",
       "matchIsFinished": true,
       "matchResults": [
         {
@@ -11270,8 +11270,8 @@
           "scoreTeam1": 1,
           "scoreTeam2": 1,
           "matchMinute": 29,
-          "goalGetterID": 925,
-          "goalGetterName": "Friend",
+          "goalGetterID": 23228,
+          "goalGetterName": "Marco Friedl",
           "scoringTeamId": 91,
           "isPenalty": false,
           "isOwnGoal": true,
@@ -11331,9 +11331,30 @@
         "tla": null,
         "wikidataId": "Q41420"
       },
-      "lastUpdateDateTime": "2026-11-20T12:06:44.767",
+      "lastUpdateDateTime": "2026-12-06T15:30:28.823",
       "matchIsFinished": false,
-      "matchResults": [],
+      "matchResults": [
+        {
+          "resultID": 132284,
+          "resultName": "Halbzeit",
+          "pointsTeam1": 0,
+          "pointsTeam2": 0,
+          "resultOrderID": 1,
+          "resultTypeID": 1,
+          "resultTypeKind": "HalfTime",
+          "resultDescription": "Ergebnis nach Ende der ersten Halbzeit"
+        },
+        {
+          "resultID": 132285,
+          "resultName": "Endergebnis",
+          "pointsTeam1": 0,
+          "pointsTeam2": 0,
+          "resultOrderID": 2,
+          "resultTypeID": 2,
+          "resultTypeKind": "After90Minutes",
+          "resultDescription": "Ergebnis nach Ende der offiziellen Spielzeit"
+        }
+      ],
       "goals": [],
       "location": {
         "locationID": 33,
