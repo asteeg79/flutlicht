@@ -21,5 +21,6 @@ trustPolicyExclude:
   - next-auth@5.0.0-beta.32
 # GHSA-g3hv-75wg-m249 (ReDoS in minimatch < 11.0.1): ESLint 10 und
 # typescript-eslint verlangen noch ^10. Entfernen, sobald sie minimatch 11 nutzen.
+# GHSA-cf2h-pxjq-68xw (quadratische Kompilierzeit in minimatch 11.0.0–11.0.6): >= 11.0.7.
 overrides:
-  minimatch: 11.0.4
+  minimatch: 11.0.7
