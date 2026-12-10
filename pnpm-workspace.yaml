@@ -23,4 +23,4 @@ trustPolicyExclude:
 # -3924-r96c-gp9w). ESLint und typescript-eslint verlangen nur ^11.0.5 bzw. ^11.0.1, pnpm behielte
 # deshalb eine alte Version im Lockfile. Entfernen, sobald kein Paket mehr unter 11.0.10 zulässt.
 overrides:
-  'minimatch@>=7.0.0 <11.0.10': ^11.0.10
+  "minimatch@>=7.0.0 <11.0.10": ^11.0.10
