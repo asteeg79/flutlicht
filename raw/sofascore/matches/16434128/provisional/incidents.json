@@ -1,0 +1,1979 @@
+{
+  "fetchedAt": "2026-12-11T22:09:29.936389Z",
+  "url": "https://www.sofascore.com/api/v1/event/16434128/incidents",
+  "phase": "provisional",
+  "data": {
+    "incidents": [
+      {
+        "text": "FT",
+        "homeScore": 1,
+        "awayScore": 3,
+        "isLive": false,
+        "time": 90,
+        "addedTime": 999,
+        "timeSeconds": 5400,
+        "incidentType": "period",
+        "reversedPeriodTime": 1,
+        "reversedPeriodTimeSeconds": 0,
+        "periodTimeSeconds": 2700
+      },
+      {
+        "length": 3,
+        "time": 90,
+        "addedTime": 0,
+        "incidentType": "injuryTime",
+        "reversedPeriodTime": 1
+      },
+      {
+        "player": {
+          "name": "Edin Džeko",
+          "slug": "edin-dzeko",
+          "shortName": "E. Džeko",
+          "position": "F",
+          "jerseyNumber": "10",
+          "height": 193,
+          "userCount": 33068,
+          "gender": "M",
+          "sofascoreId": "wq4-7km",
+          "id": 14990,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 511401600,
+          "proposedMarketValueRaw": {
+            "value": 905000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "إدين دجيكو",
+              "bn": "এডিন জেকো",
+              "hi": "एडिन जेको",
+              "ru": "Эдин Джеко"
+            },
+            "shortNameTranslation": {
+              "ar": "إ. دجيكو",
+              "bn": "ই. জেকো",
+              "hi": "ई. जेको",
+              "ru": "Э. Джеко"
+            }
+          }
+        },
+        "playerName": "Edin Džeko",
+        "reason": "Foul",
+        "rescinded": false,
+        "id": 126174673,
+        "time": 85,
+        "isHome": false,
+        "incidentClass": "yellow",
+        "incidentType": "card",
+        "reversedPeriodTime": 6
+      },
+      {
+        "playerIn": {
+          "name": "Albert Sambi Lokonga",
+          "firstName": "Albert",
+          "lastName": "Sambi Lokonga",
+          "slug": "albert-sambi-lokonga",
+          "shortName": "A. Sambi Lokonga",
+          "position": "M",
+          "jerseyNumber": "6",
+          "height": 183,
+          "userCount": 3014,
+          "gender": "M",
+          "sofascoreId": "qqc-jgp",
+          "id": 901892,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 940550400,
+          "proposedMarketValueRaw": {
+            "value": 12400000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "ألبرت سامبي لوكونغا",
+              "bn": "আলবার্ট সাম্বি লোকোঙ্গা",
+              "hi": "अल्बर्ट साम्बी लोकोंगा",
+              "ru": "Альберт Самби Локонга"
+            },
+            "shortNameTranslation": {
+              "ar": "أ. لوكونغا",
+              "bn": "এ. এস. লোকঙ্গা",
+              "hi": "ए.एस. लोकोंगा",
+              "ru": "А. Локонга"
+            }
+          }
+        },
+        "playerOut": {
+          "name": "Sebastiaan Bornauw",
+          "firstName": "Sebastiaan",
+          "lastName": "Bornauw",
+          "slug": "sebastiaan-bornauw",
+          "shortName": "S. Bornauw",
+          "position": "D",
+          "jerseyNumber": "33",
+          "height": 190,
+          "userCount": 914,
+          "gender": "M",
+          "sofascoreId": "x3j-kit",
+          "id": 826167,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 922060800,
+          "proposedMarketValueRaw": {
+            "value": 5800000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سيباستيان بورنوا",
+              "bn": "সেবাস্তিয়ান বোর্নাউ",
+              "hi": "सेबेस्टियन बोर्नौ",
+              "ru": "Себастьян Борнау"
+            },
+            "shortNameTranslation": {
+              "ar": "س. بورنوا",
+              "bn": "এস. বোর্নাউ",
+              "hi": "एस. बोर्नौ",
+              "ru": "С. Борнау"
+            }
+          }
+        },
+        "id": 127581511,
+        "time": 84,
+        "injury": false,
+        "isHome": true,
+        "incidentClass": "regular",
+        "incidentType": "substitution",
+        "reversedPeriodTime": 7
+      },
+      {
+        "playerIn": {
+          "name": "Jannes von Diczelski",
+          "firstName": "Jannes von Diczelski",
+          "slug": "jannes-von-diczelski",
+          "shortName": "J. v. Diczelski",
+          "position": "F",
+          "jerseyNumber": "47",
+          "height": 169,
+          "userCount": 33,
+          "gender": "M",
+          "sofascoreId": "f7m-xjw",
+          "id": 2437638,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 1231200000,
+          "proposedMarketValueRaw": {
+            "value": 82000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "يانيس فون ديتزيلسكي",
+              "ru": "Яннес фон Дицельский"
+            },
+            "shortNameTranslation": {
+              "ar": "ي. ديتزيلسكي",
+              "ru": "Я. Дицельский"
+            }
+          }
+        },
+        "playerOut": {
+          "name": "Alexander Røssing-Lelesiit",
+          "firstName": "Alexander Røssing-Lelesiit",
+          "slug": "alexander-rossing-lelesiit",
+          "shortName": "A. Røssing-Lelesiit",
+          "position": "F",
+          "jerseyNumber": "38",
+          "height": 184,
+          "userCount": 706,
+          "gender": "M",
+          "sofascoreId": "nzt-hrm",
+          "id": 1862226,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 1169251200,
+          "proposedMarketValueRaw": {
+            "value": 4700000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "ألكسندر روسينغ-ليليسيت",
+              "ru": "Александр Рёссинг-Лелесит"
+            },
+            "shortNameTranslation": {
+              "ar": "أ. ليليسيت",
+              "ru": "А. Рёссинг-Лелесит"
+            }
+          }
+        },
+        "id": 127581510,
+        "time": 84,
+        "injury": false,
+        "isHome": true,
+        "incidentClass": "regular",
+        "incidentType": "substitution",
+        "reversedPeriodTime": 7
+      },
+      {
+        "homeScore": 1,
+        "awayScore": 3,
+        "player": {
+          "name": "Sebastiaan Bornauw",
+          "firstName": "Sebastiaan",
+          "lastName": "Bornauw",
+          "slug": "sebastiaan-bornauw",
+          "shortName": "S. Bornauw",
+          "position": "D",
+          "jerseyNumber": "33",
+          "height": 190,
+          "userCount": 914,
+          "gender": "M",
+          "sofascoreId": "x3j-kit",
+          "id": 826167,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 922060800,
+          "proposedMarketValueRaw": {
+            "value": 5800000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سيباستيان بورنوا",
+              "bn": "সেবাস্তিয়ান বোর্নাউ",
+              "hi": "सेबेस्टियन बोर्नौ",
+              "ru": "Себастьян Борнау"
+            },
+            "shortNameTranslation": {
+              "ar": "س. بورنوا",
+              "bn": "এস. বোর্নাউ",
+              "hi": "एस. बोर्नौ",
+              "ru": "С. Борнау"
+            }
+          }
+        },
+        "assist1": {
+          "name": "Fábio Vieira",
+          "firstName": "Fabio",
+          "lastName": "Vieira",
+          "slug": "fabio-vieira",
+          "shortName": "F. Vieira",
+          "position": "M",
+          "jerseyNumber": "20",
+          "height": 170,
+          "userCount": 7209,
+          "gender": "M",
+          "sofascoreId": "jjf-9tr",
+          "id": 904835,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 959644800,
+          "proposedMarketValueRaw": {
+            "value": 13900000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "فابيو فييرا",
+              "bn": "ফ্যাবিও ভিয়েরা",
+              "hi": "फैबियो विएरा",
+              "ru": "Фабио Виейра"
+            },
+            "shortNameTranslation": {
+              "ar": "ف. فييرا",
+              "bn": "এফ. ভিয়েরা",
+              "hi": "एफ. विएरा",
+              "ru": "Ф. Виейра"
+            }
+          }
+        },
+        "footballPassingNetworkAction": [
+          {
+            "player": {
+              "name": "Fábio Vieira",
+              "firstName": "Fabio",
+              "lastName": "Vieira",
+              "slug": "fabio-vieira",
+              "shortName": "F. Vieira",
+              "position": "M",
+              "jerseyNumber": "20",
+              "height": 170,
+              "userCount": 7209,
+              "gender": "M",
+              "sofascoreId": "jjf-9tr",
+              "id": 904835,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 959644800,
+              "proposedMarketValueRaw": {
+                "value": 13900000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "فابيو فييرا",
+                  "bn": "ফ্যাবিও ভিয়েরা",
+                  "hi": "फैबियो विएरा",
+                  "ru": "Фабио Виейра"
+                },
+                "shortNameTranslation": {
+                  "ar": "ف. فييرا",
+                  "bn": "এফ. ভিয়েরা",
+                  "hi": "एफ. विएरा",
+                  "ru": "Ф. Виейра"
+                }
+              }
+            },
+            "eventType": "cross",
+            "isAssist": true,
+            "time": 83,
+            "playerCoordinates": {
+              "x": 99.5,
+              "y": 0.5
+            },
+            "passEndCoordinates": {
+              "x": 96.5,
+              "y": 48.1
+            },
+            "isHome": true
+          },
+          {
+            "player": {
+              "name": "Sebastiaan Bornauw",
+              "firstName": "Sebastiaan",
+              "lastName": "Bornauw",
+              "slug": "sebastiaan-bornauw",
+              "shortName": "S. Bornauw",
+              "position": "D",
+              "jerseyNumber": "33",
+              "height": 190,
+              "userCount": 914,
+              "gender": "M",
+              "sofascoreId": "x3j-kit",
+              "id": 826167,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 922060800,
+              "proposedMarketValueRaw": {
+                "value": 5800000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "سيباستيان بورنوا",
+                  "bn": "সেবাস্তিয়ান বোর্নাউ",
+                  "hi": "सेबेस्टियन बोर्नौ",
+                  "ru": "Себастьян Борнау"
+                },
+                "shortNameTranslation": {
+                  "ar": "س. بورنوا",
+                  "bn": "এস. বোর্নাউ",
+                  "hi": "एस. बोर्नौ",
+                  "ru": "С. Борнау"
+                }
+              }
+            },
+            "eventType": "goal",
+            "bodyPart": "head",
+            "time": 83,
+            "playerCoordinates": {
+              "x": 96.5,
+              "y": 48.1
+            },
+            "gkCoordinates": {
+              "x": 98.2,
+              "y": 50.7
+            },
+            "goalShotCoordinates": {
+              "x": 100,
+              "y": 51
+            },
+            "goalMouthCoordinates": {
+              "x": 44.62,
+              "y": 87.33
+            },
+            "goalkeeper": {
+              "name": "Loris Karius",
+              "firstName": "Loris",
+              "lastName": "Karius",
+              "slug": "loris-karius",
+              "shortName": "L. Karius",
+              "position": "G",
+              "jerseyNumber": "1",
+              "height": 190,
+              "userCount": 2458,
+              "gender": "M",
+              "sofascoreId": "xqs-p4t",
+              "id": 174135,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 740707200,
+              "proposedMarketValueRaw": {
+                "value": 1200000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "لوريس كاريوس",
+                  "bn": "লরিস ক্যারিয়াস",
+                  "hi": "लोरिस केरियस",
+                  "ru": "Лорис Кариус"
+                },
+                "shortNameTranslation": {
+                  "ar": "ل. كاريوس",
+                  "bn": "এল. কারিয়াস",
+                  "hi": "एल. केरियस",
+                  "ru": "Л. Кариус"
+                }
+              }
+            },
+            "isHome": true,
+            "goalType": "regular",
+            "xg": 0.25662398338318,
+            "xgot": 0.58667093515396,
+            "situation": "corner",
+            "goalMouthLocation": "low-centre"
+          }
+        ],
+        "id": 373334811,
+        "time": 83,
+        "isHome": true,
+        "incidentClass": "regular",
+        "incidentType": "goal",
+        "reversedPeriodTime": 8
+      },
+      {
+        "playerIn": {
+          "name": "Adrian Gantenbein",
+          "firstName": "Adrian",
+          "lastName": "Gantenbein",
+          "slug": "adrian-gantenbein",
+          "shortName": "A. Gantenbein",
+          "position": "M",
+          "jerseyNumber": "17",
+          "height": 183,
+          "userCount": 197,
+          "gender": "M",
+          "sofascoreId": "ekm-r4w",
+          "id": 1046188,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 987552000,
+          "proposedMarketValueRaw": {
+            "value": 850000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "أدريان غانتنباين",
+              "ru": "Адриан Гантенбайн"
+            },
+            "shortNameTranslation": {
+              "ar": "أ. غانتنباين",
+              "ru": "А. Гантенбайн"
+            }
+          }
+        },
+        "playerOut": {
+          "name": "Robin Gosens",
+          "firstName": "Robin",
+          "lastName": "Gosens",
+          "slug": "robin-gosens",
+          "shortName": "R. Gosens",
+          "position": "D",
+          "jerseyNumber": "8",
+          "height": 183,
+          "userCount": 2574,
+          "gender": "M",
+          "sofascoreId": "pwu-k27",
+          "id": 377118,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 773366400,
+          "proposedMarketValueRaw": {
+            "value": 4099999,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "روبين غوسينس",
+              "bn": "রবিন গোসেনস",
+              "hi": "रॉबिन गोसेन्स",
+              "ru": "Робин Гозенс"
+            },
+            "shortNameTranslation": {
+              "ar": "ر. غوسينس",
+              "bn": "আর. গোসেনস",
+              "hi": "आर. गोसेन्स",
+              "ru": "Р. Гозенс"
+            }
+          }
+        },
+        "id": 127581501,
+        "time": 81,
+        "injury": false,
+        "isHome": false,
+        "incidentClass": "regular",
+        "incidentType": "substitution",
+        "reversedPeriodTime": 10
+      },
+      {
+        "playerIn": {
+          "name": "Janik Bachmann",
+          "firstName": "Janik",
+          "lastName": "Bachmann",
+          "slug": "janik-bachmann",
+          "shortName": "J. Bachmann",
+          "position": "M",
+          "jerseyNumber": "14",
+          "height": 196,
+          "userCount": 124,
+          "gender": "M",
+          "sofascoreId": "dri-3rf",
+          "id": 579254,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 831340800,
+          "proposedMarketValueRaw": {
+            "value": 450000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "يانيك باخمان",
+              "ru": "Яник Бахман"
+            },
+            "shortNameTranslation": {
+              "ar": "ي. باخمان",
+              "ru": "Я. Бахман"
+            }
+          }
+        },
+        "playerOut": {
+          "name": "Kenan Karaman",
+          "firstName": "Kenan",
+          "lastName": "Karaman",
+          "slug": "kenan-karaman",
+          "shortName": "K. Karaman",
+          "position": "F",
+          "jerseyNumber": "19",
+          "height": 189,
+          "userCount": 1196,
+          "gender": "M",
+          "sofascoreId": "im7-22e",
+          "id": 168943,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 762825600,
+          "proposedMarketValueRaw": {
+            "value": 1700000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "كينان كارامان",
+              "bn": "কেনান কারামান",
+              "hi": "केनान करमन",
+              "ru": "Кенан Караман"
+            },
+            "shortNameTranslation": {
+              "ar": "ك. كارامان",
+              "bn": "কে. কারামান",
+              "hi": "के. करमन",
+              "ru": "К. Караман"
+            }
+          }
+        },
+        "id": 127581463,
+        "time": 76,
+        "injury": false,
+        "isHome": false,
+        "incidentClass": "regular",
+        "incidentType": "substitution",
+        "reversedPeriodTime": 15
+      },
+      {
+        "playerIn": {
+          "name": "Timo Becker",
+          "firstName": "Timo",
+          "lastName": "Becker",
+          "slug": "timo-becker",
+          "shortName": "T. Becker",
+          "position": "D",
+          "jerseyNumber": "5",
+          "height": 186,
+          "userCount": 258,
+          "gender": "M",
+          "sofascoreId": "ihn-22e",
+          "id": 814735,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 859248000,
+          "proposedMarketValueRaw": {
+            "value": 1500000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "تيمو بيكر",
+              "bn": "টিমো বেকার",
+              "hi": "टिमो बेकर",
+              "ru": "Тимо Беккер"
+            },
+            "shortNameTranslation": {
+              "ar": "ت. بيكر",
+              "bn": "টি. বেকার",
+              "hi": "टी. बेकर",
+              "ru": "Т. Беккер"
+            }
+          }
+        },
+        "playerOut": {
+          "name": "Dejan Ljubičić",
+          "firstName": "Dejan",
+          "lastName": "Ljubicic",
+          "slug": "dejan-ljubicic",
+          "shortName": "D. Ljubičić",
+          "position": "M",
+          "jerseyNumber": "21",
+          "height": 186,
+          "userCount": 964,
+          "gender": "M",
+          "sofascoreId": "igv-mae",
+          "id": 869883,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 876268800,
+          "proposedMarketValueRaw": {
+            "value": 3300000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "ديان ليوبيسيتش",
+              "bn": "দেজান লুবিসিক",
+              "hi": "देजान लुबिसिक",
+              "ru": "Деян Любичич"
+            },
+            "shortNameTranslation": {
+              "ar": "د. ليوبيسيتش",
+              "bn": "ডি. লুবিসিচ",
+              "hi": "डी. लुबिसिक",
+              "ru": "Д. Любичич"
+            }
+          }
+        },
+        "id": 127581462,
+        "time": 76,
+        "injury": false,
+        "isHome": false,
+        "incidentClass": "regular",
+        "incidentType": "substitution",
+        "reversedPeriodTime": 15
+      },
+      {
+        "playerIn": {
+          "name": "Edin Džeko",
+          "slug": "edin-dzeko",
+          "shortName": "E. Džeko",
+          "position": "F",
+          "jerseyNumber": "10",
+          "height": 193,
+          "userCount": 33068,
+          "gender": "M",
+          "sofascoreId": "wq4-7km",
+          "id": 14990,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 511401600,
+          "proposedMarketValueRaw": {
+            "value": 905000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "إدين دجيكو",
+              "bn": "এডিন জেকো",
+              "hi": "एडिन जेको",
+              "ru": "Эдин Джеко"
+            },
+            "shortNameTranslation": {
+              "ar": "إ. دجيكو",
+              "bn": "ই. জেকো",
+              "hi": "ई. जेको",
+              "ru": "Э. Джеко"
+            }
+          }
+        },
+        "playerOut": {
+          "name": "Moussa Sylla",
+          "firstName": "Moussa",
+          "lastName": "Sylla",
+          "slug": "moussa-sylla",
+          "shortName": "M. Sylla",
+          "position": "F",
+          "jerseyNumber": "9",
+          "height": 181,
+          "userCount": 2580,
+          "gender": "M",
+          "sofascoreId": "hyy-69c",
+          "id": 861980,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 943488000,
+          "proposedMarketValueRaw": {
+            "value": 5200000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "موسى سيلا",
+              "bn": "মুসা সিল্লা",
+              "hi": "मूसा सिल्ला",
+              "ru": "Мусса Силла"
+            },
+            "shortNameTranslation": {
+              "ar": "م. سيلا",
+              "bn": "এম. সিল্লা",
+              "hi": "एम. सिल्ला",
+              "ru": "М. Силла"
+            }
+          }
+        },
+        "id": 127581453,
+        "time": 76,
+        "injury": false,
+        "isHome": false,
+        "incidentClass": "regular",
+        "incidentType": "substitution",
+        "reversedPeriodTime": 15
+      },
+      {
+        "player": {
+          "name": "Zakaria El Ouahdi",
+          "firstName": "",
+          "lastName": "",
+          "slug": "zakaria-el-ouahdi",
+          "shortName": "Z. E. Ouahdi",
+          "position": "D",
+          "jerseyNumber": "7",
+          "height": 172,
+          "userCount": 6553,
+          "gender": "M",
+          "sofascoreId": "fpy-7wx",
+          "id": 1134470,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 1009756800,
+          "proposedMarketValueRaw": {
+            "value": 13000000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "زكرياء الواحدي",
+              "ru": "Закария Эль Уахди"
+            },
+            "shortNameTranslation": {
+              "ar": "ز. الواحدي",
+              "ru": "З. Уахди"
+            }
+          }
+        },
+        "playerName": "Zakaria El Ouahdi",
+        "reason": "Foul",
+        "rescinded": false,
+        "id": 126174545,
+        "time": 69,
+        "isHome": true,
+        "incidentClass": "yellow",
+        "incidentType": "card",
+        "reversedPeriodTime": 22
+      },
+      {
+        "playerIn": {
+          "name": "Junior Adamu",
+          "firstName": "",
+          "lastName": "",
+          "slug": "chukwubuike-adamu",
+          "shortName": "J. Adamu",
+          "position": "F",
+          "jerseyNumber": "20",
+          "height": 183,
+          "userCount": 1227,
+          "gender": "M",
+          "sofascoreId": "wwt-jmk",
+          "id": 902381,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 991785600,
+          "proposedMarketValueRaw": {
+            "value": 1900000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "تشوكوبويكي أدامو",
+              "bn": "চুকউবুইকে আদামু",
+              "hi": "चुकुबुइके आदमू",
+              "ru": "Джуниор Адаму"
+            },
+            "shortNameTranslation": {
+              "ar": "ت. أدامو",
+              "bn": "সি. আদামু",
+              "hi": "सी. आदमू",
+              "ru": "Д. Адаму"
+            }
+          }
+        },
+        "playerOut": {
+          "name": "Hwang Hee-chan",
+          "firstName": "Hwang",
+          "lastName": "Hee-chan",
+          "slug": "hwang-hee-chan",
+          "shortName": "H. Hee-chan",
+          "position": "F",
+          "jerseyNumber": "7",
+          "height": 177,
+          "userCount": 6105,
+          "gender": "M",
+          "sofascoreId": "c2n-82g",
+          "id": 786186,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 822614400,
+          "proposedMarketValueRaw": {
+            "value": 2700000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "هوانغ هي-تشان",
+              "bn": "হি-চ্যান হোয়াং",
+              "hi": "ही-चान ह्वांग",
+              "ru": "Хван Хи Чан"
+            },
+            "shortNameTranslation": {
+              "ar": "هوانغ هي-تشان",
+              "bn": "এইচ. হোয়াং",
+              "hi": "एच. ह्वांग",
+              "ru": "Х. Хи Чан"
+            }
+          }
+        },
+        "id": 127581392,
+        "time": 65,
+        "injury": false,
+        "isHome": false,
+        "incidentClass": "regular",
+        "incidentType": "substitution",
+        "reversedPeriodTime": 26
+      },
+      {
+        "playerIn": {
+          "name": "Patson Daka",
+          "firstName": "",
+          "lastName": "",
+          "slug": "patson-daka",
+          "shortName": "P. Daka",
+          "position": "F",
+          "jerseyNumber": "27",
+          "height": 185,
+          "userCount": 18299,
+          "gender": "M",
+          "sofascoreId": "gc8-rwi",
+          "id": 865057,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 907891200,
+          "proposedMarketValueRaw": {
+            "value": 2900000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "باتسون داكا",
+              "bn": "প্যাটসন ডাকা",
+              "hi": "पैटसन डाका",
+              "ru": "Патсон Дака"
+            },
+            "shortNameTranslation": {
+              "ar": "ب. داكا",
+              "bn": "পি. ডাকা",
+              "hi": "पी. डाका",
+              "ru": "П. Дака"
+            }
+          }
+        },
+        "playerOut": {
+          "name": "Otto Stange",
+          "firstName": "Otto Stange",
+          "slug": "stange-otto",
+          "shortName": "O. Stange",
+          "position": "F",
+          "jerseyNumber": "19",
+          "height": 185,
+          "userCount": 874,
+          "gender": "M",
+          "sofascoreId": "xzk-wqu",
+          "id": 1568535,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 1170979200,
+          "proposedMarketValueRaw": {
+            "value": 5300000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "أوتو ستانجي",
+              "ru": "Отто Штанге"
+            },
+            "shortNameTranslation": {
+              "ar": "أ. ستانجي",
+              "ru": "О. Штанге"
+            }
+          }
+        },
+        "id": 127581391,
+        "time": 65,
+        "injury": false,
+        "isHome": true,
+        "incidentClass": "regular",
+        "incidentType": "substitution",
+        "reversedPeriodTime": 26
+      },
+      {
+        "playerIn": {
+          "name": "Terem Moffi",
+          "firstName": "Terem",
+          "lastName": "Moffi",
+          "slug": "terem-moffi",
+          "shortName": "T. Moffi",
+          "position": "F",
+          "jerseyNumber": "9",
+          "height": 188,
+          "userCount": 4490,
+          "gender": "M",
+          "sofascoreId": "hhg-qtc",
+          "id": 894396,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 927590400,
+          "proposedMarketValueRaw": {
+            "value": 5200000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "تيريم موفي",
+              "bn": "টেরেম মফি",
+              "hi": "तेरेम मोफ़ी",
+              "ru": "Терем Мофи"
+            },
+            "shortNameTranslation": {
+              "ar": "ت. موفي",
+              "bn": "টি. মফি",
+              "hi": "टी. मोफ़ी",
+              "ru": "Т. Мофи"
+            }
+          }
+        },
+        "playerOut": {
+          "name": "Martin Adeline",
+          "firstName": "Martin Adeline",
+          "lastName": "",
+          "slug": "martin-adeline",
+          "shortName": "M. Adeline",
+          "position": "M",
+          "jerseyNumber": "5",
+          "height": 180,
+          "userCount": 683,
+          "gender": "M",
+          "sofascoreId": "g8v-6dh",
+          "id": 1158529,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 1070323200,
+          "proposedMarketValueRaw": {
+            "value": 7400000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "ميسيتش يو / ريدي واي",
+              "bn": "মার্টিন অ্যাডলাইন",
+              "hi": "मार्टिन एडिलीन",
+              "ru": "Мартин Аделин"
+            },
+            "shortNameTranslation": {
+              "ar": "م. واي",
+              "bn": "এম. অ্যাডলাইন",
+              "hi": "एम. एडिलीन",
+              "ru": "М. Аделин"
+            }
+          }
+        },
+        "id": 127581390,
+        "time": 65,
+        "injury": false,
+        "isHome": true,
+        "incidentClass": "regular",
+        "incidentType": "substitution",
+        "reversedPeriodTime": 26
+      },
+      {
+        "player": {
+          "name": "Dejan Ljubičić",
+          "firstName": "Dejan",
+          "lastName": "Ljubicic",
+          "slug": "dejan-ljubicic",
+          "shortName": "D. Ljubičić",
+          "position": "M",
+          "jerseyNumber": "21",
+          "height": 186,
+          "userCount": 964,
+          "gender": "M",
+          "sofascoreId": "igv-mae",
+          "id": 869883,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 876268800,
+          "proposedMarketValueRaw": {
+            "value": 3300000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "ديان ليوبيسيتش",
+              "bn": "দেজান লুবিসিক",
+              "hi": "देजान लुबिसिक",
+              "ru": "Деян Любичич"
+            },
+            "shortNameTranslation": {
+              "ar": "د. ليوبيسيتش",
+              "bn": "ডি. লুবিসিচ",
+              "hi": "डी. लुबिसिक",
+              "ru": "Д. Любичич"
+            }
+          }
+        },
+        "playerName": "Dejan Ljubičić",
+        "reason": "Foul",
+        "rescinded": false,
+        "id": 126174524,
+        "time": 62,
+        "isHome": false,
+        "incidentClass": "yellow",
+        "incidentType": "card",
+        "reversedPeriodTime": 29
+      },
+      {
+        "text": "HT",
+        "homeScore": 0,
+        "awayScore": 3,
+        "isLive": false,
+        "time": 45,
+        "addedTime": 999,
+        "timeSeconds": 2700,
+        "incidentType": "period",
+        "reversedPeriodTime": 1,
+        "reversedPeriodTimeSeconds": 0,
+        "periodTimeSeconds": 2700
+      },
+      {
+        "homeScore": 0,
+        "awayScore": 3,
+        "player": {
+          "name": "Hwang Hee-chan",
+          "firstName": "Hwang",
+          "lastName": "Hee-chan",
+          "slug": "hwang-hee-chan",
+          "shortName": "H. Hee-chan",
+          "position": "F",
+          "jerseyNumber": "7",
+          "height": 177,
+          "userCount": 6105,
+          "gender": "M",
+          "sofascoreId": "c2n-82g",
+          "id": 786186,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 822614400,
+          "proposedMarketValueRaw": {
+            "value": 2700000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "هوانغ هي-تشان",
+              "bn": "হি-চ্যান হোয়াং",
+              "hi": "ही-चान ह्वांग",
+              "ru": "Хван Хи Чан"
+            },
+            "shortNameTranslation": {
+              "ar": "هوانغ هي-تشان",
+              "bn": "এইচ. হোয়াং",
+              "hi": "एच. ह्वांग",
+              "ru": "Х. Хи Чан"
+            }
+          }
+        },
+        "assist1": {
+          "name": "Soufiane El-Faouzi",
+          "firstName": "",
+          "lastName": "",
+          "slug": "soufian-el-faouzi",
+          "shortName": "S. El-Faouzi",
+          "position": "M",
+          "jerseyNumber": "23",
+          "height": 178,
+          "userCount": 3608,
+          "gender": "M",
+          "sofascoreId": "cej-usn",
+          "id": 1083338,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 1026518400,
+          "proposedMarketValueRaw": {
+            "value": 13000000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوفيان الفاوزي",
+              "ru": "Суфиан Эль-Фаузи"
+            },
+            "shortNameTranslation": {
+              "ar": "س. الفاوزي",
+              "ru": "С. Эль-Фаузи"
+            }
+          }
+        },
+        "footballPassingNetworkAction": [
+          {
+            "player": {
+              "name": "Hwang Hee-chan",
+              "firstName": "Hwang",
+              "lastName": "Hee-chan",
+              "slug": "hwang-hee-chan",
+              "shortName": "H. Hee-chan",
+              "position": "F",
+              "jerseyNumber": "7",
+              "height": 177,
+              "userCount": 6105,
+              "gender": "M",
+              "sofascoreId": "c2n-82g",
+              "id": 786186,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 822614400,
+              "proposedMarketValueRaw": {
+                "value": 2700000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "هوانغ هي-تشان",
+                  "bn": "হি-চ্যান হোয়াং",
+                  "hi": "ही-चान ह्वांग",
+                  "ru": "Хван Хи Чан"
+                },
+                "shortNameTranslation": {
+                  "ar": "هوانغ هي-تشان",
+                  "bn": "এইচ. হোয়াং",
+                  "hi": "एच. ह्वांग",
+                  "ru": "Х. Хи Чан"
+                }
+              }
+            },
+            "eventType": "goal",
+            "bodyPart": "right-foot",
+            "time": 45,
+            "playerCoordinates": {
+              "x": 10.6,
+              "y": 48
+            },
+            "gkCoordinates": {
+              "x": 4.9,
+              "y": 49.3
+            },
+            "goalShotCoordinates": {
+              "x": 0,
+              "y": 51.9
+            },
+            "goalMouthCoordinates": {
+              "x": 60.22,
+              "y": 58.83
+            },
+            "goalkeeper": {
+              "name": "Daniel Fernandes",
+              "firstName": "Daniel",
+              "lastName": "Fernandes",
+              "slug": "daniel-fernandes",
+              "shortName": "D. Fernandes",
+              "position": "G",
+              "jerseyNumber": "1",
+              "height": 188,
+              "userCount": 489,
+              "gender": "M",
+              "sofascoreId": "rue-spm",
+              "id": 113442,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 721612800,
+              "proposedMarketValueRaw": {
+                "value": 1300000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "دانيال فرنانديز",
+                  "bn": "ড্যানিয়েল হিউয়ার ফার্নান্ডেজ",
+                  "hi": "डैनियल ह्यूअर फर्नांडीस",
+                  "ru": "Даниэль Фернандес"
+                },
+                "shortNameTranslation": {
+                  "ar": "د. فرنانديز",
+                  "bn": "ডি. এইচ. ফার্নান্ডেজ",
+                  "hi": "डी.एच. फर्नांडीस",
+                  "ru": "Д. Фернандес"
+                }
+              }
+            },
+            "isHome": false,
+            "goalType": "regular",
+            "xg": 0.4017468392849,
+            "xgot": 0.68130630254745,
+            "situation": "assisted",
+            "goalMouthLocation": "high-right"
+          }
+        ],
+        "id": 373330039,
+        "time": 45,
+        "addedTime": 4,
+        "isHome": false,
+        "incidentClass": "regular",
+        "incidentType": "goal",
+        "reversedPeriodTime": 1
+      },
+      {
+        "length": 4,
+        "time": 45,
+        "addedTime": 0,
+        "incidentType": "injuryTime",
+        "reversedPeriodTime": 1
+      },
+      {
+        "player": {
+          "name": "Nicolás Capaldo",
+          "slug": "nicolas-capaldo",
+          "shortName": "N. Capaldo",
+          "position": "D",
+          "jerseyNumber": "24",
+          "height": 178,
+          "userCount": 1350,
+          "gender": "M",
+          "sofascoreId": "hii-qev",
+          "id": 973564,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 905731200,
+          "proposedMarketValueRaw": {
+            "value": 8400000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "نيكولاس كابالدو",
+              "bn": "নিকোলাস ক্যাপালডো",
+              "hi": "निकोलस कैपाल्डो",
+              "ru": "Николас Капальдо"
+            },
+            "shortNameTranslation": {
+              "ar": "ن. كابالدو",
+              "bn": "এন. ক্যাপালডো",
+              "hi": "एन. कैपाल्डो",
+              "ru": "Н. Капальдо"
+            }
+          }
+        },
+        "playerName": "Nicolás Capaldo",
+        "reason": "Argument",
+        "rescinded": false,
+        "id": 126174363,
+        "time": 31,
+        "isHome": true,
+        "incidentClass": "yellow",
+        "incidentType": "card",
+        "reversedPeriodTime": 15
+      },
+      {
+        "player": {
+          "name": "Martin Adeline",
+          "firstName": "Martin Adeline",
+          "lastName": "",
+          "slug": "martin-adeline",
+          "shortName": "M. Adeline",
+          "position": "M",
+          "jerseyNumber": "5",
+          "height": 180,
+          "userCount": 683,
+          "gender": "M",
+          "sofascoreId": "g8v-6dh",
+          "id": 1158529,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 1070323200,
+          "proposedMarketValueRaw": {
+            "value": 7400000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "ميسيتش يو / ريدي واي",
+              "bn": "মার্টিন অ্যাডলাইন",
+              "hi": "मार्टिन एडिलीन",
+              "ru": "Мартин Аделин"
+            },
+            "shortNameTranslation": {
+              "ar": "م. واي",
+              "bn": "এম. অ্যাডলাইন",
+              "hi": "एम. एडिलीन",
+              "ru": "М. Аделин"
+            }
+          }
+        },
+        "playerName": "Martin Adeline",
+        "reason": "Foul",
+        "rescinded": false,
+        "id": 126174362,
+        "time": 31,
+        "isHome": true,
+        "incidentClass": "yellow",
+        "incidentType": "card",
+        "reversedPeriodTime": 15
+      },
+      {
+        "homeScore": 0,
+        "awayScore": 2,
+        "player": {
+          "name": "Moussa Sylla",
+          "firstName": "Moussa",
+          "lastName": "Sylla",
+          "slug": "moussa-sylla",
+          "shortName": "M. Sylla",
+          "position": "F",
+          "jerseyNumber": "9",
+          "height": 181,
+          "userCount": 2580,
+          "gender": "M",
+          "sofascoreId": "hyy-69c",
+          "id": 861980,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 943488000,
+          "proposedMarketValueRaw": {
+            "value": 5200000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "موسى سيلا",
+              "bn": "মুসা সিল্লা",
+              "hi": "मूसा सिल्ला",
+              "ru": "Мусса Силла"
+            },
+            "shortNameTranslation": {
+              "ar": "م. سيلا",
+              "bn": "এম. সিল্লা",
+              "hi": "एम. सिल्ला",
+              "ru": "М. Силла"
+            }
+          }
+        },
+        "assist1": {
+          "name": "Robin Gosens",
+          "firstName": "Robin",
+          "lastName": "Gosens",
+          "slug": "robin-gosens",
+          "shortName": "R. Gosens",
+          "position": "D",
+          "jerseyNumber": "8",
+          "height": 183,
+          "userCount": 2574,
+          "gender": "M",
+          "sofascoreId": "pwu-k27",
+          "id": 377118,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 773366400,
+          "proposedMarketValueRaw": {
+            "value": 4099999,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "روبين غوسينس",
+              "bn": "রবিন গোসেনস",
+              "hi": "रॉबिन गोसेन्स",
+              "ru": "Робин Гозенс"
+            },
+            "shortNameTranslation": {
+              "ar": "ر. غوسينس",
+              "bn": "আর. গোসেনস",
+              "hi": "आर. गोसेन्स",
+              "ru": "Р. Гозенс"
+            }
+          }
+        },
+        "footballPassingNetworkAction": [
+          {
+            "player": {
+              "name": "Hasan Kuruçay",
+              "firstName": "Hasan",
+              "lastName": "Kurucay",
+              "slug": "kurucay-hassan",
+              "shortName": "H. Kuruçay",
+              "position": "D",
+              "jerseyNumber": "4",
+              "height": 187,
+              "userCount": 410,
+              "gender": "M",
+              "sofascoreId": "8i7-98w",
+              "id": 852096,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 872985600,
+              "proposedMarketValueRaw": {
+                "value": 2600000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "حسن كوروچاي",
+                  "ru": "Хасан Куручай"
+                },
+                "shortNameTranslation": {
+                  "ar": "ح. كوروچاي",
+                  "ru": "Х. Куручай"
+                }
+              }
+            },
+            "eventType": "pass",
+            "time": 11,
+            "playerCoordinates": {
+              "x": 37.7,
+              "y": 8.4
+            },
+            "passEndCoordinates": {
+              "x": 33.5,
+              "y": 19.9
+            },
+            "isHome": false
+          },
+          {
+            "player": {
+              "name": "Soufiane El-Faouzi",
+              "firstName": "",
+              "lastName": "",
+              "slug": "soufian-el-faouzi",
+              "shortName": "S. El-Faouzi",
+              "position": "M",
+              "jerseyNumber": "23",
+              "height": 178,
+              "userCount": 3608,
+              "gender": "M",
+              "sofascoreId": "cej-usn",
+              "id": 1083338,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 1026518400,
+              "proposedMarketValueRaw": {
+                "value": 13000000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "سوفيان الفاوزي",
+                  "ru": "Суфиан Эль-Фаузи"
+                },
+                "shortNameTranslation": {
+                  "ar": "س. الفاوزي",
+                  "ru": "С. Эль-Фаузи"
+                }
+              }
+            },
+            "eventType": "pass",
+            "time": 11,
+            "playerCoordinates": {
+              "x": 34.1,
+              "y": 17.8
+            },
+            "passEndCoordinates": {
+              "x": 37.8,
+              "y": 7.6
+            },
+            "isHome": false
+          },
+          {
+            "player": {
+              "name": "Hasan Kuruçay",
+              "firstName": "Hasan",
+              "lastName": "Kurucay",
+              "slug": "kurucay-hassan",
+              "shortName": "H. Kuruçay",
+              "position": "D",
+              "jerseyNumber": "4",
+              "height": 187,
+              "userCount": 410,
+              "gender": "M",
+              "sofascoreId": "8i7-98w",
+              "id": 852096,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 872985600,
+              "proposedMarketValueRaw": {
+                "value": 2600000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "حسن كوروچاي",
+                  "ru": "Хасан Куручай"
+                },
+                "shortNameTranslation": {
+                  "ar": "ح. كوروچاي",
+                  "ru": "Х. Куручай"
+                }
+              }
+            },
+            "eventType": "pass",
+            "time": 11,
+            "playerCoordinates": {
+              "x": 34.9,
+              "y": 11.2
+            },
+            "passEndCoordinates": {
+              "x": 20.2,
+              "y": 23.5
+            },
+            "isHome": false
+          },
+          {
+            "player": {
+              "name": "Robin Gosens",
+              "firstName": "Robin",
+              "lastName": "Gosens",
+              "slug": "robin-gosens",
+              "shortName": "R. Gosens",
+              "position": "D",
+              "jerseyNumber": "8",
+              "height": 183,
+              "userCount": 2574,
+              "gender": "M",
+              "sofascoreId": "pwu-k27",
+              "id": 377118,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 773366400,
+              "proposedMarketValueRaw": {
+                "value": 4099999,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "روبين غوسينس",
+                  "bn": "রবিন গোসেনস",
+                  "hi": "रॉबिन गोसेन्स",
+                  "ru": "Робин Гозенс"
+                },
+                "shortNameTranslation": {
+                  "ar": "ر. غوسينس",
+                  "bn": "আর. গোসেনস",
+                  "hi": "आर. गोसेन्स",
+                  "ru": "Р. Гозенс"
+                }
+              }
+            },
+            "eventType": "pass",
+            "isAssist": true,
+            "time": 11,
+            "playerCoordinates": {
+              "x": 20.3,
+              "y": 23.5
+            },
+            "passEndCoordinates": {
+              "x": 5,
+              "y": 54.9
+            },
+            "isHome": false
+          },
+          {
+            "player": {
+              "name": "Moussa Sylla",
+              "firstName": "Moussa",
+              "lastName": "Sylla",
+              "slug": "moussa-sylla",
+              "shortName": "M. Sylla",
+              "position": "F",
+              "jerseyNumber": "9",
+              "height": 181,
+              "userCount": 2580,
+              "gender": "M",
+              "sofascoreId": "hyy-69c",
+              "id": 861980,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 943488000,
+              "proposedMarketValueRaw": {
+                "value": 5200000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "موسى سيلا",
+                  "bn": "মুসা সিল্লা",
+                  "hi": "मूसा सिल्ला",
+                  "ru": "Мусса Силла"
+                },
+                "shortNameTranslation": {
+                  "ar": "م. سيلا",
+                  "bn": "এম. সিল্লা",
+                  "hi": "एम. सिल्ला",
+                  "ru": "М. Силла"
+                }
+              }
+            },
+            "eventType": "goal",
+            "bodyPart": "right-foot",
+            "time": 11,
+            "playerCoordinates": {
+              "x": 5,
+              "y": 54.9
+            },
+            "gkCoordinates": {
+              "x": 2.3,
+              "y": 53.1
+            },
+            "goalShotCoordinates": {
+              "x": 0,
+              "y": 53.5
+            },
+            "goalMouthCoordinates": {
+              "x": 68.82,
+              "y": 92.67
+            },
+            "goalkeeper": {
+              "name": "Daniel Fernandes",
+              "firstName": "Daniel",
+              "lastName": "Fernandes",
+              "slug": "daniel-fernandes",
+              "shortName": "D. Fernandes",
+              "position": "G",
+              "jerseyNumber": "1",
+              "height": 188,
+              "userCount": 489,
+              "gender": "M",
+              "sofascoreId": "rue-spm",
+              "id": 113442,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 721612800,
+              "proposedMarketValueRaw": {
+                "value": 1300000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "دانيال فرنانديز",
+                  "bn": "ড্যানিয়েল হিউয়ার ফার্নান্ডেজ",
+                  "hi": "डैनियल ह्यूअर फर्नांडीस",
+                  "ru": "Даниэль Фернандес"
+                },
+                "shortNameTranslation": {
+                  "ar": "د. فرنانديز",
+                  "bn": "ডি. এইচ. ফার্নান্ডেজ",
+                  "hi": "डी.एच. फर्नांडीस",
+                  "ru": "Д. Фернандес"
+                }
+              }
+            },
+            "isHome": false,
+            "goalType": "regular",
+            "xg": 0.36283403635025,
+            "xgot": 0.51012688875198,
+            "situation": "assisted",
+            "goalMouthLocation": "low-right"
+          }
+        ],
+        "id": 373325771,
+        "time": 11,
+        "isHome": false,
+        "incidentClass": "regular",
+        "incidentType": "goal",
+        "reversedPeriodTime": 35
+      },
+      {
+        "homeScore": 0,
+        "awayScore": 1,
+        "player": {
+          "name": "Kenan Karaman",
+          "firstName": "Kenan",
+          "lastName": "Karaman",
+          "slug": "kenan-karaman",
+          "shortName": "K. Karaman",
+          "position": "F",
+          "jerseyNumber": "19",
+          "height": 189,
+          "userCount": 1196,
+          "gender": "M",
+          "sofascoreId": "im7-22e",
+          "id": 168943,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 762825600,
+          "proposedMarketValueRaw": {
+            "value": 1700000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "كينان كارامان",
+              "bn": "কেনান কারামান",
+              "hi": "केनान करमन",
+              "ru": "Кенан Караман"
+            },
+            "shortNameTranslation": {
+              "ar": "ك. كارامان",
+              "bn": "কে. কারামান",
+              "hi": "के. करमन",
+              "ru": "К. Караман"
+            }
+          }
+        },
+        "assist1": {
+          "name": "Nikola Katić",
+          "firstName": "Nikola",
+          "lastName": "Katic",
+          "slug": "nikola-katic",
+          "shortName": "N. Katić",
+          "position": "D",
+          "jerseyNumber": "25",
+          "height": 194,
+          "userCount": 4180,
+          "gender": "M",
+          "sofascoreId": "8gi-u3w",
+          "id": 831488,
+          "marketValueCurrency": "EUR",
+          "dateOfBirthTimestamp": 844905600,
+          "proposedMarketValueRaw": {
+            "value": 2200000,
+            "currency": "EUR"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "نيكولا كاتيتش",
+              "bn": "নিকোলা ক্যাটিচ",
+              "hi": "निकोला काटिक",
+              "ru": "Никола Катић"
+            },
+            "shortNameTranslation": {
+              "ar": "ن. كاتيتش",
+              "bn": "এন. ক্যাটিচ",
+              "hi": "एन. काटिक",
+              "ru": "Н. Катић"
+            }
+          }
+        },
+        "footballPassingNetworkAction": [
+          {
+            "player": {
+              "name": "Dejan Ljubičić",
+              "firstName": "Dejan",
+              "lastName": "Ljubicic",
+              "slug": "dejan-ljubicic",
+              "shortName": "D. Ljubičić",
+              "position": "M",
+              "jerseyNumber": "21",
+              "height": 186,
+              "userCount": 964,
+              "gender": "M",
+              "sofascoreId": "igv-mae",
+              "id": 869883,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 876268800,
+              "proposedMarketValueRaw": {
+                "value": 3300000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "ديان ليوبيسيتش",
+                  "bn": "দেজান লুবিসিক",
+                  "hi": "देजान लुबिसिक",
+                  "ru": "Деян Любичич"
+                },
+                "shortNameTranslation": {
+                  "ar": "د. ليوبيسيتش",
+                  "bn": "ডি. লুবিসিচ",
+                  "hi": "डी. लुबिसिक",
+                  "ru": "Д. Любичич"
+                }
+              }
+            },
+            "eventType": "pass",
+            "time": 9,
+            "playerCoordinates": {
+              "x": 41.9,
+              "y": 44.7
+            },
+            "passEndCoordinates": {
+              "x": 21.3,
+              "y": 76.9
+            },
+            "isHome": false
+          },
+          {
+            "player": {
+              "name": "Nikola Katić",
+              "firstName": "Nikola",
+              "lastName": "Katic",
+              "slug": "nikola-katic",
+              "shortName": "N. Katić",
+              "position": "D",
+              "jerseyNumber": "25",
+              "height": 194,
+              "userCount": 4180,
+              "gender": "M",
+              "sofascoreId": "8gi-u3w",
+              "id": 831488,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 844905600,
+              "proposedMarketValueRaw": {
+                "value": 2200000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "نيكولا كاتيتش",
+                  "bn": "নিকোলা ক্যাটিচ",
+                  "hi": "निकोला काटिक",
+                  "ru": "Никола Катић"
+                },
+                "shortNameTranslation": {
+                  "ar": "ن. كاتيتش",
+                  "bn": "এন. ক্যাটিচ",
+                  "hi": "एन. काटिक",
+                  "ru": "Н. Катић"
+                }
+              }
+            },
+            "eventType": "pass",
+            "isAssist": true,
+            "time": 10,
+            "playerCoordinates": {
+              "x": 21.3,
+              "y": 76.2
+            },
+            "passEndCoordinates": {
+              "x": 6.8,
+              "y": 57.1
+            },
+            "isHome": false
+          },
+          {
+            "player": {
+              "name": "Kenan Karaman",
+              "firstName": "Kenan",
+              "lastName": "Karaman",
+              "slug": "kenan-karaman",
+              "shortName": "K. Karaman",
+              "position": "F",
+              "jerseyNumber": "19",
+              "height": 189,
+              "userCount": 1196,
+              "gender": "M",
+              "sofascoreId": "im7-22e",
+              "id": 168943,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 762825600,
+              "proposedMarketValueRaw": {
+                "value": 1700000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "كينان كارامان",
+                  "bn": "কেনান কারামান",
+                  "hi": "केनान करमन",
+                  "ru": "Кенан Караман"
+                },
+                "shortNameTranslation": {
+                  "ar": "ك. كارامان",
+                  "bn": "কে. কারামান",
+                  "hi": "के. करमन",
+                  "ru": "К. Караман"
+                }
+              }
+            },
+            "eventType": "goal",
+            "bodyPart": "right-foot",
+            "time": 10,
+            "playerCoordinates": {
+              "x": 6.8,
+              "y": 57.1
+            },
+            "gkCoordinates": {
+              "x": 1.1,
+              "y": 53.1
+            },
+            "goalShotCoordinates": {
+              "x": 0,
+              "y": 49.4
+            },
+            "goalMouthCoordinates": {
+              "x": 46.77,
+              "y": 66.33
+            },
+            "goalkeeper": {
+              "name": "Daniel Fernandes",
+              "firstName": "Daniel",
+              "lastName": "Fernandes",
+              "slug": "daniel-fernandes",
+              "shortName": "D. Fernandes",
+              "position": "G",
+              "jerseyNumber": "1",
+              "height": 188,
+              "userCount": 489,
+              "gender": "M",
+              "sofascoreId": "rue-spm",
+              "id": 113442,
+              "marketValueCurrency": "EUR",
+              "dateOfBirthTimestamp": 721612800,
+              "proposedMarketValueRaw": {
+                "value": 1300000,
+                "currency": "EUR"
+              },
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "دانيال فرنانديز",
+                  "bn": "ড্যানিয়েল হিউয়ার ফার্নান্ডেজ",
+                  "hi": "डैनियल ह्यूअर फर्नांडीस",
+                  "ru": "Даниэль Фернандес"
+                },
+                "shortNameTranslation": {
+                  "ar": "د. فرنانديز",
+                  "bn": "ডি. এইচ. ফার্নান্ডেজ",
+                  "hi": "डी.एच. फर्नांडीस",
+                  "ru": "Д. Фернандес"
+                }
+              }
+            },
+            "isHome": false,
+            "goalType": "regular",
+            "xg": 0.23769849538803,
+            "xgot": 0.33338868618011,
+            "situation": "set-piece",
+            "goalMouthLocation": "high-centre"
+          }
+        ],
+        "id": 373325581,
+        "time": 10,
+        "isHome": false,
+        "incidentClass": "regular",
+        "incidentType": "goal",
+        "reversedPeriodTime": 36
+      }
+    ],
+    "home": {
+      "goalkeeperColor": {
+        "primary": "1c1c1d",
+        "number": "fcfcfc",
+        "outline": "1c1c1d",
+        "fancyNumber": "ffffff"
+      },
+      "playerColor": {
+        "primary": "ffffff",
+        "number": "050505",
+        "outline": "ffffff",
+        "fancyNumber": "222226"
+      }
+    },
+    "away": {
+      "goalkeeperColor": {
+        "primary": "8fd38d",
+        "number": "0a0a0a",
+        "outline": "8fd38d",
+        "fancyNumber": "222226"
+      },
+      "playerColor": {
+        "primary": "88e043",
+        "number": "f5f0f0",
+        "outline": "88e043",
+        "fancyNumber": "222226"
+      }
+    }
+  }
+}
