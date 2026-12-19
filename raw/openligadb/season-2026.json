@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-19T10:51:50.630Z",
+  "fetchedAt": "2026-12-19T15:56:12.364Z",
   "url": "https://api.openligadb.de/getmatchdata/bl1/2026",
   "phase": "season",
   "data": [
@@ -12657,7 +12657,7 @@
         "tla": null,
         "wikidataId": null
       },
-      "lastUpdateDateTime": "2026-12-18T22:22:26.783",
+      "lastUpdateDateTime": "2026-12-19T15:40:23.253",
       "matchIsFinished": true,
       "matchResults": [
         {
@@ -12710,7 +12710,7 @@
         }
       ],
       "location": null,
-      "numberOfViewers": null
+      "numberOfViewers": 75024
     },
     {
       "matchID": 83275,
@@ -12744,11 +12744,50 @@
         "tla": null,
         "wikidataId": "Q38245"
       },
-      "lastUpdateDateTime": "2026-07-03T08:24:52.643",
+      "lastUpdateDateTime": "2026-12-19T16:56:04.9",
       "matchIsFinished": false,
-      "matchResults": [],
-      "goals": [],
-      "location": null,
+      "matchResults": [
+        {
+          "resultID": 133075,
+          "resultName": "Halbzeit",
+          "pointsTeam1": 1,
+          "pointsTeam2": 0,
+          "resultOrderID": 1,
+          "resultTypeID": 1,
+          "resultTypeKind": "HalfTime",
+          "resultDescription": "Ergebnis nach Ende der ersten Halbzeit"
+        },
+        {
+          "resultID": 133076,
+          "resultName": "Endergebnis",
+          "pointsTeam1": 2,
+          "pointsTeam2": 0,
+          "resultOrderID": 2,
+          "resultTypeID": 2,
+          "resultTypeKind": "After90Minutes",
+          "resultDescription": "Ergebnis nach Ende der offiziellen Spielzeit"
+        }
+      ],
+      "goals": [
+        {
+          "goalID": 156164,
+          "scoreTeam1": 1,
+          "scoreTeam2": 0,
+          "matchMinute": 11,
+          "goalGetterID": 28268,
+          "goalGetterName": "A. Moreira",
+          "scoringTeamId": 6,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        }
+      ],
+      "location": {
+        "locationID": 28,
+        "locationCity": "Leverkusen",
+        "locationStadium": "BayArena"
+      },
       "numberOfViewers": null
     },
     {
@@ -12783,11 +12822,63 @@
         "tla": null,
         "wikidataId": "Q160532"
       },
-      "lastUpdateDateTime": "2026-07-03T08:25:18.517",
+      "lastUpdateDateTime": "2026-12-19T16:50:30.54",
       "matchIsFinished": false,
-      "matchResults": [],
-      "goals": [],
-      "location": null,
+      "matchResults": [
+        {
+          "resultID": 133073,
+          "resultName": "Halbzeit",
+          "pointsTeam1": 0,
+          "pointsTeam2": 1,
+          "resultOrderID": 1,
+          "resultTypeID": 1,
+          "resultTypeKind": "HalfTime",
+          "resultDescription": "Ergebnis nach Ende der ersten Halbzeit"
+        },
+        {
+          "resultID": 133074,
+          "resultName": "Endergebnis",
+          "pointsTeam1": 1,
+          "pointsTeam2": 1,
+          "resultOrderID": 2,
+          "resultTypeID": 2,
+          "resultTypeKind": "After90Minutes",
+          "resultDescription": "Ergebnis nach Ende der offiziellen Spielzeit"
+        }
+      ],
+      "goals": [
+        {
+          "goalID": 156166,
+          "scoreTeam1": 0,
+          "scoreTeam2": 1,
+          "matchMinute": 20,
+          "goalGetterID": 19135,
+          "goalGetterName": "S. Tigges",
+          "scoringTeamId": 31,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        },
+        {
+          "goalID": 156181,
+          "scoreTeam1": 1,
+          "scoreTeam2": 1,
+          "matchMinute": 62,
+          "goalGetterID": 18815,
+          "goalGetterName": "M. Gregoritsch",
+          "scoringTeamId": 95,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        }
+      ],
+      "location": {
+        "locationID": 1029,
+        "locationCity": "Augsburg",
+        "locationStadium": "WWK Arena"
+      },
       "numberOfViewers": null
     },
     {
@@ -12822,11 +12913,89 @@
         "tla": null,
         "wikidataId": "Q104770"
       },
-      "lastUpdateDateTime": "2026-07-03T08:25:28.57",
+      "lastUpdateDateTime": "2026-12-19T16:54:52.567",
       "matchIsFinished": false,
-      "matchResults": [],
-      "goals": [],
-      "location": null,
+      "matchResults": [
+        {
+          "resultID": 133071,
+          "resultName": "Halbzeit",
+          "pointsTeam1": 2,
+          "pointsTeam2": 1,
+          "resultOrderID": 1,
+          "resultTypeID": 1,
+          "resultTypeKind": "HalfTime",
+          "resultDescription": "Ergebnis nach Ende der ersten Halbzeit"
+        },
+        {
+          "resultID": 133072,
+          "resultName": "Endergebnis",
+          "pointsTeam1": 2,
+          "pointsTeam2": 2,
+          "resultOrderID": 2,
+          "resultTypeID": 2,
+          "resultTypeKind": "After90Minutes",
+          "resultDescription": "Ergebnis nach Ende der offiziellen Spielzeit"
+        }
+      ],
+      "goals": [
+        {
+          "goalID": 156160,
+          "scoreTeam1": 1,
+          "scoreTeam2": 0,
+          "matchMinute": 4,
+          "goalGetterID": 18976,
+          "goalGetterName": "P. Tietz",
+          "scoringTeamId": 81,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        },
+        {
+          "goalID": 156165,
+          "scoreTeam1": 2,
+          "scoreTeam2": 0,
+          "matchMinute": 11,
+          "goalGetterID": 19109,
+          "goalGetterName": "S. Posch",
+          "scoringTeamId": 81,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        },
+        {
+          "goalID": 156167,
+          "scoreTeam1": 2,
+          "scoreTeam2": 1,
+          "matchMinute": 21,
+          "goalGetterID": 21344,
+          "goalGetterName": "S. El Mala",
+          "scoringTeamId": 65,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        },
+        {
+          "goalID": 156187,
+          "scoreTeam1": 2,
+          "scoreTeam2": 2,
+          "matchMinute": 65,
+          "goalGetterID": 28062,
+          "goalGetterName": "S. Sebulonsen",
+          "scoringTeamId": 65,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        }
+      ],
+      "location": {
+        "locationID": 1533,
+        "locationCity": "Mainz",
+        "locationStadium": "Mewa Arena"
+      },
       "numberOfViewers": null
     },
     {
@@ -12861,11 +13030,63 @@
         "tla": null,
         "wikidataId": "Q51974"
       },
-      "lastUpdateDateTime": "2026-07-03T08:25:54.49",
+      "lastUpdateDateTime": "2026-12-19T16:44:40.41",
       "matchIsFinished": false,
-      "matchResults": [],
-      "goals": [],
-      "location": null,
+      "matchResults": [
+        {
+          "resultID": 133078,
+          "resultName": "Halbzeit",
+          "pointsTeam1": 0,
+          "pointsTeam2": 0,
+          "resultOrderID": 1,
+          "resultTypeID": 1,
+          "resultTypeKind": "HalfTime",
+          "resultDescription": "Ergebnis nach Ende der ersten Halbzeit"
+        },
+        {
+          "resultID": 133079,
+          "resultName": "Endergebnis",
+          "pointsTeam1": 1,
+          "pointsTeam2": 1,
+          "resultOrderID": 2,
+          "resultTypeID": 2,
+          "resultTypeKind": "After90Minutes",
+          "resultDescription": "Ergebnis nach Ende der offiziellen Spielzeit"
+        }
+      ],
+      "goals": [
+        {
+          "goalID": 156172,
+          "scoreTeam1": 0,
+          "scoreTeam2": 1,
+          "matchMinute": 49,
+          "goalGetterID": 23262,
+          "goalGetterName": "A. Grønbæk",
+          "scoringTeamId": 100,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        },
+        {
+          "goalID": 156173,
+          "scoreTeam1": 1,
+          "scoreTeam2": 1,
+          "matchMinute": 52,
+          "goalGetterID": 24093,
+          "goalGetterName": "Francis Onyeka",
+          "scoringTeamId": 198,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        }
+      ],
+      "location": {
+        "locationID": 1002,
+        "locationCity": "Elversberg",
+        "locationStadium": "Ursapharm-Arena an der Kaiserlinde"
+      },
       "numberOfViewers": null
     },
     {
