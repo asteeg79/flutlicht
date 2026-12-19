@@ -1777,7 +1777,11 @@
     "awayTeamId": 2674,
     "kickoffUtc": "2026-12-19T14:30:00Z",
     "originalKickoffUtc": "2026-12-19T14:30:00Z",
-    "status": "live",
+    "status": "finished",
+    "score": {
+      "home": 4,
+      "away": 1
+    },
     "dataState": "provisional"
   },
   {
@@ -1788,7 +1792,11 @@
     "awayTeamId": 2561,
     "kickoffUtc": "2026-12-19T14:30:00Z",
     "originalKickoffUtc": "2026-12-19T14:30:00Z",
-    "status": "live",
+    "status": "finished",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
     "dataState": "provisional"
   },
   {
@@ -1799,7 +1807,11 @@
     "awayTeamId": 2671,
     "kickoffUtc": "2026-12-19T14:30:00Z",
     "originalKickoffUtc": "2026-12-19T14:30:00Z",
-    "status": "live",
+    "status": "finished",
+    "score": {
+      "home": 2,
+      "away": 2
+    },
     "dataState": "provisional"
   },
   {
@@ -1810,7 +1822,11 @@
     "awayTeamId": 2676,
     "kickoffUtc": "2026-12-19T14:30:00Z",
     "originalKickoffUtc": "2026-12-19T14:30:00Z",
-    "status": "live",
+    "status": "finished",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
     "dataState": "provisional"
   },
   {
@@ -1821,7 +1837,11 @@
     "awayTeamId": 2673,
     "kickoffUtc": "2026-12-19T17:30:00Z",
     "originalKickoffUtc": "2026-12-19T14:30:00Z",
-    "status": "scheduled",
+    "status": "finished",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
     "dataState": "provisional"
   },
   {
@@ -2219,20 +2239,10 @@
   },
   {
     "matchday": 19,
-    "openligaMatchId": 83318,
-    "homeTeamId": 2672,
-    "awayTeamId": 2530,
-    "kickoffUtc": "2027-01-30T14:30:00Z",
-    "originalKickoffUtc": "2027-01-30T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 19,
-    "openligaMatchId": 83319,
-    "homeTeamId": 2673,
-    "awayTeamId": 2569,
-    "kickoffUtc": "2027-01-30T14:30:00Z",
+    "openligaMatchId": 83322,
+    "homeTeamId": 2600,
+    "awayTeamId": 2674,
+    "kickoffUtc": "2027-01-29T19:30:00Z",
     "originalKickoffUtc": "2027-01-30T14:30:00Z",
     "status": "scheduled",
     "dataState": "none"
@@ -2259,39 +2269,9 @@
   },
   {
     "matchday": 19,
-    "openligaMatchId": 83322,
-    "homeTeamId": 2600,
-    "awayTeamId": 2674,
-    "kickoffUtc": "2027-01-30T14:30:00Z",
-    "originalKickoffUtc": "2027-01-30T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 19,
     "openligaMatchId": 83323,
     "homeTeamId": 2556,
     "awayTeamId": 2676,
-    "kickoffUtc": "2027-01-30T14:30:00Z",
-    "originalKickoffUtc": "2027-01-30T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 19,
-    "openligaMatchId": 83324,
-    "homeTeamId": 2547,
-    "awayTeamId": 2681,
-    "kickoffUtc": "2027-01-30T14:30:00Z",
-    "originalKickoffUtc": "2027-01-30T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 19,
-    "openligaMatchId": 83325,
-    "homeTeamId": 2671,
-    "awayTeamId": 2677,
     "kickoffUtc": "2027-01-30T14:30:00Z",
     "originalKickoffUtc": "2027-01-30T14:30:00Z",
     "status": "scheduled",
@@ -2308,11 +2288,51 @@
     "dataState": "none"
   },
   {
-    "matchday": 20,
-    "openligaMatchId": 83327,
+    "matchday": 19,
+    "openligaMatchId": 83318,
     "homeTeamId": 2672,
-    "awayTeamId": 2598,
-    "kickoffUtc": "2027-02-06T14:30:00Z",
+    "awayTeamId": 2530,
+    "kickoffUtc": "2027-01-30T17:30:00Z",
+    "originalKickoffUtc": "2027-01-30T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 19,
+    "openligaMatchId": 83324,
+    "homeTeamId": 2547,
+    "awayTeamId": 2681,
+    "kickoffUtc": "2027-01-31T14:30:00Z",
+    "originalKickoffUtc": "2027-01-30T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 19,
+    "openligaMatchId": 83319,
+    "homeTeamId": 2673,
+    "awayTeamId": 2569,
+    "kickoffUtc": "2027-01-31T16:30:00Z",
+    "originalKickoffUtc": "2027-01-30T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 19,
+    "openligaMatchId": 83325,
+    "homeTeamId": 2671,
+    "awayTeamId": 2677,
+    "kickoffUtc": "2027-01-31T18:30:00Z",
+    "originalKickoffUtc": "2027-01-30T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 20,
+    "openligaMatchId": 83333,
+    "homeTeamId": 2534,
+    "awayTeamId": 2671,
+    "kickoffUtc": "2027-02-05T19:30:00Z",
     "originalKickoffUtc": "2027-02-06T14:30:00Z",
     "status": "scheduled",
     "dataState": "none"
@@ -2359,26 +2379,6 @@
   },
   {
     "matchday": 20,
-    "openligaMatchId": 83332,
-    "homeTeamId": 2676,
-    "awayTeamId": 36360,
-    "kickoffUtc": "2027-02-06T14:30:00Z",
-    "originalKickoffUtc": "2027-02-06T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 20,
-    "openligaMatchId": 83333,
-    "homeTeamId": 2534,
-    "awayTeamId": 2671,
-    "kickoffUtc": "2027-02-06T14:30:00Z",
-    "originalKickoffUtc": "2027-02-06T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 20,
     "openligaMatchId": 83334,
     "homeTeamId": 2530,
     "awayTeamId": 2547,
@@ -2389,11 +2389,41 @@
   },
   {
     "matchday": 20,
+    "openligaMatchId": 83332,
+    "homeTeamId": 2676,
+    "awayTeamId": 36360,
+    "kickoffUtc": "2027-02-06T17:30:00Z",
+    "originalKickoffUtc": "2027-02-06T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 20,
+    "openligaMatchId": 83327,
+    "homeTeamId": 2672,
+    "awayTeamId": 2598,
+    "kickoffUtc": "2027-02-07T14:30:00Z",
+    "originalKickoffUtc": "2027-02-06T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 20,
     "openligaMatchId": 83335,
     "homeTeamId": 2561,
     "awayTeamId": 2673,
-    "kickoffUtc": "2027-02-06T14:30:00Z",
+    "kickoffUtc": "2027-02-07T16:30:00Z",
     "originalKickoffUtc": "2027-02-06T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 21,
+    "openligaMatchId": 83344,
+    "homeTeamId": 2598,
+    "awayTeamId": 2530,
+    "kickoffUtc": "2027-02-12T19:30:00Z",
+    "originalKickoffUtc": "2027-02-13T14:30:00Z",
     "status": "scheduled",
     "dataState": "none"
   },
@@ -2429,26 +2459,6 @@
   },
   {
     "matchday": 21,
-    "openligaMatchId": 83339,
-    "homeTeamId": 2538,
-    "awayTeamId": 2674,
-    "kickoffUtc": "2027-02-13T14:30:00Z",
-    "originalKickoffUtc": "2027-02-13T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 21,
-    "openligaMatchId": 83340,
-    "homeTeamId": 2600,
-    "awayTeamId": 2534,
-    "kickoffUtc": "2027-02-13T14:30:00Z",
-    "originalKickoffUtc": "2027-02-13T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 21,
     "openligaMatchId": 83341,
     "homeTeamId": 2556,
     "awayTeamId": 2527,
@@ -2472,18 +2482,38 @@
     "openligaMatchId": 83343,
     "homeTeamId": 2671,
     "awayTeamId": 2676,
-    "kickoffUtc": "2027-02-13T14:30:00Z",
+    "kickoffUtc": "2027-02-13T17:30:00Z",
     "originalKickoffUtc": "2027-02-13T14:30:00Z",
     "status": "scheduled",
     "dataState": "none"
   },
   {
     "matchday": 21,
-    "openligaMatchId": 83344,
-    "homeTeamId": 2598,
-    "awayTeamId": 2530,
-    "kickoffUtc": "2027-02-13T14:30:00Z",
+    "openligaMatchId": 83340,
+    "homeTeamId": 2600,
+    "awayTeamId": 2534,
+    "kickoffUtc": "2027-02-14T14:30:00Z",
     "originalKickoffUtc": "2027-02-13T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 21,
+    "openligaMatchId": 83339,
+    "homeTeamId": 2538,
+    "awayTeamId": 2674,
+    "kickoffUtc": "2027-02-14T16:30:00Z",
+    "originalKickoffUtc": "2027-02-13T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 22,
+    "openligaMatchId": 83352,
+    "homeTeamId": 2530,
+    "awayTeamId": 2538,
+    "kickoffUtc": "2027-02-19T19:30:00Z",
+    "originalKickoffUtc": "2027-02-20T14:30:00Z",
     "status": "scheduled",
     "dataState": "none"
   },
@@ -2509,59 +2539,9 @@
   },
   {
     "matchday": 22,
-    "openligaMatchId": 83347,
-    "homeTeamId": 2681,
-    "awayTeamId": 2556,
-    "kickoffUtc": "2027-02-20T14:30:00Z",
-    "originalKickoffUtc": "2027-02-20T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 22,
-    "openligaMatchId": 83348,
-    "homeTeamId": 2674,
-    "awayTeamId": 36360,
-    "kickoffUtc": "2027-02-20T14:30:00Z",
-    "originalKickoffUtc": "2027-02-20T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 22,
-    "openligaMatchId": 83349,
-    "homeTeamId": 2527,
-    "awayTeamId": 2671,
-    "kickoffUtc": "2027-02-20T14:30:00Z",
-    "originalKickoffUtc": "2027-02-20T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 22,
-    "openligaMatchId": 83350,
-    "homeTeamId": 2676,
-    "awayTeamId": 2569,
-    "kickoffUtc": "2027-02-20T14:30:00Z",
-    "originalKickoffUtc": "2027-02-20T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 22,
     "openligaMatchId": 83351,
     "homeTeamId": 2534,
     "awayTeamId": 2673,
-    "kickoffUtc": "2027-02-20T14:30:00Z",
-    "originalKickoffUtc": "2027-02-20T14:30:00Z",
-    "status": "scheduled",
-    "dataState": "none"
-  },
-  {
-    "matchday": 22,
-    "openligaMatchId": 83352,
-    "homeTeamId": 2530,
-    "awayTeamId": 2538,
     "kickoffUtc": "2027-02-20T14:30:00Z",
     "originalKickoffUtc": "2027-02-20T14:30:00Z",
     "status": "scheduled",
@@ -2573,6 +2553,46 @@
     "homeTeamId": 2598,
     "awayTeamId": 2547,
     "kickoffUtc": "2027-02-20T14:30:00Z",
+    "originalKickoffUtc": "2027-02-20T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 22,
+    "openligaMatchId": 83348,
+    "homeTeamId": 2674,
+    "awayTeamId": 36360,
+    "kickoffUtc": "2027-02-20T17:30:00Z",
+    "originalKickoffUtc": "2027-02-20T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 22,
+    "openligaMatchId": 83349,
+    "homeTeamId": 2527,
+    "awayTeamId": 2671,
+    "kickoffUtc": "2027-02-21T14:30:00Z",
+    "originalKickoffUtc": "2027-02-20T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 22,
+    "openligaMatchId": 83350,
+    "homeTeamId": 2676,
+    "awayTeamId": 2569,
+    "kickoffUtc": "2027-02-21T16:30:00Z",
+    "originalKickoffUtc": "2027-02-20T14:30:00Z",
+    "status": "scheduled",
+    "dataState": "none"
+  },
+  {
+    "matchday": 22,
+    "openligaMatchId": 83347,
+    "homeTeamId": 2681,
+    "awayTeamId": 2556,
+    "kickoffUtc": "2027-02-21T18:30:00Z",
     "originalKickoffUtc": "2027-02-20T14:30:00Z",
     "status": "scheduled",
     "dataState": "none"
