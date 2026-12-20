@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-20T10:55:26.532Z",
+  "fetchedAt": "2026-12-20T16:11:43.163Z",
   "url": "https://api.openligadb.de/getmatchdata/bl1/2026",
   "phase": "season",
   "data": [
@@ -13303,10 +13303,58 @@
         "tla": null,
         "wikidataId": "Q4512"
       },
-      "lastUpdateDateTime": "2026-11-05T13:18:12.98",
+      "lastUpdateDateTime": "2026-12-20T17:05:29.307",
       "matchIsFinished": false,
-      "matchResults": [],
-      "goals": [],
+      "matchResults": [
+        {
+          "resultID": 133128,
+          "resultName": "Halbzeit",
+          "pointsTeam1": 1,
+          "pointsTeam2": 0,
+          "resultOrderID": 1,
+          "resultTypeID": 1,
+          "resultTypeKind": "HalfTime",
+          "resultDescription": "Ergebnis nach Ende der ersten Halbzeit"
+        },
+        {
+          "resultID": 133129,
+          "resultName": "Endergebnis",
+          "pointsTeam1": 1,
+          "pointsTeam2": 1,
+          "resultOrderID": 2,
+          "resultTypeID": 2,
+          "resultTypeKind": "After90Minutes",
+          "resultDescription": "Ergebnis nach Ende der offiziellen Spielzeit"
+        }
+      ],
+      "goals": [
+        {
+          "goalID": 156248,
+          "scoreTeam1": 1,
+          "scoreTeam2": 0,
+          "matchMinute": 16,
+          "goalGetterID": 24246,
+          "goalGetterName": "Y. Suzuki",
+          "scoringTeamId": 112,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": null
+        },
+        {
+          "goalID": 156261,
+          "scoreTeam1": 1,
+          "scoreTeam2": 1,
+          "matchMinute": 48,
+          "goalGetterID": 24990,
+          "goalGetterName": "M. Mittelstädt",
+          "scoringTeamId": 16,
+          "isPenalty": false,
+          "isOwnGoal": false,
+          "isOvertime": false,
+          "comment": "Immer erst das vorherige Tor auf Endspiel setzen dann löschen"
+        }
+      ],
       "location": null,
       "numberOfViewers": null
     },
