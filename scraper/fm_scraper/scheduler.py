@@ -324,6 +324,11 @@ def _execute(task: Task, client, raw_dir: Path) -> tuple[str, tuple[str, ...]]:
     return ("ok" if finished else "unfinished"), commit_paths(task.job)
 
 
+def _elapsed(last: str | None, now: datetime, every: timedelta) -> bool:
+    """Ist `every` seit `last` vergangen? Ohne `last` immer."""
+    return last is None or now - datetime.fromisoformat(last) >= every
+
+
 def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -353,11 +358,9 @@ def run_once(clock: Callable[[], datetime] = _utc_now) -> int:
             return heartbeat.send(status(state, load_state(PAUSE_FILE), at, *gitsync.head(config.REPO_ROOT)))
 
         # Nur eine angekommene Meldung zählt, sonst versucht es der nächste Lauf erneut.
-        last_beat = state.get("lastBeat")
-        if (last_beat is None or now - datetime.fromisoformat(last_beat) >= BEAT_EVERY) and beat(now):
+        if _elapsed(state.get("lastBeat"), now, BEAT_EVERY) and beat(now):
             state["lastBeat"] = now.isoformat()
-        last_pull = state.get("lastPull")
-        if last_pull is None or now - datetime.fromisoformat(last_pull) >= PULL_EVERY:
+        if _elapsed(state.get("lastPull"), now, PULL_EVERY):
             gitsync.pull(config.REPO_ROOT)
             state["lastPull"] = now.isoformat()
 
