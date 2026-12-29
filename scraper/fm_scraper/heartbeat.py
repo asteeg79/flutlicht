@@ -14,11 +14,11 @@ log = logging.getLogger(__name__)
 SECRET_FILE = config.STATE_DIR / "heartbeat-secret"
 
 
-def send(status: dict[str, Any]) -> None:
+def send(status: dict[str, Any]) -> bool:
     """Meldet der App, dass der Scheduler läuft, und schickt seinen Stand mit (scheduler.status).
-    Ohne Secret-Datei keine Meldung; Fehler nur ins Log."""
+    Ohne Secret-Datei keine Meldung; Fehler nur ins Log. Rückgabe: ob die Meldung ankam."""
     if not SECRET_FILE.exists():
-        return
+        return False
     request = urllib.request.Request(
         config.HEARTBEAT_URL,
         data=json.dumps(status).encode(),
@@ -33,3 +33,5 @@ def send(status: dict[str, Any]) -> None:
         urllib.request.urlopen(request, timeout=config.HEARTBEAT_TIMEOUT_SECONDS).close()
     except OSError as e:  # URLError, HTTPError und Zeitüberschreitung
         log.warning("Lebenszeichen fehlgeschlagen: %s", e)
+        return False
+    return True

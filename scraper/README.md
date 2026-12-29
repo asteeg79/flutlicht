@@ -135,8 +135,8 @@ tail -f ~/flutlicht/scraper/scraper.log   # Log
 Der Mac darf nicht schlafen (Systemeinstellungen → Energie: „Ruhezustand
 verhindern“) oder `caffeinate -s` im Hintergrund.
 
-**4. Lebenszeichen an die App** (optional, empfohlen): Der Scheduler meldet sich bei
-jedem Lauf bei der App, sobald das Secret hinterlegt ist, und schickt seinen Stand mit
+**4. Lebenszeichen an die App** (optional, empfohlen): Der Scheduler meldet sich
+alle 15 Min. und nach jedem Job bei der App, sobald das Secret hinterlegt ist, und schickt seinen Stand mit
 (Pause, letzter Job, fällige, geplante und aufgegebene Jobs, Git-Stand). `/admin` zeigt
 die letzte Meldung; nach 45 Min. Stille, bei einer Pause und bei einem aufgegebenen Job
 bekommen die Admins einen Push.
@@ -153,7 +153,7 @@ umask 077 && cat > ~/.fm-scraper/heartbeat-secret   # Wert einfügen, Enter, Str
 
 | Datei (`~/.fm-scraper/`, änderbar per `FM_SCRAPER_STATE`) | Inhalt |
 |---|---|
-| `scheduler.json` | gezogene Zeitpunkte (`planned`), erledigte Jobs (`done`), Fehlversuche, letzter `git pull`; für das Lebenszeichen: fällige Jobs des letzten Laufs (`due`), letzter Job (`lastJob`), aufgegebene Jobs (`gaveUp`) |
+| `scheduler.json` | gezogene Zeitpunkte (`planned`), erledigte Jobs (`done`), Fehlversuche, letzter `git pull`; für das Lebenszeichen: fällige Jobs des letzten Laufs (`due`), letzter Job (`lastJob`), aufgegebene Jobs (`gaveUp`), letzte angekommene Meldung (`lastBeat`) |
 | `state.json` / `tm-state.json` | 6-h-Pause nach 429/403 mit Grund (Sofascore bzw. Transfermarkt), Abrufweg, der zuletzt ging (`route`) |
 | `browser-profile/` | festes Chromium-Profil der Abrufwege `page` und `window` (Cookies) |
 | `scheduler.lock` | verhindert zwei gleichzeitige Läufe |

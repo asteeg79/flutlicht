@@ -38,8 +38,8 @@ export function awaitingData(
 }
 
 /**
- * So lange darf der Heim-Rechner schweigen. Er meldet sich bei jedem Scheduler-Lauf
- * (alle 5 Min.) und nach jedem Job; der längste Job (60 Bilder) dauert rund 20 Min.
+ * So lange darf der Heim-Rechner schweigen. Er meldet sich alle 15 Min. und nach jedem
+ * Job; der längste Job (60 Bilder) dauert rund 20 Min.
  */
 export const SCRAPER_SILENT_MS = 45 * 60 * 1000;
 

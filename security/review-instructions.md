@@ -1,6 +1,6 @@
 **Flutlicht: Vertrauensgrenzen (ASVS V4 Zugriffskontrolle)**
 
-- API-Routen ohne Session sind nur die Präfixe in `app/lib/public-api-paths.ts`: `/api/health`, `/api/auth`, `/api/cron/tick` (Bearer `CRON_SECRET`) und `/api/scraper/heartbeat` (Bearer `SCRAPER_SECRET`). Jede andere Route ohne `withUser`/`withAdmin` aus `app/lib/api-route.ts` ist ein Fund.
+- API-Routen ohne Session sind nur die Präfixe in `app/lib/public-api-paths.ts`: `/api/health`, `/api/auth`, `/api/cron/tick` (Bearer `CRON_SECRET`) und `/api/scraper/heartbeat` (Bearer `SCRAPER_SECRET`). Die letzten beiden nimmt der Matcher in `app/middleware.ts` aus (kein Session-Riegel, kein Rate-Limit); weitere Ausnahmen dort sind ein Fund. Jede andere Route ohne `withUser`/`withAdmin` aus `app/lib/api-route.ts` ist ein Fund.
 - `/api/admin/*` nur mit `withAdmin` (Rolle aus `ADMIN_EMAILS`). Ein Manager darf nie Kader, Aufstellung oder Konto eines anderen Managers ändern.
 - Spielregeln werden serverseitig in `core/` geprüft (Budget, Sperren, Transferfenster, Kaderregeln). Eine Route, die Client-Werte ohne diese Prüfung übernimmt, ist ein Fund (Geschäftslogik, ASVS V11).
 - Fremde Aufstellungen sind erst ab der Sperre sichtbar (`/api/matchday/[n]`). Daten anderer Manager vor der Sperre auszuliefern ist ein Fund.

@@ -34,7 +34,7 @@ def secret_file(tmp_path, monkeypatch):
 def test_ohne_secret_datei_keine_meldung(secret_file, monkeypatch):
     urlopen = Recorder()
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
-    heartbeat.send({})
+    assert heartbeat.send({}) is False
     assert urlopen.requests == []
 
 
@@ -42,7 +42,7 @@ def test_meldet_sich_per_post_mit_bearer_und_schickt_den_stand_mit(secret_file, 
     secret_file.write_text("pi-geheim\n")
     urlopen = Recorder()
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
-    heartbeat.send({"pause": None, "unpushed": 0})
+    assert heartbeat.send({"pause": None, "unpushed": 0}) is True
     (request,) = urlopen.requests
     assert request.full_url == config.HEARTBEAT_URL
     assert request.get_method() == "POST"
@@ -55,5 +55,5 @@ def test_fehler_brechen_den_scheduler_nicht_ab(secret_file, monkeypatch, caplog)
     secret_file.write_text("pi-geheim")
     for error in (urllib.error.URLError("kein Netz"), TimeoutError("zu langsam")):
         monkeypatch.setattr(urllib.request, "urlopen", Recorder(error))
-        heartbeat.send({})
+        assert heartbeat.send({}) is False
     assert caplog.text.count("Lebenszeichen fehlgeschlagen") == 2
