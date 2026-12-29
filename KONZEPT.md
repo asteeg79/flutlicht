@@ -471,9 +471,11 @@ flutlicht/
 
 ### 6.3 Wie die App an `data/` kommt
 - Das Build-Skript `scripts/stage-data.mjs` (Muster: WM-Tipp) kopiert `data/` nach
-  `app/generated/data/` (gitignored), bevor `next build` läuft.
-- Serverseitig lädt `app/lib/game-data.ts` die Dateien per statischem `import`
-  und validiert sie **einmal** beim Modulstart mit den `core`-Schemas.
+  `app/generated/data/` (gitignored), bevor `next build` läuft. Danach prüft
+  `app/scripts/check-data.mts` die Dateien **einmal je Build** mit den `core`-Schemas;
+  ungültige Daten brechen den Build ab.
+- Serverseitig lädt `app/lib/game-data.ts` die Dateien per statischem `import`, ohne sie
+  bei jedem Kaltstart erneut zu validieren.
   Der Client bekommt Daten nur über Server-Components oder API-Routen. **Kein
   öffentliches `/data/`.**
 - Bilder liegen in `app/public/img/players/{sofascoreId}.webp` und
