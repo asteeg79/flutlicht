@@ -1,22 +1,8 @@
 // Die Fußballwelt aus data/ (KONZEPT 6.3): per statischem import gebündelt,
-// beim Modulstart einmal mit den core-Schemas validiert. Nur serverseitig verwenden.
+// beim Build mit den core-Schemas geprüft (lib/check-data.ts) und hier bewusst nicht noch
+// einmal: Das liefe bei jedem Kaltstart. Nur serverseitig verwenden.
 import "server-only";
-import { z } from "zod";
-import {
-  finalizedAt,
-  Fixtures,
-  ManualNeeded,
-  MappingReview,
-  MissingValues,
-  MarketHistory,
-  MatchdayPoints,
-  Meta,
-  Players,
-  playerStats,
-  Season,
-  Teams,
-  type Fixture,
-} from "@fm/core";
+import { finalizedAt, playerStats, type Fixture } from "@fm/core";
 import fixtures from "@/generated/data/fixtures.json";
 import history from "@/generated/data/market/history.json";
 import meta from "@/generated/data/meta.json";
@@ -27,19 +13,35 @@ import players from "@/generated/data/players.json";
 import points from "@/generated/data/points.json";
 import season from "@/generated/data/season.json";
 import teams from "@/generated/data/teams.json";
+import type { CheckedData, DataFiles } from "@/lib/check-data";
+
+// Aus dem JSON leitet TypeScript nur grobe Typen ab (Position als string); der Build hat
+// geprüft, dass die Dateien zu DataFiles passen.
+const files: CheckedData = {
+  "season.json": season,
+  "teams.json": teams,
+  "players.json": players,
+  "fixtures.json": fixtures,
+  "points.json": points,
+  "market/history.json": history,
+  "meta.json": meta,
+  "review/mapping.json": reviewMapping,
+  "review/missing-values.json": reviewValues,
+  "review/manual-needed.json": reviewManual,
+} satisfies Record<keyof DataFiles, unknown> as unknown as DataFiles;
 
 export const gameData = {
-  season: Season.parse(season),
-  teams: Teams.parse(teams),
-  players: Players.parse(players),
-  fixtures: Fixtures.parse(fixtures),
-  points: z.array(MatchdayPoints).parse(points),
-  history: MarketHistory.parse(history),
-  meta: Meta.parse(meta),
+  season: files["season.json"],
+  teams: files["teams.json"],
+  players: files["players.json"],
+  fixtures: files["fixtures.json"],
+  points: files["points.json"],
+  history: files["market/history.json"],
+  meta: files["meta.json"],
   review: {
-    mapping: MappingReview.parse(reviewMapping),
-    missingValues: MissingValues.parse(reviewValues),
-    manualNeeded: ManualNeeded.parse(reviewManual),
+    mapping: files["review/mapping.json"],
+    missingValues: files["review/missing-values.json"],
+    manualNeeded: files["review/manual-needed.json"],
   },
 };
 
