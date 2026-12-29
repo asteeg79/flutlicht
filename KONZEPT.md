@@ -668,7 +668,8 @@ Alle unter `withUser` (Workgrid), außer den ausdrücklich öffentlichen
 - **Admin** ist, wer mit einer E-Mail in `ADMIN_EMAILS` registriert. Das wird bei der
   Registrierung als `role` gesetzt.
 - **Rate-Limit** aus Workgrid-`middleware.ts`. Zusätzlich gilt für Login, Registrierung
-  und Reset: 10 Versuche pro 15 Min. pro IP.
+  und Reset: 10 Versuche pro 15 Min. pro IP. Tick und Lebenszeichen laufen an der
+  Middleware vorbei und prüfen nur ihr Bearer-Secret.
 - Einladungs- und Reset-Codes: 8 Zeichen aus `[A-HJ-NP-Z2-9]`, einmalig; Reset-Codes
   laufen nach 24 h ab.
 
@@ -712,9 +713,9 @@ Alle unter `withUser` (Workgrid), außer den ausdrücklich öffentlichen
 - **Warum ein externer Taktgeber:** Vercel Hobby erlaubt Crons nur **1× täglich**
   (±59 Min.). Deshalb übernimmst du den Cloudflare-Worker aus WM-Tipp
   (`reuse/wm-tipp/infra/cron-worker/`), angepasst:
-  Cron `*/10 * * * *`, `POST https://<app>/api/cron/tick` mit
-  `Authorization: Bearer ${CRON_SECRET}`. Kein Monatsfilter, keine Nachtpause
-  nötig, weil der Tick billig ist.
+  Cron `*/10 5-23 * * *` (UTC), `POST https://<app>/api/cron/tick` mit
+  `Authorization: Bearer ${CRON_SECRET}`. Kein Monatsfilter. Nachtpause 00–05 Uhr UTC:
+  Dann ist nichts fällig, und jeder Tick kostet CPU-Zeit bei Vercel.
 - **Der Tick ist idempotent.** Jede Aktion hat einen Schlüssel in `system-state.json.enc`
   und wird höchstens einmal ausgeführt.
 
@@ -750,8 +751,8 @@ Alle unter `withUser` (Workgrid), außer den ausdrücklich öffentlichen
     Zustand (`~/.fm-scraper/state.json`), zieht die zufälligen Zeitpunkte **einmal
     pro Job** und speichert sie, damit sie bei jedem Aufruf gleich bleiben.
   - `gitsync.py`: pull --rebase, add raw/, commit `raw: <job> <zeit>`, push (3 Versuche).
-  - `heartbeat.py`: Lebenszeichen an die eigene App (`POST /api/scraper/heartbeat`) bei
-    jedem Scheduler-Lauf und nach jedem Job, mit dem Stand des Schedulers (Pause samt
+  - `heartbeat.py`: Lebenszeichen an die eigene App (`POST /api/scraper/heartbeat`)
+    alle 15 Min. und nach jedem Job, mit dem Stand des Schedulers (Pause samt
     Grund, letzter Job, fällige, geplante und aufgegebene Jobs, Commit und nicht
     gepushte Commits des Klons). Kein Abruf bei einer Datenquelle, deshalb nicht über
     `client.py` und ohne Pacing und Nachtruhe.
@@ -818,7 +819,7 @@ Die Dateien lagen bis zum Abschluss von M11 als Kopie in `reuse/` (Quelle: `~/Do
 | `.github/workflows/_alert.yml` | 1:1 | – |
 | `.github/workflows/news.yml` | Vorlage für `fixtures.yml`, `compute.yml` | Commit-/Rebase-Block übernehmen, Concurrency-Gruppe `data-pipeline` |
 | `.github/workflows/ci.yml` | `ci.yml` | `paths-ignore: raw/**, data/**, docs/**, **.md` |
-| `infra/cron-worker/worker.mjs`, `wrangler.jsonc` | `infra/cron-worker/` | statt `repository_dispatch` → `POST /api/cron/tick`; Cron `*/10 * * * *`; Secret `CRON_SECRET` |
+| `infra/cron-worker/worker.mjs`, `wrangler.jsonc` | `infra/cron-worker/` | statt `repository_dispatch` → `POST /api/cron/tick`; Cron `*/10 5-23 * * *`; Secret `CRON_SECRET` |
 | `scripts/gen-version.mjs`, `app/src/lib/useVersion.ts` | `scripts/`, `app/hooks/useVersion.ts` | Next statt Vite: `version.json` nach `app/public/`, ohne `vite-plugin-pwa` |
 | `scripts/stage-data.mjs` | `scripts/stage-data.mjs` | Ziel `app/generated/data/` |
 | `eslint.config.mjs`, `tsconfig.base.json`, `vitest.config.ts`, `pnpm-workspace.yaml`, `.prettierrc.json` | Root | Pakete `app, core, pipeline` |

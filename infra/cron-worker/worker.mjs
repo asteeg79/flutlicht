@@ -1,6 +1,6 @@
 // Übernommen aus WM-Tipp infra/cron-worker/worker.mjs, angepasst: statt
-// repository_dispatch ein POST auf /api/cron/tick der App; kein Monatsfilter,
-// keine Nachtpause (der Tick ist billig, KONZEPT 9).
+// repository_dispatch ein POST auf /api/cron/tick der App; kein Monatsfilter.
+// Die Nachtpause steht im Cron (wrangler.jsonc, KONZEPT 9).
 /**
  * Externer Taktgeber: Vercel Hobby erlaubt Crons nur einmal täglich, Cloudflare-
  * Cron-Trigger laufen exakt. Der Tick ist idempotent; doppelte Aufrufe schaden nicht.

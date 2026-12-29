@@ -1,4 +1,4 @@
-// Übernommen aus WM-Tipp infra/cron-worker/wrangler.jsonc, angepasst: Cron */10, APP_URL.
+// Übernommen aus WM-Tipp infra/cron-worker/wrangler.jsonc, angepasst: Cron */10 mit Nachtpause, APP_URL.
 // Cloudflare-Worker "flutlicht-cron": Taktgeber für /api/cron/tick (KONZEPT 9).
 // Deploy:  npx wrangler deploy            (aus diesem Verzeichnis)
 // Secret:  npx wrangler secret put CRON_SECRET
@@ -9,8 +9,9 @@
   // Reiner Cron-Worker: keine öffentliche URL nötig (und keine angreifbare).
   "workers_dev": false,
   "triggers": {
-    // Alle 10 Minuten (UTC, exakt).
-    "crons": ["*/10 * * * *"],
+    // Alle 10 Minuten (UTC, exakt), Pause 00–05 Uhr UTC: 01–06 Uhr deutscher Zeit im
+    // Winter, 02–07 Uhr im Sommer. Dann ist kein Push und keine Finalisierung fällig.
+    "crons": ["*/10 5-23 * * *"],
   },
   "vars": {
     // Beim Go-live (M11) auf die echte Domain setzen.

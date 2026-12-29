@@ -312,7 +312,7 @@ def offline(tmp_path, monkeypatch):
     monkeypatch.setattr(client, "default_client", lambda: type("NoClient", (), {"close": lambda self: None})())
     monkeypatch.setattr(gitsync, "pull", lambda repo: None)
     monkeypatch.setattr(gitsync, "head", lambda repo: ("5cfb8a4", 0))
-    monkeypatch.setattr(heartbeat, "send", beats.append)
+    monkeypatch.setattr(heartbeat, "send", lambda beat: beats.append(beat) or True)
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "season.json").write_text('{"postponedGraceDays": 3}')
 
@@ -350,6 +350,24 @@ def test_lauf_meldet_sich_vor_und_nach_jedem_job_mit_dem_stand(tmp_path, monkeyp
     scheduler.run_once(lambda: now + timedelta(minutes=5))
     assert beats[2]["pause"] == {"until": "2026-10-08T21:41:00+00:00", "reason": "429 Too Many Requests"}
     assert beats[2]["due"] == [{"key": "squads:2026-10-08", "attempts": 1}, {"key": "images:2026-10-08T18", "attempts": 0}]
+
+
+def test_lebenszeichen_ohne_jobs_nur_alle_15_minuten(offline):
+    beats, _ = offline
+    start = at("2026-10-08 18:00")
+    # Fünf-Minuten-Takt mit etwas Versatz: Meldung bei Minute 0, 15 und 30.
+    for minutes in (0, 5, 10, 14.9, 20, 25, 30):
+        scheduler.run_once(lambda m=minutes: start + timedelta(minutes=m))
+    assert len(beats) == 3
+
+
+def test_fehlgeschlagenes_lebenszeichen_wiederholt_der_naechste_lauf(monkeypatch, offline):
+    sent: list[dict] = []
+    monkeypatch.setattr(heartbeat, "send", lambda beat: bool(sent.append(beat)))
+    start = at("2026-10-08 18:00")
+    for minutes in (0, 5):
+        scheduler.run_once(lambda m=minutes: start + timedelta(minutes=m))
+    assert len(sent) == 2
 
 
 def test_unerwarteter_fehler_zaehlt_als_fehlversuch(tmp_path, monkeypatch, offline):

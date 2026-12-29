@@ -15,7 +15,7 @@ Heim-Rechners: [`scraper/README.md`](../scraper/README.md).
 | Kader, Positionen | Sofascore `team/players` | niedrig | Scheduler `squads`, montags und donnerstags (Jan., Juli, Aug. alle 2 Tage) |
 | Bilder | Sofascore | niedrig | Scheduler `images`, höchstens stündlich, ≤ 60 je Lauf |
 | Marktwerte | transfermarkt-api (lokal), dcaribou | einmal pro Saison | `tm-crawl`/`dcaribou` von Hand |
-| Erinnerungen, Finalisierung, Pushes | App-Zustand + `data/` | mittel | Cloudflare-Worker → `/api/cron/tick` alle 10 Min. |
+| Erinnerungen, Finalisierung, Pushes | App-Zustand + `data/` | mittel | Cloudflare-Worker → `/api/cron/tick` alle 10 Min., nachts Pause |
 
 ## Taktung: wer stößt was an
 
@@ -23,7 +23,7 @@ Heim-Rechners: [`scraper/README.md`](../scraper/README.md).
 Heim-Rechner (Timer 5 Min.) ── Job ── git push raw/ ──▶ compute.yml ── data/ ──▶ Vercel-Build
 GitHub-Cron ── fixtures.yml (OpenLigaDB + pipeline build) ── data/ ──────────────▶ Vercel-Build
 Cloudflare-Worker (*/10) ── POST /api/cron/tick ──▶ App (Finalisierung, Pushes)
-Heim-Rechner (jeder Lauf) ── POST /api/scraper/heartbeat ──▶ App (Lebenszeichen)
+Heim-Rechner (15 Min.) ── POST /api/scraper/heartbeat ──▶ App (Lebenszeichen)
 ```
 
 - **Scheduler** (`scraper/fm_scraper/scheduler.py`): wird alle 5 Min. aufgerufen,
@@ -39,7 +39,9 @@ Heim-Rechner (jeder Lauf) ── POST /api/scraper/heartbeat ──▶ App (Lebe
   stündlich um :23. Holt OpenLigaDB, rechnet `data/` im selben Lauf neu (Pushes per
   `GITHUB_TOKEN` lösen `compute.yml` nicht aus) und meldet überfällige Spiele.
 - **Cloudflare-Worker** `flutlicht-cron` (`infra/cron-worker/`): exakter Cron
-  `*/10 * * * *`, ruft den idempotenten Tick. Vercel Hobby kann das nicht selbst.
+  `*/10 5-23 * * *`, ruft den idempotenten Tick. Vercel Hobby kann das nicht selbst.
+  Pause 00–05 Uhr UTC (01–06 Uhr Winterzeit, 02–07 Uhr Sommerzeit). Änderungen am Cron
+  gelten erst nach `npx wrangler deploy` in diesem Verzeichnis.
 - **Vercel** baut bei jedem Commit, der `app/`, `core/`, `data/` oder das Lockfile
   ändert (Ignored Build Step, KONZEPT 6.4).
 
@@ -63,7 +65,7 @@ höchstens 3-mal.
 | GitHub | `fixtures` | Cron (s. o.) | OpenLigaDB, `pipeline build`, Überfällig-Alarm |
 | GitHub | `ci` | Push/PR auf Code | lint, typecheck, test, pytest |
 | GitHub | `_alert` | `failure()` von `compute`/`fixtures` | Issue `pipeline-failure` (dedupliziert) |
-| Cloudflare | `flutlicht-cron` | alle 10 Min. | `/api/cron/tick` |
+| Cloudflare | `flutlicht-cron` | alle 10 Min., Pause 00–05 Uhr UTC | `/api/cron/tick` |
 
 ## Schutzmechanismen
 
@@ -89,18 +91,19 @@ höchstens 3-mal.
    Zeitstempel), Commit und Build-Datum; die App fragt alle 5 Min. `/version.json`
    ab und bietet „Neu laden“ an, sobald ein neuerer Build (Code oder Daten) live ist.
 9. **Tick idempotent:** Schlüssel in `system-state`, jeder Push höchstens einmal.
-10. **Scraper-Lebenszeichen:** Der Scheduler meldet sich bei jedem Lauf (alle 5 Min.,
-    auch nachts) und nach jedem Job bei der App (`heartbeat.py`, Secret in
-    `~/.fm-scraper/heartbeat-secret`). `/admin` → Status zeigt den Zeitpunkt. Bleibt
+10. **Scraper-Lebenszeichen:** Der Scheduler meldet sich alle 15 Min. (auch nachts),
+    nach jedem Job und beim ersten Lauf nach Beginn einer Pause bei der App
+    (`heartbeat.py`, Secret in `~/.fm-scraper/heartbeat-secret`). Kommt eine Meldung nicht
+    an, versucht es der nächste Lauf erneut. `/admin` → Status zeigt den Zeitpunkt. Bleibt
     die Meldung länger als 45 Min. aus, schickt der Tick den Admins einmal je Ausfall
-    einen Push. Fällt der Worker oder die App aus, kommt auch kein Alarm.
+    einen Push, bei einem Ausfall in der Nacht erst nach der Nachtpause des Ticks. Fällt der Worker oder die App aus, kommt auch kein Alarm.
 11. **Scraper-Stand:** Mit dem Lebenszeichen schickt der Scheduler seinen Stand:
     laufende 6-h-Pause mit Grund, letzter Job mit Ergebnis und Fehlertext, fällige
     Jobs mit Fehlversuchen, die nächsten geplanten Jobs, aufgegebene Jobs der letzten
     7 Tage, Commit des Klons und nicht gepushte Commits. `/admin` → Status zeigt das.
     Der Tick schickt den Admins einen Push je begonnener Pause und je aufgegebenem
     Job. Das Lebenszeichen zu Beginn eines Laufs zeigt die fälligen Jobs des vorigen
-    Laufs (5 Min. alt). Der Stand kommt vom Heim-Rechner selbst: Ob die Daten wirklich
+    Laufs. Der Stand kommt vom Heim-Rechner selbst: Ob die Daten wirklich
     da sind, zeigen weiter Frische-Banner und Überfällig-Alarm.
 
 ## Soforthilfe

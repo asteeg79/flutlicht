@@ -38,12 +38,8 @@ export default auth(async (req) => {
     ) {
       if (await isRateLimited(ip, "auth")) return tooMany();
     }
-    // Health und Tick nicht: öffentlich bzw. per Bearer geschützt; spart ein Redis-Kommando je Tick.
-    if (
-      pathname !== "/api/health" &&
-      pathname !== "/api/cron/tick" &&
-      (await isRateLimited(ip))
-    )
+    // Health nicht: öffentlicher Uptime-Check.
+    if (pathname !== "/api/health" && (await isRateLimited(ip)))
       return tooMany();
 
     // Riegel VOR den Handlern: eine Route, die withUser vergisst, ist trotzdem
@@ -58,7 +54,9 @@ export default auth(async (req) => {
 
 // Next.js liest den Matcher statisch aus: keine Ausdrücke, nur Literale.
 // Muss PROTECTED_PREFIXES aus lib/auth.config.ts abdecken (middleware.auth.test.ts).
-// Die statische Startseite „/“ braucht keine Middleware und bleibt draußen.
+// Die statische Startseite „/“ braucht keine Middleware und bleibt draußen. Ebenso Tick und
+// Lebenszeichen (genau diese zwei Pfade): Sie laufen rund um die Uhr und prüfen ihr
+// Bearer-Secret selbst, die Session-Prüfung kostete dort nur CPU-Zeit.
 export const config = {
   matcher: [
     "/login",
@@ -72,6 +70,6 @@ export const config = {
     "/einstellungen/:path*",
     "/admin/:path*",
     "/historie/:path*",
-    "/api/:path*",
+    "/api/((?!cron/tick$|scraper/heartbeat$).*)",
   ],
 };

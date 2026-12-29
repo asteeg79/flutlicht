@@ -29,6 +29,8 @@ vi.mock("@/lib/rate-limit", async (importOriginal) => ({
 }));
 
 const { NextRequest } = await import("next/server");
+const { unstable_doesMiddlewareMatch } =
+  await import("next/experimental/testing/server");
 const mod = await import("./middleware");
 const middleware = mod.default as unknown as (
   req: unknown,
@@ -99,6 +101,37 @@ describe("API-Riegel in der Middleware", () => {
 describe("Domain und Matcher", () => {
   it("lässt die Startseite aus (Domain-Redirect liegt in next.config.js)", () => {
     expect(mod.config.matcher).not.toContain("/");
+  });
+
+  const matches = (path: string) =>
+    unstable_doesMiddlewareMatch({
+      config: mod.config,
+      url: `https://flutlicht.a-tec.dev${path}`,
+    });
+
+  it.each(["/api/cron/tick", "/api/scraper/heartbeat"])(
+    "%s läuft an der Middleware vorbei (eigenes Bearer-Secret)",
+    (path) => {
+      expect(matches(path)).toBe(false);
+    },
+  );
+
+  it.each([
+    "/api/me",
+    "/api/lineup",
+    "/api/matchday/7",
+    "/api/admin/status",
+    "/api/auth/callback/credentials",
+    "/api/health",
+    // Nur genau die zwei Pfade sind ausgenommen, keine Nachbarn.
+    "/api/cron",
+    "/api/cron/tick/x",
+    "/api/cron/ticker",
+    "/api/scraper/heartbeat/x",
+    "/api/scraper/heartbeats",
+    "/api/x/cron/tick",
+  ])("%s läuft durch die Middleware", (path) => {
+    expect(matches(path)).toBe(true);
   });
 
   it("deckt alle geschützten Seiten im Matcher ab", () => {

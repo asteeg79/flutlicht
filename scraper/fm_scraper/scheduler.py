@@ -303,6 +303,9 @@ def save_state(path: Path, state: dict[str, Any]) -> None:
 # --- Ausführung (vom systemd-Timer bzw. launchd alle 5 Min. aufgerufen) ---
 
 PULL_EVERY = timedelta(minutes=30)
+# Lebenszeichen bei jedem dritten Aufruf. Knapp unter 15 Min., damit ein paar Sekunden Versatz
+# im Timer nicht auf den vierten verschieben. Die App schlägt nach 45 Min. Stille Alarm.
+BEAT_EVERY = timedelta(minutes=14)
 STATE_FILE = config.STATE_DIR / "scheduler.json"
 LOCK_FILE = config.STATE_DIR / "scheduler.lock"
 
@@ -346,10 +349,13 @@ def run_once(clock: Callable[[], datetime] = _utc_now) -> int:
 
         state = load_state(STATE_FILE)
 
-        def beat(at: datetime) -> None:
-            heartbeat.send(status(state, load_state(PAUSE_FILE), at, *gitsync.head(config.REPO_ROOT)))
+        def beat(at: datetime) -> bool:
+            return heartbeat.send(status(state, load_state(PAUSE_FILE), at, *gitsync.head(config.REPO_ROOT)))
 
-        beat(now)
+        # Nur eine angekommene Meldung zählt, sonst versucht es der nächste Lauf erneut.
+        last_beat = state.get("lastBeat")
+        if (last_beat is None or now - datetime.fromisoformat(last_beat) >= BEAT_EVERY) and beat(now):
+            state["lastBeat"] = now.isoformat()
         last_pull = state.get("lastPull")
         if last_pull is None or now - datetime.fromisoformat(last_pull) >= PULL_EVERY:
             gitsync.pull(config.REPO_ROOT)
@@ -383,6 +389,9 @@ def run_once(clock: Callable[[], datetime] = _utc_now) -> int:
                     outcome, paths = _execute(task, client, config.RAW_DIR)
                 except PauseRequired as e:
                     log.warning("Abbruch aller Jobs: %s", e)
+                    # Der nächste Lauf meldet die Pause sofort (Alarm an die Admins).
+                    state.pop("lastBeat", None)
+                    save_state(STATE_FILE, state)
                     break
                 except (FetchError, JobError) as e:
                     log.warning("%s fehlgeschlagen: %s", task.key, e)
