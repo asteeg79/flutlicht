@@ -5,11 +5,11 @@
 const UNAVAILABLE =
   "Die Anmeldung geht gerade nicht. Bitte versuche es gleich noch einmal.";
 
-/** Meldet an und setzt das Session-Cookie; liefert null oder die Fehlermeldung. */
-export async function login(
-  email: string,
-  password: string,
-): Promise<string | null> {
+/**
+ * Meldet mit den Feldern `email` und `password` des Formulars an und setzt das
+ * Session-Cookie; liefert null oder die Fehlermeldung.
+ */
+export async function login(form: FormData): Promise<string | null> {
   try {
     const csrf = await fetch("/api/auth/csrf");
     const { csrfToken } = await csrf.json();
@@ -20,7 +20,11 @@ export async function login(
         // NextAuth antwortet dann mit { url } statt mit einer Weiterleitung.
         "X-Auth-Return-Redirect": "1",
       },
-      body: JSON.stringify({ email, password, csrfToken }),
+      body: JSON.stringify({
+        email: form.get("email"),
+        password: form.get("password"),
+        csrfToken,
+      }),
     });
     if (res.status === 429) return "Zu viele Versuche. Bitte warte 15 Minuten.";
     const { url } = await res.json();

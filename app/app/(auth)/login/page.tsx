@@ -19,10 +19,7 @@ export default function LoginPage() {
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setError(null);
-    const failed = await login(
-      String(form.get("email")),
-      String(form.get("password")),
-    );
+    const failed = await login(form);
     if (failed) {
       setError(failed);
       setBusy(false);

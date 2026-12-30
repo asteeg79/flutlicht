@@ -5,6 +5,10 @@ import { expect, test } from "@playwright/test";
  * Läuft auf denselben emulierten Handys wie devices.spec.ts, braucht aber kein Konto.
  */
 
+// Im Produktions-Build (CI) ist der Service Worker aktiv; in WebKit gehen Anfragen dann an
+// page.route vorbei zum echten Server.
+test.use({ serviceWorkers: "block" });
+
 /** Antworten, wie sie Middleware und NextAuth in diesen Fällen liefern. */
 const LOGIN_FAILURES = [
   {

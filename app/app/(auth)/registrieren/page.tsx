@@ -29,7 +29,7 @@ export default function RegisterPage() {
       return;
     }
     // Klappt nur die Anmeldung nicht, führt /team zum Login; das Konto gibt es dann schon.
-    await login(String(body.email), String(body.password));
+    await login(form);
     // Erster Besuch: Anleitung öffnet sich einmal von selbst.
     router.replace("/team?anleitung=idee");
     router.refresh();
