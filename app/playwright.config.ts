@@ -19,7 +19,8 @@ export const testEnv = {
   FM_E2E_TRANSFER_WINDOW: "open",
 };
 
-/** Geräte für e2e/devices.spec.ts (Projektname → Playwright-Profil). */
+/** Tests, die auf allen Geräten unten laufen (Projektname → Playwright-Profil). */
+const DEVICE_SPECS = /(devices|login-errors)\.spec\.ts/;
 const DEVICES = [
   ["iphone-15", "iPhone 15"],
   ["iphone-se", "iPhone SE"],
@@ -45,14 +46,14 @@ export default defineConfig({
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
-      testIgnore: /devices\.spec\.ts/,
+      testIgnore: DEVICE_SPECS,
     },
     // Danach die Oberfläche auf emulierten Handys: iPhones mit WebKit (wie Safari),
     // Android mit Chromium (wie Chrome), je ein großes und ein schmales Gerät.
     ...DEVICES.map(([name, device]) => ({
       name,
       use: { ...devices[device] },
-      testMatch: /devices\.spec\.ts/,
+      testMatch: DEVICE_SPECS,
       dependencies: ["mobile"],
     })),
   ],

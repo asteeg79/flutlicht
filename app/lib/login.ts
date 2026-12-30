@@ -1,0 +1,35 @@
+// Anmeldung aus dem Browser. Ruft die beiden NextAuth-Routen selbst auf statt über
+// signIn() aus next-auth/react: signIn() wirft bei 429, ohne den Status zu nennen, und
+// verlässt bei nicht erreichbarem Server die Seite, trotz `redirect: false`.
+
+const UNAVAILABLE =
+  "Die Anmeldung geht gerade nicht. Bitte versuche es gleich noch einmal.";
+
+/** Meldet an und setzt das Session-Cookie; liefert null oder die Fehlermeldung. */
+export async function login(
+  email: string,
+  password: string,
+): Promise<string | null> {
+  try {
+    const csrf = await fetch("/api/auth/csrf");
+    const { csrfToken } = await csrf.json();
+    const res = await fetch("/api/auth/callback/credentials", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        // NextAuth antwortet dann mit { url } statt mit einer Weiterleitung.
+        "X-Auth-Return-Redirect": "1",
+      },
+      body: JSON.stringify({ email, password, csrfToken }),
+    });
+    if (res.status === 429) return "Zu viele Versuche. Bitte warte 15 Minuten.";
+    const { url } = await res.json();
+    const error = new URL(url).searchParams.get("error");
+    if (error === "CredentialsSignin")
+      return "E-Mail oder Passwort stimmen nicht.";
+    return res.ok && !error ? null : UNAVAILABLE;
+  } catch {
+    // Kein Netz, oder die Antwort ist nicht die von NextAuth (etwa eine Fehlerseite).
+    return UNAVAILABLE;
+  }
+}
