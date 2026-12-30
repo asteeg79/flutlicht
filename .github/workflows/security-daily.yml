@@ -65,3 +65,11 @@ jobs:
           script: |
             const run = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/security-fristen.cjs`);
             await run({ github, context, core });
+
+  # Bei Fehlschlag: GitHub-Issue-Alarm (Label "pipeline-failure", s. _alert.yml).
+  alert:
+    needs: abgleich
+    if: failure() && github.event_name != 'pull_request'
+    permissions:
+      issues: write
+    uses: ./.github/workflows/_alert.yml

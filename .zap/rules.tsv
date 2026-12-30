@@ -1,0 +1,7 @@
+# Regeln für den ZAP-Wochenscan: ID<Tab>IGNORE<Tab>(Grund). Einordnung in security/gate-a.md.
+10098	IGNORE	(Cross-Domain Misconfiguration: Vercel setzt Access-Control-Allow-Origin * nur für statische Dateien)
+10015	IGNORE	(Hinweis zu Cache-Control, kein Risiko)
+10049	IGNORE	(Hinweis zu cachebaren Inhalten, kein Risiko)
+10050	IGNORE	(Hinweis: Antwort aus dem Cache, kein Risiko)
+10109	IGNORE	(Hinweis: moderne Web-App, kein Risiko)
+10112	IGNORE	(Hinweis: Session-Antwort erkannt, kein Risiko)

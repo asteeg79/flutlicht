@@ -111,8 +111,10 @@ function zeit(iso) {
 }
 
 // Texte aus den Feeds sind fremd: keine Erwähnungen auslösen und kein HTML, das den
-// Stand-Kommentar am Ende des Issues vortäuscht.
+// Stand-Kommentar am Ende des Issues vortäuscht. Das Ergebnis ist Markdown für ein Issue,
+// GitHub bereinigt es beim Anzeigen selbst; es landet nie als HTML in einem Browser.
 const zelle = (s) =>
+  // nosemgrep: javascript.audit.detect-replaceall-sanitization.detect-replaceall-sanitization
   String(s)
     .replaceAll("|", String.raw`\|`)
     .replaceAll(/[\r\n]+/g, " ")

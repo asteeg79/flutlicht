@@ -30,6 +30,8 @@ def send(status: dict[str, Any]) -> bool:
         },
     )
     try:
+        # config.HEARTBEAT_URL ist eine feste Konstante.
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
         urllib.request.urlopen(request, timeout=config.HEARTBEAT_TIMEOUT_SECONDS).close()
     except OSError as e:  # URLError, HTTPError und Zeitüberschreitung
         log.warning("Lebenszeichen fehlgeschlagen: %s", e)

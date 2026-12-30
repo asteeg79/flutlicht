@@ -12,7 +12,7 @@ nachspielzeit, portfolio-analyser, vinted-relist (öffentlich), wm-tipp-agent.
 | --- | --- | --- |
 | 0 | PHP2Shell-Check, `security/inventory.yml` je Repo | erledigt (alle neun) |
 | 1 | Renovate für Actions, Images und Laufzeiten; Dependabot-Security-Updates für Pakete; kritische und hohe Lücken schließen | erledigt. Node und Python werden nur nach Freigabe im Dashboard zum PR |
-| 2 | Pilot Flutlicht: PR-Prüfung (gitleaks, Semgrep, Claude-Review), Wochenscan (Semgrep, gitleaks, ZAP) | Gate A am 18.11. ausgewertet: weiter mit Phase 4, vorher nachschärfen (`security/gate-a.md`, Empfehlung) |
+| 2 | Pilot Flutlicht: PR-Prüfung (gitleaks, Semgrep, Claude-Review), Wochenscan (Semgrep, gitleaks, ZAP) | Gate A am 18.11. ausgewertet: weiter mit Phase 4. Nachschärfungen am 30.12. umgesetzt, offen ist der Branch-Schutz (`security/gate-a.md`, Umsetzung) |
 | 3 | Pilot Flutlicht: Tagesabgleich (OSV, CISA KEV, endoflife.date), Fristen 24 h / 7 / 30 / 90 Tage, Alarm per Erwähnung | läuft seit 03.11. |
 | 3b | Security-Cockpit (siehe unten) | Web-App SecCo auf https://security.a-tec.dev: Schritt 1 (Ansicht) und 2 (Aktionen) laufen seit 04.11.; Issue-Cockpit #28 abgeschaltet |
 | 4 | Rollout auf alle Repos über `security-agent` | nach Gate A |
@@ -65,8 +65,10 @@ und werden nie ausgeführt.
 ## Phase 4: Rollout
 
 1. **Repo `security-agent`** mit Reusable Workflows (`workflow_call`):
-   - `pr-review.yml`, `weekly-scan.yml`, `daily.yml`, dazu das Cockpit
-   - das Fristenskript und die Prüfanleitung
+   - `pr-review.yml` und `weekly-scan.yml` (Semgrep und gitleaks; ZAP nur mit Live-URL)
+   - die Prüfanleitung
+
+   Der Tagesabgleich läuft **nicht** je Repo, sondern einmal zentral in SecCo (Empfehlung 4 aus Gate A): KEV, Supportende und die Lockfiles, die Dependabot nicht kennt (Pi, `requirements-*.txt`). Die übrigen Funde kommen schon über Dependabot nach SecCo, ohne Actions-Minuten.
 
    Die Repos rufen die Workflows auf einen SHA gepinnt auf, Renovate hebt den Pin. Private Reusable Workflows brauchen in `security-agent` die Freigabe für die eigenen Repos.
 
@@ -103,7 +105,7 @@ und werden nie ausgeführt.
 
 **Actions-Kontingent:** Es war schon einmal aufgebraucht. Für die sieben privaten Repos überschlagen:
 
-- Tagesabgleich etwa 210 Minuten im Monat
+- Tagesabgleich etwa 30 Minuten im Monat (zentral in SecCo statt etwa 210 in sieben Repos)
 - Wochenscan etwa 140 Minuten im Monat
 - SecCo: nur einzelne Läufe von `aktion.yml` je Aktion (Ansicht ohne Actions-Minuten)
 - dazu die PR-Prüfungen
