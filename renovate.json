@@ -8,6 +8,7 @@
   "enabledManagers": ["github-actions", "dockerfile", "docker-compose", "npm"],
   "timezone": "Europe/Berlin",
   "schedule": ["before 7am on monday"],
+  "minimumReleaseAge": "3 days",
   "ignorePaths": [],
   "packageRules": [
     {

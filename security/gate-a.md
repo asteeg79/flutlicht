@@ -106,3 +106,9 @@ Zeitraum 03.11. (erster Wochenscan) bis 18.11. In flutlicht gab es 9 Claude-Revi
    - Semgrep und gitleaks laufen pro Repo nur wöchentlich, ZAP nur dort, wo es eine Live-URL gibt.
 5. **Alarm bei roten Security-Läufen:** `security-daily.yml` und `security-weekly-scan.yml` rufen bei Fehlschlag `_alert.yml` auf.
 6. **picomatch:** als Risiko akzeptieren (nur Entwicklung, keine korrigierte Version), Prüfdatum in 30 Tagen.
+
+### Umsetzung (30.12.)
+
+- Erledigt: 1 (Fehlalarme), 2 nur für Renovate (pnpm bleibt bei 1 Tag, sonst blockiert es Sicherheitsupdates wie minimatch 11.0.31), 5 (Alarm). Begründung in `docs/entscheidungen.md`.
+- Entfällt: 6. Für picomatch 4.0.7 meldet die npm-Datenbank GHSA-fc5q-39xc-vjpf nicht mehr.
+- Offen: 3 (Branch-Schutz, beim Besitzer), 4 (Rollout, mit dem Plan für Phase 4).

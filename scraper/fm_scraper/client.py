@@ -318,7 +318,9 @@ class UrllibTransport:
         import urllib.request
 
         try:
-            with urllib.request.urlopen(url, timeout=config.REQUEST_TIMEOUT_SECONDS * 4) as r:
+            # Die URL setzt der Scraper selbst aus config zusammen, keine Eingabe von außen
+            # (Gate A, 03.11.2026).
+            with urllib.request.urlopen(url, timeout=config.REQUEST_TIMEOUT_SECONDS * 4) as r:  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
                 return RawResponse(r.status, r.read())
         except urllib.error.HTTPError as e:
             return RawResponse(e.code, e.read())

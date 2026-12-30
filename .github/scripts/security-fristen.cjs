@@ -112,8 +112,9 @@ function zeit(iso) {
 
 // Texte aus den Feeds sind fremd: keine Erwähnungen auslösen und kein HTML, das den
 // Stand-Kommentar am Ende des Issues vortäuscht.
+// Maskiert für Markdown im Issue, nicht für HTML im Browser (Gate A, 09.11.2026).
 const zelle = (s) =>
-  String(s)
+  String(s) // nosemgrep: javascript.audit.detect-replaceall-sanitization.detect-replaceall-sanitization
     .replaceAll("|", String.raw`\|`)
     .replaceAll(/[\r\n]+/g, " ")
     .replaceAll("<", "&lt;")

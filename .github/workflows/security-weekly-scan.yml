@@ -93,13 +93,19 @@ jobs:
       - name: Zusammenfassung
         id: summary
         if: always()
+        env:
+          # Im Bericht ausgeblendet (Gate A, 18.11.2026, security/gate-a.md): Cross-Domain
+          # Misconfiguration (setzt Vercel für statische Dateien) und reine Hinweise zu
+          # Cache und Sitzung. Das Artefakt zeigt weiter alles.
+          ZAP_AUSGEBLENDET: "10015 10049 10050 10098 10109 10112"
         run: |
           if [ -f report_json.json ]; then
-            zap=$(jq -r '[.site[].alerts[].riskdesc | split(" ")[0]] | group_by(.) | map("\(.[0]): \(length)") | join(", ") | if . == "" then "keine" else . end' report_json.json)
+            filter='def gezeigt: .site[].alerts[] | select(.pluginid as $p | ($aus | split(" ") | any(. == $p)) | not);'
+            zap=$(jq -r --arg aus "$ZAP_AUSGEBLENDET" "$filter"'[gezeigt | .riskdesc | split(" ")[0]] | group_by(.) | map("\(.[0]): \(length)") | join(", ") | if . == "" then "keine" else . end' report_json.json)
             delim="EOF_$(openssl rand -hex 8)"
             {
               echo "alerts<<$delim"
-              jq -r '.site[].alerts[] | "| \(.riskdesc | split(" ")[0]) | \(.alert) [\(.pluginid)] | \(.count) |"' report_json.json
+              jq -r --arg aus "$ZAP_AUSGEBLENDET" "$filter"'gezeigt | "| \(.riskdesc | split(" ")[0]) | \(.alert) [\(.pluginid)] | \(.count) |"' report_json.json
               echo "$delim"
             } >> "$GITHUB_OUTPUT"
           else
@@ -197,3 +203,12 @@ jobs:
                 state_reason: "completed",
               });
             }
+
+  # Bei Fehlschlag: Alarm als Issue (Label "pipeline-failure", s. _alert.yml), wie beim
+  # Tagesabgleich (Gate A, 18.11.2026).
+  alert:
+    needs: [code, live, report]
+    if: failure()
+    permissions:
+      issues: write
+    uses: ./.github/workflows/_alert.yml

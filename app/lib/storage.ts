@@ -275,7 +275,8 @@ export async function listAllManagers(): Promise<ManagerDoc[]> {
     try {
       result.push(ManagerDoc.parse(JSON.parse(decrypt(content, match[1]!))));
     } catch (err) {
-      console.error(`Konnte ${pathname} nicht lesen:`, err);
+      // Eigener Blob-Pfad, oben per Regex geprüft, kein fremder Format-String (Gate A, 03.11.2026).
+      console.error(`Konnte ${pathname} nicht lesen:`, err); // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring
     }
   }
   return result;
