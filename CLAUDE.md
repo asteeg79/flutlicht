@@ -28,6 +28,11 @@ Spezifikation ist `KONZEPT.md`**, die Reihenfolge der Arbeit steht in Abschnitt 
 - Keine Secrets im Repo. `.env*` ist gitignored. Die Variablen stehen in `KONZEPT.md` 15.2.
 - **Scraping-Regeln (KONZEPT 5.6) sind nicht verhandelbar:** Keine zusätzlichen
   Endpunkte, keine höhere Frequenz, keine Parallelität. Tests machen keine echten Abrufe.
+- Vor jedem Commit auch `pnpm format:check`: Die CI prüft Prettier, `pnpm lint` nicht.
+- Änderungen an der Oberfläche immer auf emuliertem iPhone (WebKit) und Android prüfen:
+  `pnpm --filter @fm/app test:e2e`, dann die Screenshots in `app/test-results/devices/`
+  ansehen. Die Emulatoren (Stufe 2 in `docs/mobil-testen.md`) laufen nur auf dem Mac;
+  wo sie fehlen, das im PR vermerken.
 - Neue API-Route: `withUser`/`withAdmin` verwenden **oder** in
   `lib/public-api-paths.ts` begründen. Der Guard-Test muss grün bleiben.
 
@@ -42,7 +47,8 @@ Spezifikation ist `KONZEPT.md`**, die Reihenfolge der Arbeit steht in Abschnitt 
   `security-weekly-scan.yml` mit ZAP gegen die Live-App.
 
 ## Befehle
-- `pnpm dev` · `pnpm build` · `pnpm test` · `pnpm lint` · `pnpm typecheck`
+- `pnpm dev` · `pnpm build` · `pnpm test` · `pnpm lint` · `pnpm typecheck` ·
+  `pnpm format:check`
 - `pnpm --filter pipeline build` rechnet `data/` lokal aus `raw/` neu.
 - Scraper: `cd scraper && python -m fm_scraper run <job> [--matchday N]`
 
