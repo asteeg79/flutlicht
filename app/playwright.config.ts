@@ -20,7 +20,7 @@ export const testEnv = {
 };
 
 /** Tests, die auf allen Geräten unten laufen (Projektname → Playwright-Profil). */
-const DEVICE_SPECS = /(devices|login-errors)\.spec\.ts/;
+const DEVICE_SPECS = /(devices|login-errors|early-submit)\.spec\.ts/;
 const DEVICES = [
   ["iphone-15", "iPhone 15"],
   ["iphone-se", "iPhone SE"],

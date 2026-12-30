@@ -7,12 +7,14 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { InstallApp } from "@/components/install-app";
 import { Button, Field, FormError } from "@/components/ui";
+import { useHydrated } from "@/hooks/useHydrated";
 import { login } from "@/lib/login";
 
 export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const hydrated = useHydrated();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,7 +33,12 @@ export default function LoginPage() {
 
   return (
     <>
-      <form onSubmit={onSubmit} className="flex flex-col gap-3.5" noValidate>
+      <form
+        method="post"
+        onSubmit={onSubmit}
+        className="flex flex-col gap-3.5"
+        noValidate
+      >
         <h1 className="font-display text-[34px] leading-none font-black uppercase">
           Anmelden
         </h1>
@@ -50,7 +57,7 @@ export default function LoginPage() {
           required
         />
         <FormError>{error}</FormError>
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || !hydrated}>
           {busy ? (
             <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />
           ) : null}
