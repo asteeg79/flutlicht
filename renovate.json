@@ -9,6 +9,7 @@
   "timezone": "Europe/Berlin",
   "schedule": ["before 7am on monday"],
   "ignorePaths": [],
+  "minimumReleaseAge": "3 days",
   "packageRules": [
     {
       "description": "Node und Python in den Workflows folgen Vercel bzw. dem Pi: PRs nur nach Freigabe im Dependency Dashboard",
@@ -36,7 +37,8 @@
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["action"],
       "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
-      "groupName": "GitHub Actions"
+      "groupName": "GitHub Actions",
+      "minimumReleaseAge": "7 days"
     }
   ],
   "lockFileMaintenance": {

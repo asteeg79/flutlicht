@@ -106,3 +106,14 @@ Zeitraum 03.11. (erster Wochenscan) bis 18.11. In flutlicht gab es 9 Claude-Revi
    - Semgrep und gitleaks laufen pro Repo nur wöchentlich, ZAP nur dort, wo es eine Live-URL gibt.
 5. **Alarm bei roten Security-Läufen:** `security-daily.yml` und `security-weekly-scan.yml` rufen bei Fehlschlag `_alert.yml` auf.
 6. **picomatch:** als Risiko akzeptieren (nur Entwicklung, keine korrigierte Version), Prüfdatum in 30 Tagen.
+
+### Umsetzung (30.12.2026)
+
+| Nr. | Stand | Was |
+| --- | --- | --- |
+| 1 | umgesetzt | 4 × `nosemgrep` mit Begründung an der Stelle. `.zap/rules.tsv` blendet Cross-Domain und die reinen Hinweise aus dem Wochenbericht aus; das Artefakt enthält weiter alles. Es bleiben die zwei CSP-Funde (zurückgestellt) |
+| 2 | umgesetzt | pnpm und Renovate 3 Tage, GitHub Actions 7 Tage. pnpm lehnt auch bestehende Lockfile-Einträge ab, die jünger sind; das Lockfile ist deshalb neu aufgelöst |
+| 3 | offen, Entscheidung nötig | PR-Pflicht würde Pipeline und Admin-Commits stoppen: GitHub lässt die eigene Actions-Identität bei persönlichen Repos nicht als Ausnahme zu, und `/admin` schreibt mit dem Token des Besitzers. Im Dezember kamen direkte Commits auf `main` nur von Pipeline und Scraper |
+| 4 | im Plan | `security/plan.md`, Phase 4 |
+| 5 | umgesetzt | `security-daily.yml` und `security-weekly-scan.yml` rufen bei Fehlschlag `_alert.yml` auf |
+| 6 | entfällt | GHSA-fc5q-39xc-vjpf wurde am 18.11. zurückgezogen; es gibt nichts zu akzeptieren |

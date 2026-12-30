@@ -77,7 +77,11 @@ jobs:
     outputs:
       zap: ${{ steps.summary.outputs.zap }}
       zap_alerts: ${{ steps.summary.outputs.alerts }}
+      zap_ignored: ${{ steps.summary.outputs.ignored }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
         env:
           # Vercels Deployment-Schutz: Schlüssel aus „Protection Bypass for Automation“.
@@ -87,6 +91,7 @@ jobs:
           ZAP_AUTH_HEADER_SITE: flutlicht-git-main-apollon-projects.vercel.app
         with:
           target: ${{ env.LIVE_URL }}
+          rules_file_name: .zap/rules.tsv
           allow_issue_writing: false
           fail_action: false
           artifact_name: zap-baseline
@@ -95,11 +100,15 @@ jobs:
         if: always()
         run: |
           if [ -f report_json.json ]; then
-            zap=$(jq -r '[.site[].alerts[].riskdesc | split(" ")[0]] | group_by(.) | map("\(.[0]): \(length)") | join(", ") | if . == "" then "keine" else . end' report_json.json)
+            # Der Bericht enthält auch die in .zap/rules.tsv ignorierten Regeln; das Issue nicht.
+            ids=$(awk -F'\t' '$2 == "IGNORE" { print $1 }' .zap/rules.tsv | jq -Rsc 'split("\n") | map(select(. != ""))')
+            echo "ignored=$(jq --argjson ids "$ids" '[.site[].alerts[] | select(.pluginid | IN($ids[]))] | length' report_json.json)" >> "$GITHUB_OUTPUT"
+            jq --argjson ids "$ids" '.site[].alerts |= map(select(.pluginid | IN($ids[]) | not))' report_json.json > zap.json
+            zap=$(jq -r '[.site[].alerts[].riskdesc | split(" ")[0]] | group_by(.) | map("\(.[0]): \(length)") | join(", ") | if . == "" then "keine" else . end' zap.json)
             delim="EOF_$(openssl rand -hex 8)"
             {
               echo "alerts<<$delim"
-              jq -r '.site[].alerts[] | "| \(.riskdesc | split(" ")[0]) | \(.alert) [\(.pluginid)] | \(.count) |"' report_json.json
+              jq -r '.site[].alerts[] | "| \(.riskdesc | split(" ")[0]) | \(.alert) [\(.pluginid)] | \(.count) |"' zap.json
               echo "$delim"
             } >> "$GITHUB_OUTPUT"
           else
@@ -123,6 +132,7 @@ jobs:
           ZAP: ${{ needs.live.outputs.zap || 'Lauf fehlgeschlagen' }}
           SEMGREP_FINDINGS: ${{ needs.code.outputs.semgrep_findings }}
           ZAP_ALERTS: ${{ needs.live.outputs.zap_alerts }}
+          ZAP_IGNORED: ${{ needs.live.outputs.zap_ignored }}
         with:
           script: |
             const label = "security-report";
@@ -172,8 +182,12 @@ jobs:
               ] : []),
               ...table("**Semgrep** (höchstens 50)\n\n| Schwere | Regel | Stelle |", process.env.SEMGREP_FINDINGS),
               ...table("**ZAP**\n\n| Risiko | Hinweis | Treffer |", process.env.ZAP_ALERTS),
+              ...(Number(process.env.ZAP_IGNORED) ? [
+                "",
+                `ZAP: ${process.env.ZAP_IGNORED} bekannte Fehlalarme ausgeblendet (\`.zap/rules.tsv\`, vollständig im Artefakt).`,
+              ] : []),
               "",
-              "Pilot (Phase 2): jeden Fund als treffend oder Fehlalarm einordnen.",
+              "Neue Funde als treffend oder Fehlalarm einordnen (`security/gate-a.md`).",
             ].join("\n");
             const { data: open } = await github.rest.issues.listForRepo({
               owner: context.repo.owner,
@@ -197,3 +211,11 @@ jobs:
                 state_reason: "completed",
               });
             }
+
+  # Bei Fehlschlag: GitHub-Issue-Alarm (Label "pipeline-failure", s. _alert.yml).
+  alert:
+    needs: [code, live, report]
+    if: failure()
+    permissions:
+      issues: write
+    uses: ./.github/workflows/_alert.yml

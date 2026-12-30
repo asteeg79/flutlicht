@@ -318,6 +318,8 @@ class UrllibTransport:
         import urllib.request
 
         try:
+            # Die URL baut der Scraper selbst aus config, keine Eingabe von außen.
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             with urllib.request.urlopen(url, timeout=config.REQUEST_TIMEOUT_SECONDS * 4) as r:
                 return RawResponse(r.status, r.read())
         except urllib.error.HTTPError as e:

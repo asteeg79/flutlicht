@@ -4,9 +4,14 @@ packages:
   - "pipeline"
 
 # Lieferkette (Security-Wochenscan, Semgrep-Regeln für pnpm, ab pnpm 10.26):
-# Neue Versionen erst einen Tag nach Veröffentlichung, kein Rückfall auf eine
+# Neue Versionen erst drei Tage nach Veröffentlichung, kein Rückfall auf eine
 # schwächere Herkunft (Provenance) und keine Unterabhängigkeiten aus Git oder URLs.
-minimumReleaseAge: 1440
+# pnpm prüft das Alter auch bei bestehenden Lockfile-Einträgen, die CI bleibt also rot, bis
+# ein zu junges Paket alt genug ist. Dringende Sicherheits-Updates mit exakter Version in
+# minimumReleaseAgeExclude eintragen und danach wieder entfernen.
+# Semgrep verlangt sieben Tage; drei sind bewusst gewählt (docs/entscheidungen.md, 30.12.2026).
+# nosemgrep: package_managers.pnpm.pnpm-missing-minimum-release-age.pnpm-minimum-release-age
+minimumReleaseAge: 4320
 trustPolicy: no-downgrade
 blockExoticSubdeps: true
 # pnpm führt Install-Skripte nur für freigegebene Pakete aus (pnpm 11: allowBuilds).
