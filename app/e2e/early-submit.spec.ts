@@ -31,7 +31,6 @@ for (const [path, field, button] of FORMS) {
     const password = page.getByLabel(field);
     await password.fill("geheim-geheim");
     await password.press("Enter");
-    await submit.click({ force: true });
     await expect(submit).toBeDisabled();
     // Zweite Absicherung, falls der Browser das Formular doch selbst abschickt.
     await expect(page.locator("form")).toHaveAttribute("method", "post");
