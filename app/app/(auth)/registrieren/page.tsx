@@ -3,10 +3,10 @@
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
 import { useState, type FormEvent } from "react";
 import { Button, Field, FormError } from "@/components/ui";
 import { callApi } from "@/lib/api-client";
+import { login } from "@/lib/login";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -28,11 +28,8 @@ export default function RegisterPage() {
       setBusy(false);
       return;
     }
-    await signIn("credentials", {
-      email: body.email,
-      password: body.password,
-      redirect: false,
-    });
+    // Klappt nur die Anmeldung nicht, führt /team zum Login; das Konto gibt es dann schon.
+    await login(form);
     // Erster Besuch: Anleitung öffnet sich einmal von selbst.
     router.replace("/team?anleitung=idee");
     router.refresh();

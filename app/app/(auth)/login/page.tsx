@@ -4,10 +4,10 @@
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
 import { useState, type FormEvent } from "react";
 import { InstallApp } from "@/components/install-app";
 import { Button, Field, FormError } from "@/components/ui";
+import { login } from "@/lib/login";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,17 +19,9 @@ export default function LoginPage() {
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setError(null);
-    const result = await signIn("credentials", {
-      email: form.get("email"),
-      password: form.get("password"),
-      redirect: false,
-    });
-    if (!result || result.error) {
-      setError(
-        result?.status === 429
-          ? "Zu viele Versuche. Bitte warte 15 Minuten."
-          : "E-Mail oder Passwort stimmen nicht.",
-      );
+    const failed = await login(form);
+    if (failed) {
+      setError(failed);
       setBusy(false);
       return;
     }
