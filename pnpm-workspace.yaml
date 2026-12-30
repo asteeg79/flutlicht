@@ -4,9 +4,17 @@ packages:
   - "pipeline"
 
 # Lieferkette (Security-Wochenscan, Semgrep-Regeln für pnpm, ab pnpm 10.26):
-# Neue Versionen erst einen Tag nach Veröffentlichung, kein Rückfall auf eine
-# schwächere Herkunft (Provenance) und keine Unterabhängigkeiten aus Git oder URLs.
-minimumReleaseAge: 1440
+# Neue Versionen erst drei Tage nach Veröffentlichung (Gate A, Entscheidung vom 30.12.2026;
+# vorher ein Tag), kein Rückfall auf eine schwächere Herkunft (Provenance) und keine
+# Unterabhängigkeiten aus Git oder URLs.
+minimumReleaseAge: 4320
+# Ein dringendes Sicherheitsupdate, das jünger ist, kommt mit exakter Version hierher und wieder
+# heraus, sobald es drei Tage alt ist (pnpm 11 prüft auch die Einträge im Lockfile).
+minimumReleaseAgeExclude:
+  # minimatch 11.0.31 (ReDoS-Fixes, Dependabot #94, 29.12.) und seine neue Abhängigkeit
+  # (28.12.); ab 01.01.2027 überflüssig.
+  - minimatch@11.0.31
+  - "@isaacs/nonrecursive-glob-match@1.1.14"
 trustPolicy: no-downgrade
 blockExoticSubdeps: true
 # pnpm führt Install-Skripte nur für freigegebene Pakete aus (pnpm 11: allowBuilds).

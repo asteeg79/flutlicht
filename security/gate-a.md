@@ -109,6 +109,6 @@ Zeitraum 03.11. (erster Wochenscan) bis 18.11. In flutlicht gab es 9 Claude-Revi
 
 ### Umsetzung (30.12.)
 
-- Erledigt: 1 (Fehlalarme), 2 nur für Renovate (pnpm bleibt bei 1 Tag, sonst blockiert es Sicherheitsupdates wie minimatch 11.0.31), 5 (Alarm). Begründung in `docs/entscheidungen.md`.
+- Erledigt: 1 (Fehlalarme), 2 (3 Tage für Renovate und pnpm; die jungen Sicherheitsupdates minimatch 11.0.31 und `@isaacs/nonrecursive-glob-match` 1.1.14 bis 01.01.2027 als Ausnahme), 5 (Alarm). Begründung in `docs/entscheidungen.md`.
 - Entfällt: 6. Für picomatch 4.0.7 meldet die npm-Datenbank GHSA-fc5q-39xc-vjpf nicht mehr.
 - Offen: 3 (Branch-Schutz, beim Besitzer), 4 (Rollout, mit dem Plan für Phase 4).
