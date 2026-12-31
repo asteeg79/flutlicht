@@ -194,6 +194,20 @@ describe("erster Spieltag eines neuen Managers", () => {
     ).toBe(6);
   });
 
+  it("überspringt jeden schon begonnenen Spieltag, auch wenn ein früherer noch nicht final ist", () => {
+    const late = matchdayCalendar(
+      [
+        game(5, "2026-10-09T18:30:00Z"),
+        game(6, "2026-10-10T18:30:00Z"),
+        game(7, "2026-10-16T18:30:00Z"),
+      ],
+      finals,
+    );
+    const now = new Date("2026-10-11T12:00:00Z");
+    expect(late.firstMatchdayFor(now, 1)).toBe(7);
+    expect(late.firstMatchdayFor(now, 6)).toBe(7);
+  });
+
   it("startet nie vor dem ersten gewerteten Spieltag und nie nach dem 34.", () => {
     expect(
       cal(finals).firstMatchdayFor(new Date("2026-09-25T10:00:00Z"), 8),

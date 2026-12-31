@@ -38,8 +38,9 @@ export interface MatchdayCalendar<F extends CalendarFixture = Fixture> {
     matchday?: number,
   ): Set<number>;
   /**
-   * Erster gewerteter Spieltag eines neuen Managers: der aktuelle, solange er nicht
-   * begonnen hat, sonst der nächste; nie vor dem ersten gewerteten Spieltag der Saison.
+   * Erster gewerteter Spieltag eines neuen Managers: der erste ab dem aktuellen, der noch
+   * nicht begonnen hat; nie vor dem ersten gewerteten Spieltag der Saison. Hat auch der
+   * letzte schon begonnen, bleibt es bei ihm (`started` prüfen).
    */
   firstMatchdayFor(now: Date, firstScoredMatchday: number): number;
   /** Nächste Sperre im aktuellen Spieltag; verlegte Spiele zählen nicht. null, wenn keine mehr kommt. */
@@ -131,9 +132,11 @@ export function matchdayCalendar<F extends CalendarFixture>(
       );
     },
     firstMatchdayFor(now, firstScoredMatchday) {
-      const md = current ?? RULES.matchdays;
-      const next = started(md, now) ? md + 1 : md;
-      return Math.min(RULES.matchdays, Math.max(firstScoredMatchday, next));
+      // Nicht nur einen weiter: Verspätet sich die Finalisierung, können mehrere laufen.
+      const begun = (md: number) => firstLock(md) !== null && started(md, now);
+      let md = Math.max(firstScoredMatchday, current ?? RULES.matchdays);
+      while (md < RULES.matchdays && begun(md)) md++;
+      return md;
     },
     nextLock(now) {
       if (current === null) return null;

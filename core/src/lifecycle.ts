@@ -53,7 +53,7 @@ export function moveToSeasonStart<
 
 export interface InitialSquadContext {
   players: readonly SquadCandidate[];
-  calendar: Pick<MatchdayCalendar, "firstMatchdayFor">;
+  calendar: Pick<MatchdayCalendar, "firstMatchdayFor" | "started">;
   now: Date;
   startBudget: number;
   firstScoredMatchday: number;
@@ -65,7 +65,7 @@ export type InitialSquadResult<T> =
 /**
  * Erstkader (2.2, 2.7): nur solange der Kader leer ist; danach laufen Änderungen
  * über Transfers. Wer ihn erst nach der ersten Sperre seines Startspieltags baut,
- * startet später, nie früher.
+ * startet später, nie früher; nach der ersten Sperre des letzten Spieltags gar nicht mehr.
  */
 export function applyInitialSquad<T extends ManagerStart>(
   doc: T,
@@ -77,6 +77,15 @@ export function applyInitialSquad<T extends ManagerStart>(
       "squad-exists",
       "Dein Kader steht schon. Änderungen laufen über Transfers.",
     );
+  const firstMatchday = ctx.calendar.firstMatchdayFor(
+    ctx.now,
+    Math.max(doc.firstMatchday, ctx.firstScoredMatchday),
+  );
+  if (ctx.calendar.started(firstMatchday, ctx.now))
+    return fail(
+      "season-over",
+      "Der letzte Spieltag hat schon begonnen. Einen neuen Kader kannst du diese Saison nicht mehr aufstellen.",
+    );
   const byId = new Map(ctx.players.map((p) => [p.id, p]));
   const picked = playerIds.map((id) => byId.get(id));
   if (picked.some((p) => p === undefined))
@@ -85,10 +94,6 @@ export function applyInitialSquad<T extends ManagerStart>(
   const violations = validateSquad(squad, ctx.startBudget);
   if (violations.length > 0) return { ok: false, violations };
 
-  const firstMatchday = Math.max(
-    doc.firstMatchday,
-    ctx.calendar.firstMatchdayFor(ctx.now, ctx.firstScoredMatchday),
-  );
   return {
     ok: true,
     state: {
