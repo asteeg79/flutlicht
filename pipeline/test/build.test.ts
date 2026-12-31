@@ -60,6 +60,17 @@ const lineup = (t: number) =>
       statistics: { minutesPlayed: 90, rating: 7.0 },
     }));
 
+// Ein vollständiger Spielplan hat 306 Spiele; außer den zweien im Test noch keines gespielt.
+const OTHER_MATCHES = Array.from({ length: 304 }, (_, i) => ({
+  matchID: 3 + i,
+  matchDateTimeUTC: "2027-05-22T13:30:00Z",
+  group: { groupOrderID: 3 + (i % 32) },
+  team1: { teamId: i % 18 },
+  team2: { teamId: (i + 1) % 18 },
+  matchIsFinished: false,
+  matchResults: [],
+}));
+
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "fm-build-"));
   await put(raw("manual/teams.json"), TEAMS);
@@ -91,6 +102,7 @@ beforeEach(async () => {
           matchIsFinished: false,
           matchResults: [],
         },
+        ...OTHER_MATCHES,
       ],
       "2026-09-26T10:00:00Z",
     ),
@@ -152,12 +164,12 @@ describe("pipeline build (raw → data, KONZEPT 6.5)", () => {
     ]);
     expect((await readData("players.json")).length).toBe(414);
     expect(
-      (await readData("fixtures.json")).map(
-        (f: { sofascoreEventId?: number; dataState: string }) => [
+      (await readData("fixtures.json"))
+        .slice(0, 2)
+        .map((f: { sofascoreEventId?: number; dataState: string }) => [
           f.sofascoreEventId,
           f.dataState,
-        ],
-      ),
+        ]),
     ).toEqual([
       [700, "final"],
       [undefined, "none"],
@@ -185,6 +197,27 @@ describe("pipeline build (raw → data, KONZEPT 6.5)", () => {
     await run();
     expect(await readdir(join(root, "data", "points"))).toEqual(["md-01.json"]);
   });
+
+  it.each([
+    ["leeren", 0],
+    ["unvollständigen", 305],
+  ])(
+    "stoppt bei einem %s Spielplan und lässt data/ unberührt",
+    async (_name, count) => {
+      await run();
+      const path = raw("openligadb/season-2026.json");
+      const season = JSON.parse(await readFile(path, "utf8"));
+      season.data = season.data.slice(0, count);
+      await put(path, season);
+      await expect(run()).rejects.toThrow(
+        `Sanity-Guard: ${count} statt 306 Spiele im Spielplan`,
+      );
+      expect(await readdir(join(root, "data", "points"))).toEqual([
+        "md-01.json",
+      ]);
+      expect(await readData("fixtures.json")).toHaveLength(306);
+    },
+  );
 
   it("überspringt Kader-Einträge ohne Geburtsdatum mit Warnung", async () => {
     // Sofascore führt neu gemeldete Nachwuchsspieler zunächst nur mit ID und Namen.

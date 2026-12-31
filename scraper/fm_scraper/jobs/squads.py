@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .. import config
 from ..client import Client
+from ..errors import JobError
 from ..raw import write_raw
 from ..teams import load_teams
 
@@ -35,6 +36,17 @@ def fetched_since(raw_dir: Path, day: date) -> bool:
     )
 
 
+def _check(data: object, team_id: int) -> None:
+    """Ein Kader ohne Spielerliste kommt gar nicht erst nach raw/: Dort lesen ihn der Job
+    images, der Scheduler und die Pipeline."""
+    try:
+        valid = all(isinstance(p["player"]["id"], int) for p in data["players"])
+    except (KeyError, TypeError):
+        valid = False
+    if not valid:
+        raise JobError(f"Kader von Verein {team_id}: unerwartete Antwort ohne Spielerliste")
+
+
 def run(client: Client, raw_dir: Path, teams: list[dict], today: date) -> list[Path]:
     written: list[Path] = []
     for team in teams:
@@ -42,6 +54,8 @@ def run(client: Client, raw_dir: Path, teams: list[dict], today: date) -> list[P
         if path.exists():
             continue
         url = f"{config.API}/team/{int(team['id'])}/players"
-        write_raw(path, url, "squad", client.get_json(url))
+        data = client.get_json(url)
+        _check(data, team["id"])
+        write_raw(path, url, "squad", data)
         written.append(path)
     return written

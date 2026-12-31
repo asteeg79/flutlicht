@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from fm_scraper import client, config, gitsync, heartbeat, scheduler
+from fm_scraper.raw import write_raw
 from fm_scraper.scheduler import Task, plan, record, status
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -207,6 +208,20 @@ def test_bilder_werden_ohne_offene_bilder_nur_einmal_pro_stunde_geprueft(tmp_pat
     plan(at("2026-10-07 10:00"), [], state, tmp_path, nothing_missing, Earliest(), grace=GRACE)
     assert len(checks) == 2
     assert not any(k.startswith("images:") for k in state["planned"])
+
+
+def test_unlesbare_kaderdatei_haelt_die_uebrigen_jobs_nicht_auf(tmp_path):
+    folder = tmp_path / "sofascore" / "squads" / "2026-10-06"
+    folder.mkdir(parents=True)
+    write_raw(folder / "2672.json.gz", "u", "squad", {"error": "kaputt"})
+    state = {}
+
+    def images_missing():
+        return scheduler._images_missing(tmp_path, tmp_path / "img", [])
+
+    tasks = plan(at("2026-10-06 10:00"), MD5, state, tmp_path, images_missing, Earliest(), grace=GRACE)
+    assert "round:5" in keys(tasks)
+    assert not any(k.startswith("images:") for k in keys(tasks))
 
 
 def test_fehlgeschlagene_jobs_werden_nach_drei_versuchen_aufgegeben(tmp_path):
