@@ -1,11 +1,11 @@
 // Übernommen aus Workgrid app/api/push/subscribe/route.ts, angepasst: Manager-Dokument,
 // eine Anmeldung je Gerät, Push-Einstellungen bleiben erhalten; der Push-Teil ist
 // server-verwaltet und ändert updatedAt nicht (keine 409 für parallele Aufstellungsänderungen).
-import { PushSubscriptionJson } from "@fm/core";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { parseBody, readBody, withUser } from "@/lib/api-route";
 import { addPushDevice, removePushDevices } from "@/lib/manager-writes";
+import { PushDeviceInput } from "@/lib/push-endpoint";
 
 export const runtime = "nodejs";
 
@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 export const POST = withUser(async ({ user, request }) => {
   const subscription = await parseBody(
     request,
-    PushSubscriptionJson,
+    PushDeviceInput,
     "Ungültige Subscription",
   );
   const next = await addPushDevice(user.id, subscription);

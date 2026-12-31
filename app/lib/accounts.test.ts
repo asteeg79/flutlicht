@@ -130,6 +130,19 @@ describe("registerManager (KONZEPT 8.2)", () => {
     expect(other.role).toBe("admin");
   });
 
+  it("verrät ohne gültigen Code nicht, ob es ein Konto schon gibt", async () => {
+    await seedInvites("ABCD2345", "EFGH2345");
+    await registerManager(input(), NOW);
+    const known = registerManager(input({ inviteCode: "FALSCH22" }), NOW);
+    await expect(known).rejects.toMatchObject({
+      status: 400,
+      message: "Der Einladungscode ist ungültig oder schon benutzt.",
+    });
+    await expect(
+      registerManager(input({ inviteCode: "EFGH2345" }), NOW),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+
   it("lässt ohne Einladungscode niemanden sonst rein, auch nicht als Erster", async () => {
     await expect(
       registerManager(input({ inviteCode: undefined }), NOW),
@@ -255,6 +268,44 @@ describe("Anmeldung und Passwort-Reset (KONZEPT 8.3)", () => {
         later,
       ),
     ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("entwertet beim Reset alle offenen Codes des Kontos und meldet Push-Geräte ab", async () => {
+    await seedInvites();
+    const doc = await registerManager(input(), NOW);
+    const createdAt = NOW.toISOString();
+    const other = "22222222-2222-4222-8222-222222222222";
+    await storage.saveLeague({
+      invites: [],
+      resets: [
+        { code: "RSET2345", userId: doc.userId, createdAt },
+        { code: "RSET3456", userId: doc.userId, createdAt },
+        { code: "RSET4567", userId: other, createdAt },
+      ],
+    });
+    await storage.saveManager({
+      ...doc,
+      push: {
+        subscriptions: [
+          {
+            endpoint: "https://fcm.googleapis.com/fcm/send/fremd",
+            keys: { p256dh: "p", auth: "a" },
+          },
+        ],
+        prefs: { reminder: true, daily: true, final: true },
+      },
+    });
+    const reset = (code: string) =>
+      resetPassword({ email: doc.email, code, password: "ganz-neues-pw" }, NOW);
+    await reset("RSET3456");
+    expect((await storage.loadManager(doc.userId))!.push).toBeUndefined();
+    await expect(reset("RSET2345")).rejects.toMatchObject({ status: 400 });
+    // Codes anderer Konten bleiben gültig.
+    expect(
+      (await storage.loadLeague()).resets
+        .filter((r) => !r.usedAt)
+        .map((r) => r.code),
+    ).toEqual(["RSET4567"]);
   });
 
   it("weist abgelaufene und fremde Reset-Anfragen mit derselben Meldung ab", async () => {

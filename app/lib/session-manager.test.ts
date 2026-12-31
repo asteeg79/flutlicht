@@ -93,8 +93,19 @@ describe("Session gegen das Manager-Dokument", () => {
     expect(await status()).toBe(200);
   });
 
+  it("nimmt Admins die Rolle, sobald ihre Adresse nicht mehr in ADMIN_EMAILS steht", async () => {
+    const doc = await account();
+    await storage.saveManager({ ...doc, role: "admin" });
+    token = { uid: doc.userId, role: "admin" };
+    vi.stubEnv("ADMIN_EMAILS", `Alex@Example.org, ${EMAIL}`);
+    expect((await sessionManager())?.role).toBe("admin");
+    vi.stubEnv("ADMIN_EMAILS", "alex@example.org");
+    expect((await sessionManager())?.role).toBe("player");
+  });
+
   it("withAdmin prüft die Rolle am Dokument, nicht am Token", async () => {
     const doc = await account();
+    vi.stubEnv("ADMIN_EMAILS", EMAIL);
     token = { uid: doc.userId, role: "admin" };
     const route = withAdmin(() => Response.json({ ok: true }));
     const call = async () =>

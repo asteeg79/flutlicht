@@ -75,7 +75,7 @@ export async function revokeInvite(raw: unknown): Promise<void> {
   });
 }
 
-/** Reset-Code für einen Manager, 24 h gültig, einmalig (KONZEPT 8.3). */
+/** Reset-Code für einen Manager, 24 h gültig, einmalig (KONZEPT 8.3); ersetzt ältere offene. */
 export async function createResetCode(
   raw: unknown,
   now: Date,
@@ -86,7 +86,10 @@ export async function createResetCode(
   const code = newCode(league);
   await saveLeague({
     ...league,
-    resets: [...league.resets, { code, userId, createdAt: now.toISOString() }],
+    resets: [
+      ...league.resets.filter((r) => r.userId !== userId || r.usedAt),
+      { code, userId, createdAt: now.toISOString() },
+    ],
   });
   return code;
 }

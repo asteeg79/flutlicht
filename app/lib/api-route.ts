@@ -58,7 +58,8 @@ export function withUser(handler: Handler) {
 
 /**
  * Wie withUser, verlangt zusätzlich role=admin. Die Rolle kommt aus dem
- * Manager-Dokument, nicht aus dem Token: ein entzogenes Admin-Recht wirkt sofort.
+ * Manager-Dokument und ADMIN_EMAILS (sessionManager), nicht aus dem Token: ein
+ * entzogenes Admin-Recht wirkt sofort.
  * Der Handler bekommt das geladene Dokument als `admin` mit.
  */
 export function withAdmin(
