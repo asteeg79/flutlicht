@@ -21,6 +21,7 @@ export {
   validateLineup,
 } from "./lineup";
 export { finalizedAt, lockAt, matchdayCalendar } from "./calendar";
+export { finalizationPending, unfinalizedMatchdays } from "./finalization";
 export type { CalendarFixture, NextLock } from "./calendar";
 export {
   applyInitialSquad,

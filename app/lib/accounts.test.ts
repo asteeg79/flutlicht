@@ -110,12 +110,30 @@ describe("registerManager (KONZEPT 8.2)", () => {
     });
   });
 
-  it("lässt Admins (ADMIN_EMAILS) ohne Einladungscode rein", async () => {
+  it("lässt nur das erste Konto als Admin (ADMIN_EMAILS) ohne Einladungscode rein", async () => {
     const doc = await registerManager(
       input({ email: "alex@example.org", inviteCode: undefined }),
       NOW,
     );
     expect(doc.role).toBe("admin");
+    // Ab jetzt gibt es Codes: Die zweite Admin-Adresse zu kennen reicht nicht mehr.
+    const second = { email: "other@example.org", inviteCode: undefined };
+    await expect(registerManager(input(second), NOW)).rejects.toMatchObject({
+      status: 400,
+      message: "Der Einladungscode ist ungültig oder schon benutzt.",
+    });
+    await seedInvites();
+    const other = await registerManager(
+      input({ email: "other@example.org" }),
+      NOW,
+    );
+    expect(other.role).toBe("admin");
+  });
+
+  it("lässt ohne Einladungscode niemanden sonst rein, auch nicht als Erster", async () => {
+    await expect(
+      registerManager(input({ inviteCode: undefined }), NOW),
+    ).rejects.toMatchObject({ status: 400 });
   });
 });
 
@@ -182,6 +200,7 @@ describe("Anmeldung und Passwort-Reset (KONZEPT 8.3)", () => {
       email: "tom@example.org",
       name: "Tom",
       role: "player",
+      sessionVersion: 0,
     });
     expect(
       await authorizeCredentials({

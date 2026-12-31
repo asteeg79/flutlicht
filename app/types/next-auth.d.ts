@@ -7,6 +7,8 @@ declare module "next-auth" {
       email?: string | null;
       name?: string | null;
       role?: "admin" | "player";
+      /** Stand der Session (ManagerDoc.sessionVersion); fehlt bei älteren Tokens. */
+      sessionVersion?: number;
     };
   }
 }

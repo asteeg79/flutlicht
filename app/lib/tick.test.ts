@@ -189,6 +189,34 @@ describe("runTick (Abnahme M9)", () => {
     expect((await storage.loadManager(a.userId))!.cash).toBe(1.4);
   });
 
+  it("schließt auch den letzten Spieltag der Saison ab", async () => {
+    const doc = await withSquad(SQUAD, {
+      transferBank: { matchday: 34, available: 2 },
+      push: { subscriptions: [subscription], prefs },
+    });
+    const at = "2027-05-24T07:00:00Z";
+    const season = Array.from({ length: 34 }, (_, i): MatchdayPoints => ({
+      ...md8,
+      matchday: i + 1,
+      generatedAt: at,
+    }));
+    const g = { ...(game as object), points: season } as never;
+    const all = () => new Map(season.map((p) => [p.matchday, new Date(at)]));
+    const send = vi.fn(
+      async (_s: unknown, _p: { tag?: string }) => "sent" as const,
+    );
+    const end = new Date("2027-05-24T08:00:00Z");
+    expect((await runTick(end, g, send, all)).finalized.at(-1)).toBe(34);
+    const saved = (await storage.loadManager(doc.userId))!;
+    expect(saved.lineupHistory["34"]).toEqual(doc.lineup);
+    expect(saved.matchdayBonuses).toHaveProperty("34");
+    expect(send.mock.calls.map(([, p]) => p.tag)).toContain(
+      `finalpush:34:${doc.userId}`,
+    );
+    // Der nächste Tick hat nichts mehr zu tun.
+    expect((await runTick(end, g, send, all)).finalized).toEqual([]);
+  });
+
   it("meldet dem Admin einen stillen Scraper genau einmal je Ausfall", async () => {
     const adminDoc = await withSquad(SQUAD, {
       role: "admin",

@@ -3,13 +3,15 @@
 - API-Routen ohne Session sind nur die Präfixe in `app/lib/public-api-paths.ts`: `/api/health`, `/api/auth`, `/api/cron/tick` (Bearer `CRON_SECRET`) und `/api/scraper/heartbeat` (Bearer `SCRAPER_SECRET`). Die letzten beiden nimmt der Matcher in `app/middleware.ts` aus (kein Session-Riegel, kein Rate-Limit); weitere Ausnahmen dort sind ein Fund. Jede andere Route ohne `withUser`/`withAdmin` aus `app/lib/api-route.ts` ist ein Fund.
 - `/api/admin/*` nur mit `withAdmin` (Rolle aus `ADMIN_EMAILS`). Ein Manager darf nie Kader, Aufstellung oder Konto eines anderen Managers ändern.
 - Spielregeln werden serverseitig in `core/` geprüft (Budget, Sperren, Transferfenster, Kaderregeln). Eine Route, die Client-Werte ohne diese Prüfung übernimmt, ist ein Fund (Geschäftslogik, ASVS V11).
+- Zwischen finalen Punkten und Tick darf sich keine Aufstellung ändern (`finalizationPending` in `core/src/finalization.ts`). Ein neuer Schreibweg für die Aufstellung ohne diese Prüfung ist ein Fund.
 - Fremde Aufstellungen sind erst ab der Sperre sichtbar (`/api/matchday/[n]`). Daten anderer Manager vor der Sperre auszuliefern ist ein Fund.
 
 **Flutlicht: Authentifizierung und Geheimnisse (ASVS V2, V3, V6)**
 
 - Bearer-Secrets nur über `hasBearer` (zeitkonstant, ohne gesetztes Secret nie gültig). Direkte `===`-Vergleiche mit Secrets sind ein Fund.
 - Passwörter nur über `app/lib/password.ts` (scrypt, `timingSafeEqual`). Passwörter, Reset- oder Einladungscodes nie loggen oder in Antworten zurückgeben.
-- Die Rate-Limits für Login, Registrierung und Reset (`app/lib/rate-limit.ts`, Middleware) dürfen nicht umgehbar werden.
+- Die Rate-Limits für Login, Registrierung und Reset (`app/lib/rate-limit.ts`, Middleware) dürfen nicht umgehbar werden. Schlüssel ist `clientIp` (`app/lib/client-ip.ts`): `cf-connecting-ip` ungeprüft zu glauben ist ein Fund.
+- Eine Session gilt nur zusammen mit dem Manager-Dokument (`app/lib/session-manager.ts`: Konto vorhanden, `sessionVersion` gleich). Routen oder Seiten, die sich allein auf `auth()` verlassen, sind ein Fund.
 - Redis-Dokumente sind mit AES-256-GCM verschlüsselt (`app/lib/crypto.ts`). Neue Dokumente mit Nutzerdaten ohne diese Verschlüsselung, feste IVs oder schwächere Verfahren sind ein Fund.
 - `GITHUB_PAT` bleibt serverseitig in `app/lib/github.ts` und schreibt nur nach `raw/manual/`. Andere Schreibpfade oder ein Weg, den Pfad aus Nutzereingaben zu bilden, sind ein Fund.
 - Secrets nur aus Umgebungsvariablen (KONZEPT 15.2), nie im Repo, in `data/` oder in an den Client gelieferten Bundles (`NEXT_PUBLIC_*` nur für öffentliche Werte).

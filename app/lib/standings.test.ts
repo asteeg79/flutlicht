@@ -122,7 +122,11 @@ describe("matchdayView: Sichtbarkeit fremder Aufstellungen (KONZEPT 2.8)", () =>
 describe("matchdayView: Schattenbetrieb und Prämie (2.7)", () => {
   it("zeigt den Spieltag vor dem ersten gewerteten zur Probe, mit Prämie", () => {
     const g = { ...game("final"), season: { firstScoredMatchday: 10 } };
-    const later = (m: ManagerDoc) => ({ ...m, firstMatchday: 10 });
+    const later = (m: ManagerDoc) => ({
+      ...m,
+      firstMatchday: 10,
+      lineupHistory: { "9": lineup },
+    });
     const view = matchdayView(
       9,
       [later(tom), later(ida)],
@@ -133,6 +137,15 @@ describe("matchdayView: Schattenbetrieb und Prämie (2.7)", () => {
     expect(view.shadow).toBe(true);
     expect(view.managers.map((m) => m.displayName)).toEqual(["Tom", "Ida"]);
     expect(view.managers[0]!.bonus).toMatchObject({ bonus: 0, shadow: true });
+  });
+
+  it("verrät über einen alten Schattenspieltag keine aktuelle Aufstellung", () => {
+    // Ida hat ihren Kader erst nach der Finalisierung gebaut: nichts eingefroren.
+    const g = { ...game("final"), season: { firstScoredMatchday: 10 } };
+    const late = { ...ida, firstMatchday: 10 };
+    expect(
+      matchdayView(9, [late], tom.userId, FRIDAY_EVENING, g).managers,
+    ).toEqual([]);
   });
 
   it("gewertete Spieltage sind kein Schattenbetrieb", () => {

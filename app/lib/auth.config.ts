@@ -38,6 +38,8 @@ export const authConfig = {
       if (user?.id) {
         token.uid = user.id;
         token.role = (user as { role?: string }).role;
+        // Geprüft wird sie am Manager-Dokument (lib/session-manager.ts).
+        token.sv = (user as { sessionVersion?: number }).sessionVersion;
       }
       return token;
     },
@@ -45,6 +47,7 @@ export const authConfig = {
       if (token.uid && session.user) {
         session.user.id = token.uid as string;
         (session.user as { role?: unknown }).role = token.role;
+        session.user.sessionVersion = token.sv as number | undefined;
       }
       return session;
     },

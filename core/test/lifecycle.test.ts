@@ -148,18 +148,21 @@ describe("tradeBlocker (Markt und Server prüfen dasselbe)", () => {
       tradeBlocker(
         { transferBank: { matchday: 8, available: 2 }, firstMatchday: 5 },
         { open: false },
+        [],
       )?.code,
     ).toBe("window-closed");
     expect(
       tradeBlocker(
         { transferBank: { matchday: 7, available: 2 }, firstMatchday: 5 },
         window,
+        [],
       )?.code,
     ).toBe("bank-stale");
     expect(
       tradeBlocker(
         { transferBank: { matchday: 8, available: 2 }, firstMatchday: 5 },
         window,
+        [],
       ),
     ).toBeNull();
   });
@@ -169,6 +172,7 @@ describe("tradeBlocker (Markt und Server prüfen dasselbe)", () => {
       tradeBlocker(
         { transferBank: { matchday: 7, available: 2 }, firstMatchday: 8 },
         window,
+        [],
       ),
     ).toBeNull();
   });

@@ -89,6 +89,8 @@ export const ManagerDoc = z.object({
   displayName: z.string().min(1),
   teamName: z.string().min(1),
   passwordHash: z.string().min(1),
+  /** Zählt bei jedem Passwort-Reset hoch und beendet so alle älteren Sessions; fehlt = 0. */
+  sessionVersion: z.int().min(0).optional(),
   role: z.enum(["admin", "player"]),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,

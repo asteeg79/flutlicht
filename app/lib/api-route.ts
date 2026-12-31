@@ -4,9 +4,8 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import type { z } from "zod";
 import type { ManagerDoc } from "@fm/core";
-import { auth } from "@/lib/auth";
 import { ApiError, BadRequest, Forbidden, parse } from "@/lib/errors";
-import { loadManager } from "@/lib/storage";
+import { sessionManager } from "@/lib/session-manager";
 
 /**
  * Die authentifizierte Route als Modul.
@@ -31,6 +30,8 @@ export interface RouteUser {
 
 export interface RouteContext {
   user: RouteUser;
+  /** Dokument des angemeldeten Managers, für diesen Request geladen. */
+  manager: ManagerDoc;
   request: Request;
 }
 
@@ -41,18 +42,17 @@ function errorResponse(status: number, message: string): NextResponse {
 }
 
 /**
- * Umschließt einen Route-Handler: besorgt die Session, beendet ohne sie mit
- * 401 und übersetzt geworfene Fehler in Status. Unerwartetes wird geloggt und
+ * Umschließt einen Route-Handler: besorgt das Konto zur Session, beendet ohne es mit
+ * 401 (auch nach Löschung oder Passwort-Reset) und übersetzt geworfene Fehler in Status. Unerwartetes wird geloggt und
  * als generische 500 beantwortet — interne Meldungen gehören nicht zum Client.
  */
 export function withUser(handler: Handler) {
   return async function route(request: Request): Promise<Response> {
-    const session = await auth();
-    if (!session?.user?.id) return errorResponse(401, "Unauthorized");
-
-    return handleErrors(() =>
-      handler({ user: { id: session.user.id }, request }),
-    );
+    return handleErrors(async () => {
+      const manager = await sessionManager();
+      if (!manager) return errorResponse(401, "Unauthorized");
+      return handler({ user: { id: manager.userId }, manager, request });
+    });
   };
 }
 
@@ -67,9 +67,8 @@ export function withAdmin(
   ) => Response | Promise<Response>,
 ) {
   return withUser(async (ctx) => {
-    const admin = await loadManager(ctx.user.id);
-    if (admin?.role !== "admin") throw new Forbidden();
-    return handler({ ...ctx, admin });
+    if (ctx.manager.role !== "admin") throw new Forbidden();
+    return handler({ ...ctx, admin: ctx.manager });
   });
 }
 

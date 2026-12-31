@@ -1,5 +1,6 @@
 // Transferfenster, freie Transfers und Tausch (KONZEPT 2.3, 2.6, 2.7).
 import { RULES } from "./config/rules";
+import { finalizationPending } from "./finalization";
 import { toTenths } from "./rounding";
 import { isBuyable } from "./squad";
 import type { Player } from "./schemas/data";
@@ -73,6 +74,8 @@ export type TransferState = Pick<
 export interface TransferContext {
   players: ReadonlyMap<number, TransferPlayer>;
   window: TransferWindow;
+  /** Finale Spieltage, die der Tick noch nicht verbucht hat (`unfinalizedMatchdays`). */
+  unfinalized: readonly number[];
   now: Date;
 }
 
@@ -86,20 +89,23 @@ const violation = (code: string, message: string): Violation => ({
 });
 
 /**
- * Kann der Manager gerade überhaupt tauschen? Fenster zu, oder die Transferbank ist
- * noch nicht bis zum aktuellen Spieltag fortgeschrieben (Finalisierung läuft). null = ja.
+ * Kann der Manager gerade überhaupt tauschen? Fenster zu, oder die Finalisierung läuft
+ * noch: Aufstellung nicht eingefroren oder Transferbank nicht fortgeschrieben. null = ja.
  */
 export function tradeBlocker(
   state: Pick<TransferState, "transferBank" | "firstMatchday">,
   window: TransferWindow,
+  unfinalized: readonly number[],
 ): Violation | null {
   if (!window.open) {
     return violation("window-closed", "Das Transferfenster ist geschlossen.");
   }
-  // Nur gezählte Transfers brauchen die fortgeschriebene Bank; unbegrenzte nicht.
+  // Ein Transfer ändert die Aufstellung, die der Tick noch einfriert: auch unbegrenzte
+  // warten darauf. Die fortgeschriebene Bank brauchen nur gezählte.
   if (
-    !isUnlimited(window, state.firstMatchday) &&
-    state.transferBank.matchday !== window.matchday
+    finalizationPending(state, unfinalized) ||
+    (!isUnlimited(window, state.firstMatchday) &&
+      state.transferBank.matchday !== window.matchday)
   ) {
     return violation(
       "bank-stale",
@@ -114,9 +120,13 @@ export function transferViolation(
   state: TransferState,
   outId: number,
   inId: number,
-  { window, players }: Pick<TransferContext, "window" | "players">,
+  {
+    window,
+    players,
+    unfinalized,
+  }: Pick<TransferContext, "window" | "players" | "unfinalized">,
 ): Violation | null {
-  const blocked = tradeBlocker(state, window);
+  const blocked = tradeBlocker(state, window, unfinalized);
   if (blocked) return blocked;
   if (state.lineup === null) {
     return violation("no-squad", "Stelle zuerst deinen Erstkader auf.");

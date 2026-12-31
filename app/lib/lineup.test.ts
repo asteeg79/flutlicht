@@ -33,13 +33,14 @@ const fixtures = [
   dataState: "none" as const,
 }));
 const FRIDAY_EVENING = "2026-11-06T20:00:00Z"; // Verein 1 und 2 gesperrt
-const ctx = (now: string) => ({
+const ctx = (now: string, unfinalized: number[] = []) => ({
   now: new Date(now),
   players,
   fixtures,
   finals: finalsUntil(8, "2026-11-02T07:00:00Z"),
   startBudget: 85,
   firstScoredMatchday: 8,
+  unfinalized,
 });
 
 const positionOf = (id: number) => players.find((p) => p.id === id)?.position;
@@ -117,6 +118,38 @@ describe("PUT /api/lineup mit Sperren (KONZEPT 2.5, Abnahme M7)", () => {
     expect(
       (await put(lineup, "2026-11-06T17:59:00Z")).lineup!.starters,
     ).toContain(15);
+  });
+});
+
+describe("PUT /api/lineup: Spieltag final, aber noch nicht eingefroren", () => {
+  // Spieltag 8 ist final (Punkte bekannt), Spieltag 9 noch offen: Keine Sperre greift.
+  const BEFORE_9 = "2026-11-02T07:05:00Z";
+
+  it("weist jede Änderung ab, bis der Tick die Aufstellung eingefroren hat", async () => {
+    const lineup = swapped(await base(), 11, 15);
+    const doc = await withSquad();
+    const edit = { lineup, updatedAt: UPDATED };
+    await expect(
+      updateLineup(doc.userId, edit, ctx(BEFORE_9, [8])),
+    ).rejects.toMatchObject({
+      status: 400,
+      message:
+        "Der letzte Spieltag wird gerade abgeschlossen. Bitte versuche es in ein paar Minuten erneut.",
+    });
+    const m = await updateLineup(doc.userId, edit, ctx(BEFORE_9));
+    expect(m.lineup!.starters).toContain(15);
+  });
+
+  it("bremst niemanden, der erst später gewertet wird", async () => {
+    const doc = await withSquad(undefined, { firstMatchday: 9 });
+    const lineup = swapped(doc.lineup!, 11, 15);
+    await expect(
+      updateLineup(
+        doc.userId,
+        { lineup, updatedAt: UPDATED },
+        ctx(BEFORE_9, [8]),
+      ),
+    ).resolves.toBeDefined();
   });
 });
 

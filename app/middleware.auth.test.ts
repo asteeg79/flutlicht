@@ -11,6 +11,7 @@ import { PUBLIC_API_PREFIXES } from "@/lib/public-api-paths";
 
 let session: { user?: { id: string } } | null = null;
 let limited: Record<string, boolean> = {};
+let keys: string[] = [];
 
 vi.mock("next-auth", () => ({
   default: () => ({
@@ -25,7 +26,10 @@ vi.mock("next-auth", () => ({
 
 vi.mock("@/lib/rate-limit", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/rate-limit")>()),
-  isRateLimited: async (_ip: string, kind = "api") => limited[kind] ?? false,
+  isRateLimited: async (ip: string, kind = "api") => {
+    keys.push(`${kind}:${ip}`);
+    return limited[kind] ?? false;
+  },
 }));
 
 const { NextRequest } = await import("next/server");
@@ -48,6 +52,7 @@ function request(path: string, init?: { method?: string; host?: string }) {
 beforeEach(() => {
   session = null;
   limited = {};
+  keys = [];
 });
 
 describe("API-Riegel in der Middleware", () => {
@@ -95,6 +100,16 @@ describe("API-Riegel in der Middleware", () => {
       429,
     );
     expect((await middleware(request(path))).status).toBe(200);
+  });
+});
+
+describe("Schlüssel des Rate-Limits", () => {
+  it("zählt hinter Cloudflare je Besucher, nicht je Cloudflare-Adresse", async () => {
+    const req = request("/api/auth/register", { method: "POST" });
+    req.headers.set("x-forwarded-for", "172.70.1.2");
+    req.headers.set("cf-connecting-ip", "203.0.113.7");
+    await middleware(req);
+    expect(keys).toEqual(["auth:203.0.113.7", "api:203.0.113.7"]);
   });
 });
 

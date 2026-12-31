@@ -1,16 +1,13 @@
 import { NextResponse } from "next/server";
 import { withUser } from "@/lib/api-route";
-import { BadRequest, NotFound } from "@/lib/errors";
+import { BadRequest } from "@/lib/errors";
 import { sendToAll } from "@/lib/push";
 import { removePushDevices } from "@/lib/manager-writes";
-import { loadManager } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
 /** Test-Push an das eigene Gerät (Abnahme M9). */
-export const POST = withUser(async ({ user }) => {
-  const doc = await loadManager(user.id);
-  if (!doc) throw new NotFound();
+export const POST = withUser(async ({ user, manager: doc }) => {
   if (!doc.push)
     throw new BadRequest(
       "Auf diesem Konto sind keine Push-Benachrichtigungen eingeschaltet.",
