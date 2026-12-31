@@ -1,22 +1,11 @@
-import { execFileSync } from "node:child_process";
-import { join } from "node:path";
 import { expect, request, test } from "@playwright/test";
-import { testEnv } from "../playwright.config";
+import { seed } from "./run-seed";
 
 /**
  * Abnahme M5: mit Einladungscode registrieren → einloggen → ausloggen → mit
  * Reset-Code neues Passwort setzen. Ungültige Codes werden abgewiesen, /api/*
  * ohne Session liefert 401 JSON.
  */
-
-const appDir = join(__dirname, "..");
-function seed(...args: string[]) {
-  execFileSync("pnpm", ["exec", "tsx", "e2e/seed.ts", ...args], {
-    cwd: appDir,
-    env: { ...process.env, ...testEnv },
-    stdio: "inherit",
-  });
-}
 
 const EMAIL = "tom@e2e.test";
 const PASSWORD = "flutlicht-an";
@@ -95,7 +84,18 @@ test("Abmelden und wieder anmelden", async ({ page }) => {
 
 test("Passwort mit Reset-Code ändern, falscher Code wird abgewiesen", async ({
   page,
+  browser,
 }) => {
+  // Zweites Gerät, mit dem alten Passwort angemeldet.
+  const other = await browser.newContext();
+  const otherPage = await other.newPage();
+  await otherPage.goto("/login");
+  await otherPage.getByLabel("E-Mail").fill(EMAIL);
+  await otherPage.getByLabel("Passwort").fill(PASSWORD);
+  await otherPage.getByRole("button", { name: "Anmelden" }).click();
+  await expect(otherPage).toHaveURL(/\/team$/);
+  expect((await other.request.get("/api/me")).status()).toBe(200);
+
   seed("reset", EMAIL, "RSET2345");
   await page.goto("/passwort-reset");
   await page.getByLabel("E-Mail").fill(EMAIL);
@@ -120,6 +120,12 @@ test("Passwort mit Reset-Code ändern, falscher Code wird abgewiesen", async ({
   await page.getByLabel("Passwort").fill(NEW_PASSWORD);
   await page.getByRole("button", { name: "Anmelden" }).click();
   await expect(page).toHaveURL(/\/team$/);
+
+  // Der Reset hat das zweite Gerät abgemeldet, Seiten wie API.
+  expect((await other.request.get("/api/me")).status()).toBe(401);
+  await otherPage.goto("/team");
+  await expect(otherPage).toHaveURL(/\/login/);
+  await other.close();
 });
 
 test("/api/* ohne Session liefert 401 JSON", async ({ baseURL }) => {

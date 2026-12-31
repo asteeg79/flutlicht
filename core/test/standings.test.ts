@@ -296,6 +296,18 @@ describe("roundScore: wer an einem Spieltag mit welcher Aufstellung wie viele Pu
   });
 });
 
+describe("roundScore: finaler Schattenspieltag ohne eingefrorene Aufstellung", () => {
+  it("zeigt nicht ersatzweise die aktuelle Aufstellung", () => {
+    // Kader erst nach der Finalisierung gebaut: Für Spieltag 8 wurde nie etwas eingefroren.
+    const late = { ...A, lineupHistory: {} };
+    expect(roundScore(late, MD8, positions, 9)).toBeNull();
+    // Läuft der Schattenspieltag noch, gilt die aktuelle Aufstellung wie bisher.
+    expect(
+      roundScore(late, { ...MD8, status: "running" }, positions, 9)?.kind,
+    ).toBe("shadow");
+  });
+});
+
 describe("visibleScore: fremde Aufstellungen erst ab der Sperre (KONZEPT 2.8)", () => {
   const running = { ...MD8, status: "running" as const };
   const round = roundScore(A, running, positions, 8)!;

@@ -137,9 +137,26 @@ describe("applyTransfer (KONZEPT 2.3, 2.6, 2.7)", () => {
     players,
     window: openWindow,
     now: new Date("2026-10-14T10:00:00Z"),
+    unfinalized: [],
   };
   const code = (r: ReturnType<typeof applyTransfer>) =>
     r.ok ? "ok" : r.violations[0]!.code;
+
+  it("weist auch unbegrenzte Transfers ab, solange der letzte Spieltag nicht eingefroren ist", () => {
+    // Pause: Transfers sind frei, die Aufstellung von Spieltag 7 wartet aber noch auf den Tick.
+    const pause = { ...ctx, window: { ...openWindow, isBreak: true } };
+    expect(applyTransfer(state, 14, 101, pause).ok).toBe(true);
+    expect(
+      code(applyTransfer(state, 14, 101, { ...pause, unfinalized: [7] })),
+    ).toBe("bank-stale");
+    // Wer erst ab Spieltag 8 gewertet wird, hat an Spieltag 7 nichts einzufrieren.
+    expect(
+      applyTransfer({ ...state, firstMatchday: 8 }, 14, 101, {
+        ...pause,
+        unfinalized: [7],
+      }).ok,
+    ).toBe(true);
+  });
 
   it("transferViolation prüft wie applyTransfer, ohne zu buchen (Markt-Vorschau)", () => {
     expect(transferViolation(state, 14, 101, ctx)).toBeNull();

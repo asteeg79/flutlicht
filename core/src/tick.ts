@@ -10,6 +10,7 @@ import {
   matchdayCalendar,
   type MatchdayCalendar,
 } from "./calendar";
+import { finalizationKey, unfinalizedMatchdays } from "./finalization";
 import { fixtureCounts, HAS_DATA } from "./matchday";
 import { round1 } from "./rounding";
 import { matchdayRanks, scoreLeague, standings } from "./standings";
@@ -98,11 +99,8 @@ export function planTick(input: TickInput): TickAction[] {
   const current = calendar.current;
 
   // Finalisierung aller finalen Spieltage, die noch nicht verbucht sind.
-  for (const md of [...finals.keys()].sort((a, b) => a - b)) {
-    const key = `final:${md}`;
-    if (!input.done.has(key))
-      actions.push({ kind: "finalize", key, matchday: md });
-  }
+  for (const md of unfinalizedMatchdays(finals, input.done))
+    actions.push({ kind: "finalize", key: finalizationKey(md), matchday: md });
 
   // Erinnerungen 24 h / 3 h vor der ersten Sperre des aktuellen Spieltags.
   if (current !== null) {

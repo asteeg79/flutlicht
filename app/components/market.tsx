@@ -106,6 +106,8 @@ interface Props {
   initialManager: PublicManager;
   budget: number;
   window: MarketWindow;
+  /** Finale Spieltage, die der Tick noch einfriert; bis dahin ruhen Transfers. */
+  unfinalized: readonly number[];
   serverNow: string;
   /** Aus dem Spielerprofil: „Holen“ öffnet gleich „Wen gibst du ab?“. */
   initialPick?: number | null;
@@ -139,6 +141,7 @@ export function Market({
   initialManager,
   budget,
   window,
+  unfinalized,
   serverNow,
   initialPick = null,
 }: Props) {
@@ -214,10 +217,10 @@ export function Market({
     ? transferQuote(manager.transferBank, coreWindow, manager.firstMatchday)
     : null;
   // Dieselbe Prüfung wie der Server (core/tradeBlocker).
-  const blocker = tradeBlocker(manager, coreWindow);
+  const blocker = tradeBlocker(manager, coreWindow, unfinalized);
   const bankStale = blocker?.code === "bank-stale";
   const canTrade = !draftMode && blocker === null;
-  const ctx = { players: byId, window: coreWindow };
+  const ctx = { players: byId, window: coreWindow, unfinalized };
   const clubName = (p: MarketPlayer) => club.get(p.teamId)?.shortName;
 
   // Abgabe-Modus (rotes Banner, Liste gefiltert) nur beim Weg „Abgeben zuerst“.

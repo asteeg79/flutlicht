@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { seed } from "./run-seed";
 
 /**
  * Abnahme M6 (E2E): Erstkader bauen. Mit den echten Daten aus data/:
@@ -14,8 +15,10 @@ const COMPOSITION = [
 ] as const;
 
 test("Erstkader zusammenstellen und speichern", async ({ page }) => {
-  // Admins (ADMIN_EMAILS) registrieren ohne Einladungscode.
+  // Auch Admins (ADMIN_EMAILS) brauchen einen Code, sobald es ein Konto gibt.
+  seed("invite", "ADMN2345");
   await page.goto("/registrieren");
+  await page.getByLabel("Einladungscode").fill("ADMN2345");
   await page.getByLabel("E-Mail").fill("admin@e2e.test");
   await page.getByLabel("Passwort").fill("flutlicht-an");
   await page.getByLabel("Anzeigename").fill("Alex");

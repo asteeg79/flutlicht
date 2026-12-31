@@ -26,6 +26,7 @@ export async function authorizeCredentials(raw: unknown) {
     email: doc.email,
     name: doc.displayName,
     role: doc.role,
+    sessionVersion: doc.sessionVersion ?? 0,
   };
 }
 

@@ -122,7 +122,11 @@ describe("matchdayBonuses", () => {
   });
 
   it("Spieltag vor dem ersten gewerteten: Schattenbetrieb", () => {
-    const r = matchdayBonuses(managers, md(7), positions, 8);
+    const frozen = managers.map((m) => ({
+      ...m,
+      lineupHistory: { "7": m.lineup! },
+    }));
+    const r = matchdayBonuses(frozen, md(7), positions, 8);
     expect(r.get("a")).toMatchObject({ bonus: 1.4, shadow: true });
     expect(r.has("late")).toBe(false);
   });

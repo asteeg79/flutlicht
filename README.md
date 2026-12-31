@@ -72,7 +72,7 @@ Der erste gewertete Spieltag ist eine Admin-Einstellung. Der Spieltag davor läu
 | **Optionen** | Push-Einstellungen, Test-Push, Version, Abmelden |
 | **Admin** | Einladungscodes, Manager, Saisonstart und Startbudget, Transfermarkt-Zuordnung, fehlende Werte, Positionen, Spielnachtrag, Neuberechnung, Status |
 
-Registrierung nur mit Einladungscode. Die Admin-Rolle vergibt `ADMIN_EMAILS`.
+Registrierung nur mit Einladungscode, außer beim allerersten Konto (Admin). Die Admin-Rolle vergibt `ADMIN_EMAILS`.
 
 ---
 

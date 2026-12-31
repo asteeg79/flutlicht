@@ -5,6 +5,7 @@ import {
   applyTransfer,
   matchdayCalendar,
   RULES,
+  unfinalizedMatchdays,
   type Fixture,
   type ManagerDoc,
   type Player,
@@ -13,6 +14,7 @@ import { z } from "zod";
 import { BadRequest, parse } from "@/lib/errors";
 import { finals, gameData } from "@/lib/game-data";
 import { updateManager } from "@/lib/manager-writes";
+import { loadSystemState } from "@/lib/storage";
 
 export interface GameContext {
   now: Date;
@@ -32,6 +34,20 @@ export function liveContext(): GameContext {
     finals: finals(),
     startBudget: gameData.season.startBudget,
     firstScoredMatchday: gameData.season.firstScoredMatchday,
+  };
+}
+
+/** Dazu, welche finalen Spieltage der Tick noch einfriert: für alles, was die Aufstellung ändert. */
+export interface EditContext extends GameContext {
+  unfinalized: readonly number[];
+}
+
+export async function liveEditContext(): Promise<EditContext> {
+  const ctx = liveContext();
+  const { done } = await loadSystemState();
+  return {
+    ...ctx,
+    unfinalized: unfinalizedMatchdays(ctx.finals, new Set(Object.keys(done))),
   };
 }
 
@@ -87,7 +103,7 @@ const TransferInput = z.object({
 export async function makeTransfer(
   userId: string,
   raw: unknown,
-  ctx: GameContext,
+  ctx: EditContext,
 ): Promise<{ manager: PublicManager; captainChanged: boolean; free: boolean }> {
   const input = parse(TransferInput, raw, INVALID);
   let captainChanged = false;
@@ -100,6 +116,7 @@ export async function makeTransfer(
         window: matchdayCalendar(ctx.fixtures, ctx.finals).transferWindow(
           ctx.now,
         ),
+        unfinalized: ctx.unfinalized,
         now: ctx.now,
       });
       if (!result.ok)

@@ -73,8 +73,9 @@ const INVALID_RESET =
   "E-Mail oder Reset-Code passen nicht. Codes gelten 24 Stunden und nur einmal.";
 
 /**
- * Legt einen Manager an. Admins (ADMIN_EMAILS) brauchen keinen Einladungscode:
- * sonst könnte der erste Admin sich nie registrieren, denn Codes erzeugt nur er.
+ * Legt einen Manager an. Nur das allererste Konto kommt als Admin (ADMIN_EMAILS) ohne
+ * Einladungscode hinein, denn Codes erzeugt nur der Admin. Danach braucht jeder einen:
+ * Niemand prüft, ob die E-Mail-Adresse dem gehört, der sie eintippt.
  */
 export async function registerManager(
   raw: unknown,
@@ -90,7 +91,8 @@ export async function registerManager(
   const invite = input.inviteCode
     ? findInvite(league, input.inviteCode)
     : undefined;
-  if (!admin && !invite) throw new BadRequest(INVALID_INVITE);
+  const firstAdmin = admin && Object.keys(index).length === 0;
+  if (!firstAdmin && !invite) throw new BadRequest(INVALID_INVITE);
 
   const at = now.toISOString();
   const firstMatchday = matchdayCalendar(
@@ -147,9 +149,16 @@ export async function resetPassword(raw: unknown, now: Date): Promise<void> {
   const at = now.toISOString();
   // Erst hashen, dann frisch laden und schreiben: Das Hashen dauert.
   const passwordHash = await hashPassword(input.password);
-  await updateManager(doc.userId, (d) => ({ ...d, passwordHash }), {
-    stamp: now,
-  });
+  // Neue Session-Version: Wer mit dem alten Passwort angemeldet ist, fliegt raus.
+  await updateManager(
+    doc.userId,
+    (d) => ({
+      ...d,
+      passwordHash,
+      sessionVersion: (d.sessionVersion ?? 0) + 1,
+    }),
+    { stamp: now },
+  );
   await saveLeague({
     ...league,
     resets: league.resets.map((r) =>

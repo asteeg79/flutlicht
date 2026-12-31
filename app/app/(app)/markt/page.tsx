@@ -12,7 +12,7 @@ import {
 import { lastName } from "@/lib/format";
 import { gameData, statsById } from "@/lib/game-data";
 import { currentManager } from "@/lib/session";
-import { liveContext, publicManager } from "@/lib/squad";
+import { liveEditContext, publicManager } from "@/lib/squad";
 
 export const metadata = { title: "Markt" };
 
@@ -21,11 +21,11 @@ export default async function MarketPage({
 }: {
   searchParams: Promise<{ holen?: string }>;
 }) {
-  const [manager, { holen }] = await Promise.all([
+  const [manager, { holen }, ctx] = await Promise.all([
     currentManager(),
     searchParams,
+    liveEditContext(),
   ]);
-  const ctx = liveContext();
   const calendar = matchdayCalendar(ctx.fixtures, ctx.finals);
   const w = calendar.transferWindow(ctx.now);
   const window: MarketWindow = w.open
@@ -81,6 +81,7 @@ export default async function MarketPage({
       initialManager={publicManager(manager)}
       budget={gameData.season.startBudget}
       window={window}
+      unfinalized={ctx.unfinalized}
       serverNow={ctx.now.toISOString()}
       initialPick={holen && w.open ? Number(holen) : null}
     />

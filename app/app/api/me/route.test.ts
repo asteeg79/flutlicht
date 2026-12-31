@@ -37,9 +37,9 @@ describe("GET /api/me", () => {
     });
   });
 
-  it("antwortet mit 404, wenn das Konto fehlt", async () => {
+  it("antwortet mit 401, wenn das Konto gelöscht ist", async () => {
     session = { user: { id: "u2" } };
-    expect((await GET(new Request("http://x/api/me"))).status).toBe(404);
+    expect((await GET(new Request("http://x/api/me"))).status).toBe(401);
   });
 });
 

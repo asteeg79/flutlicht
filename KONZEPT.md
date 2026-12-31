@@ -668,9 +668,13 @@ Alle unter `withUser` (Workgrid), außer den ausdrücklich öffentlichen
   Es gibt keine zusätzliche Abhängigkeit.
 - **E-Mail-Index** (`email-index.json.enc`) nach dem Muster des Passkey-Index in Workgrid.
 - **Admin** ist, wer mit einer E-Mail in `ADMIN_EMAILS` registriert. Das wird bei der
-  Registrierung als `role` gesetzt.
+  Registrierung als `role` gesetzt. Nur das allererste Konto braucht dafür keinen
+  Einladungscode.
+- **Session und Konto:** Jede Route und Seite prüft das Token am Manager-Dokument. Ein
+  Passwort-Reset (`sessionVersion`) und das Löschen des Kontos beenden alle Sessions.
 - **Rate-Limit** aus Workgrid-`middleware.ts`. Zusätzlich gilt für Login, Registrierung
-  und Reset: 10 Versuche pro 15 Min. pro IP. Tick und Lebenszeichen laufen an der
+  und Reset: 10 Versuche pro 15 Min. pro IP. Die IP ist die des Besuchers: hinter Cloudflare
+  `cf-connecting-ip` (`lib/client-ip.ts`), IPv6 je /64. Tick und Lebenszeichen laufen an der
   Middleware vorbei und prüfen nur ihr Bearer-Secret.
 - Einladungs- und Reset-Codes: 8 Zeichen aus `[A-HJ-NP-Z2-9]`, einmalig; Reset-Codes
   laufen nach 24 h ab.

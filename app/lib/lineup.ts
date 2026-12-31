@@ -2,6 +2,7 @@
 // maßgeblich ist die Serverzeit und die aktuelle Anstoßzeit laut fixtures.json.
 import {
   diffLineupRespectsLocks,
+  finalizationPending,
   Lineup,
   matchdayCalendar,
   validateLineup,
@@ -13,7 +14,7 @@ import { updateManager } from "@/lib/manager-writes";
 import {
   INVALID,
   publicManager,
-  type GameContext,
+  type EditContext,
   type PublicManager,
 } from "@/lib/squad";
 
@@ -22,7 +23,7 @@ const LineupInput = z.object({ lineup: Lineup, updatedAt: z.string().min(1) });
 export async function updateLineup(
   userId: string,
   raw: unknown,
-  ctx: GameContext,
+  ctx: EditContext,
 ): Promise<PublicManager> {
   const input = parse(LineupInput, raw, INVALID);
   const next = await updateManager(
@@ -30,6 +31,10 @@ export async function updateLineup(
     (doc) => {
       if (doc.lineup === null)
         throw new BadRequest("Stelle zuerst deinen Erstkader auf.");
+      if (finalizationPending(doc, ctx.unfinalized))
+        throw new BadRequest(
+          "Der letzte Spieltag wird gerade abgeschlossen. Bitte versuche es in ein paar Minuten erneut.",
+        );
 
       const byId = new Map(ctx.players.map((p) => [p.id, p]));
       const squad = doc.squad

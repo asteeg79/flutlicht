@@ -9,7 +9,9 @@ beforeEach(async () => {
   vi.stubEnv("APP_ENCRYPTION_SECRET", "test-secret-00000000000000000000");
 });
 
-const { buildInitialSquad, makeTransfer } = await import("@/lib/squad");
+const { buildInitialSquad, liveEditContext, makeTransfer } =
+  await import("@/lib/squad");
+const { finals } = await import("@/lib/game-data");
 const storage = await import("@/lib/storage");
 const { finalsUntil, players, saveDoc, SQUAD, UPDATED, withSquad } =
   await import("@/test/fixtures");
@@ -33,6 +35,7 @@ const ctx = (now: string, finals = finalsUntil(7, "2026-10-26T07:00:00Z")) => ({
   finals,
   startBudget: 85,
   firstScoredMatchday: 8,
+  unfinalized: [] as number[],
 });
 
 const WINDOW_9 = "2026-11-04T12:00:00Z";
@@ -256,6 +259,21 @@ describe("POST /api/transfer (KONZEPT 2.6, 2.7)", () => {
     expect(r.manager.transferBank).toEqual({ matchday: 9, available: 0 });
   });
 
+  it("wartet auch in Pausen, bis der Tick den finalen Spieltag eingefroren hat", async () => {
+    const doc = await withSquad();
+    const pause = {
+      ...ctx("2026-10-20T07:05:00Z", finalsUntil(8, "2026-10-20T07:00:00Z")),
+      unfinalized: [8],
+    };
+    await expect(
+      swap(doc.userId, 33, 34, UPDATED, pause),
+    ).rejects.toMatchObject({
+      status: 400,
+      message:
+        "Das Transferfenster wird gerade vorbereitet. Bitte versuche es in ein paar Minuten erneut.",
+    });
+  });
+
   it("ist vor dem ersten gewerteten Spieltag unbegrenzt", async () => {
     const doc = await withSquad(SQUAD, {
       firstMatchday: 9,
@@ -269,5 +287,23 @@ describe("POST /api/transfer (KONZEPT 2.6, 2.7)", () => {
     await expect(
       swap(doc.userId, 33, 34, "2026-09-30T10:00:00.000Z"),
     ).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe("liveEditContext", () => {
+  it("nennt die finalen Spieltage, die der Tick noch nicht verbucht hat", async () => {
+    const all = [...finals().keys()].sort((a, b) => a - b);
+    const last = all.at(-1)!;
+    const at = UPDATED;
+    await storage.saveSystemState({
+      done: Object.fromEntries(
+        all.filter((md) => md !== last).map((md) => [`final:${md}`, at]),
+      ),
+    });
+    expect((await liveEditContext()).unfinalized).toEqual([last]);
+    await storage.saveSystemState({
+      done: Object.fromEntries(all.map((md) => [`final:${md}`, at])),
+    });
+    expect((await liveEditContext()).unfinalized).toEqual([]);
   });
 });

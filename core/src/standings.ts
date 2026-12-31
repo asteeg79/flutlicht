@@ -36,6 +36,10 @@ export interface RoundScore {
 /**
  * Wertung eines Managers an einem Spieltag: ob er teilnimmt, mit welcher Aufstellung
  * und mit wie vielen Punkten. null ohne Teilnahme oder ohne Aufstellung.
+ *
+ * Ein finaler Schattenspieltag zählt nur mit eingefrorener Aufstellung: Wer seinen Kader
+ * erst danach gebaut hat, bekommt dafür nie eine, und die aktuelle zu zeigen verriete
+ * sie allen vor ihrer Sperre (2.8).
  */
 export function roundScore(
   manager: ScoringManager,
@@ -45,6 +49,12 @@ export function roundScore(
 ): RoundScore | null {
   const kind = participation(manager, md.matchday, firstScoredMatchday);
   if (kind === null) return null;
+  if (
+    kind === "shadow" &&
+    md.status === "final" &&
+    manager.lineupHistory[String(md.matchday)] === undefined
+  )
+    return null;
   const lineup = lineupForMatchday(manager, md.matchday, md.status);
   if (!lineup) return null;
   return {
