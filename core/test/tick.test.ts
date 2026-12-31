@@ -384,6 +384,16 @@ describe("finalizeManager", () => {
     });
   });
 
+  it("lässt die Bank am letzten Spieltag stehen, friert ihn aber ein", () => {
+    const doc = manager("a", "Anna", {
+      transferBank: { matchday: 33, available: 0 },
+    });
+    const next = finalizeManager(doc, 34, calendar, NO_BONUS);
+    expect(next.lineupHistory["34"]).toEqual(lineup442);
+    expect(next.transferBank).toEqual({ matchday: 34, available: 2 });
+    expect(finalizeManager(next, 34, calendar, NO_BONUS)).toEqual(next);
+  });
+
   it("friert ohne Aufstellung und vor dem ersten gewerteten Spieltag nichts ein", () => {
     expect(finalizeManager(cleo, 8, calendar, NO_BONUS).lineupHistory).toEqual(
       {},

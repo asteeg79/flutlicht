@@ -2,7 +2,7 @@
 // sind. Jede Aktion hat einen Schlüssel und wird höchstens einmal ausgeführt; die App
 // führt aus, merkt sich die Schlüssel in system-state und sendet die Pushes.
 import { matchdayBonuses, type MatchdayBonus } from "./bonus";
-import type { Position } from "./config/rules";
+import { RULES, type Position } from "./config/rules";
 import { scraperAlarms } from "./freshness";
 import { isScoredMatchday, participation } from "./participation";
 import {
@@ -274,8 +274,9 @@ export function finalizeManager(
         matchdayBonuses: { ...doc.matchdayBonuses, [key]: bonus.bonus },
       }
     : {};
+  // Nach dem letzten Spieltag öffnet kein Fenster mehr: Die Bank bleibt dort stehen.
   let bank = doc.transferBank;
-  while (bank.matchday <= matchday) {
+  while (bank.matchday <= matchday && bank.matchday < RULES.matchdays) {
     const unlimited =
       bank.matchday <= doc.firstMatchday || calendar.isBreak(bank.matchday);
     bank = rollTransferBank(bank, unlimited);
