@@ -16,7 +16,7 @@ nachspielzeit, portfolio-analyser, vinted-relist (öffentlich), wm-tipp-agent.
 | 2 | Pilot Flutlicht: PR-Prüfung (gitleaks, Semgrep, Claude-Review), Wochenscan (Semgrep, gitleaks, ZAP) | Gate A am 18.11. ausgewertet: weiter mit Phase 4. Nachschärfungen am 30.12. umgesetzt, offen ist der Branch-Schutz (`security/gate-a.md`, Umsetzung) |
 | 3 | Pilot Flutlicht: Tagesabgleich (OSV, CISA KEV, endoflife.date), Fristen 24 h / 7 / 30 / 90 Tage, Alarm per Erwähnung | läuft seit 03.11. |
 | 3b | Security-Cockpit (siehe unten) | Web-App SecCo auf https://security.a-tec.dev: Schritt 1 (Ansicht) und 2 (Aktionen) laufen seit 04.11.; Issue-Cockpit #28 abgeschaltet |
-| 4 | Rollout auf alle Repos, zentral über SecCo und `security-workflows` | Plan am 30.12. beschlossen; A (SecCo#30) und B am 31.12. gemergt, C als PR |
+| 4 | Rollout auf alle Repos, zentral über SecCo und `security-workflows` | Plan am 30.12. beschlossen; A bis E am 31.12. gemergt, A läuft bis 08.01. parallel. Gate B um den 28.01.2027 |
 
 ## Gate A (04.11. bis 18.11.2026)
 
@@ -80,8 +80,10 @@ spart.
 
 - **PR-Prüfung** (`pr-pruefung.yml`): gitleaks, Semgrep, Claude-Review.
 - **Wochenscan** (`wochenscan.yml`): Semgrep über das Repo, gitleaks über die Historie, ZAP
-  gegen die Live-URL (flutlicht, scvh-app, myworkgrid, physionews). portfolio-analyser bekommt
-  kein ZAP, es sähe nur die Anmeldung von Cloudflare Access. Bericht als Issue im Repo.
+  gegen die Live-URL (flutlicht, scvh-app, myworkgrid, physionews). Die anderen fünf bekommen
+  kein ZAP: portfolio-analyser liegt hinter Cloudflare Access, das Cockpit von nachspielzeit
+  hinter der Anmeldung, wm-tipp-agent ist nicht gehostet, rechnungs-agent und vinted-relist
+  haben keine Web-App. Bericht als Issue im Repo.
 
 Dazu je Repo `security/review-instructions.md`, `security/accepted-risks.json` und, wo nötig,
 `.zap/rules.tsv`.
@@ -92,9 +94,9 @@ Dazu je Repo `security/review-instructions.md`, `security/accepted-risks.json` u
 | --- | --- | --- |
 | A | Zentraler Tagesabgleich in SecCo. Eine Woche parallel zu `security-daily.yml` hier, danach wird der hier abgeschaltet | Eine Woche dieselben Funde wie hier; Fristen für alle Repos |
 | B | PR-Prüfung als Reusable Workflow; flutlicht, scvh-app und myworkgrid steigen von ihren Kopien um | Erledigt 31.12.: Probe-PR in den drei grün, Kopien gelöscht |
-| C | Wochenscan als Reusable Workflow; flutlicht, scvh-app und myworkgrid steigen von ihren Kopien um | Probelauf im PR der drei grün, Ausnahmen aus Gate A übernommen |
-| D | Welle 1, Rest: physionews | Probe-PR grün |
-| E | Welle 2: nachspielzeit, portfolio-analyser, rechnungs-agent, wm-tipp-agent, vinted-relist; Inventare von nachspielzeit (EliteDesk statt Pi) und rechnungs-agent (Python-Version) korrigieren | Probe-PR je Repo grün |
+| C | Wochenscan als Reusable Workflow; flutlicht, scvh-app und myworkgrid steigen von ihren Kopien um | Erledigt 31.12.: Probelauf im PR der drei grün, Ausnahmen aus Gate A übernommen |
+| D | Welle 1, Rest: physionews | Erledigt 31.12.: Probe-PR grün (physionews#27) |
+| E | Welle 2: nachspielzeit, portfolio-analyser, rechnungs-agent, wm-tipp-agent, vinted-relist; Inventare von nachspielzeit (EliteDesk statt Pi) und rechnungs-agent (Python-Version) korrigieren | Erledigt 31.12.: Probe-PR je Repo grün. Offen: Python-Version von rechnungs-agent auf dem Mac |
 | Gate B | etwa 4 Wochen nach E | Zeit bis zum Fix je Schwere, eingehaltene Fristen |
 
 **Vom Besitzer:**
@@ -102,8 +104,11 @@ Dazu je Repo `security/review-instructions.md`, `security/accepted-risks.json` u
 - Vor B: In SecCo unter Settings → Actions → General → Access „Accessible from repositories
   owned by the user“ wählen. Erledigt am 31.12., wird durch `security-workflows` nicht mehr
   gebraucht.
-- Vor D und E: `ANTHROPIC_API_KEY` in jedem neuen Repo als Secret setzen. Persönliche Konten
-  haben keine kontoweiten Secrets.
+- `ANTHROPIC_API_KEY` als Secret in physionews, nachspielzeit, portfolio-analyser,
+  rechnungs-agent, wm-tipp-agent und vinted-relist setzen; bis dahin laufen dort nur gitleaks
+  und Semgrep. Persönliche Konten haben keine kontoweiten Secrets.
+- wm-tipp-agent: Den API-Football-Schlüssel widerrufen, der seit 30.05.2026 in der Git-Historie
+  steht (Wochenscan-Probe am 31.12.).
 - Branch-Schutz für `main`: Sonst gehen direkte Pushes an der PR-Prüfung vorbei (Gate A).
 - kegelgoetter: Gehört es dazu? Es ist nach dem Plan entstanden; SecCo zeigt es schon an.
 
