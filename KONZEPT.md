@@ -148,7 +148,8 @@ Preisformel zusätzlich nach Punkten der Vorsaison, öffentliche Version (Abschn
 - **Gesamttabelle** nach Summe aller Spieltagspunkte.
   Tie-Break: mehr Spieltagssiege → höchster Einzelspieltag → gleichauf.
 - **Spieltagssieger** ist die höchste Punktzahl des Spieltags. Bei Gleichstand gewinnen alle.
-- Nachzügler starten mit 0 Punkten ab ihrem ersten Spieltag.
+- Nachzügler starten mit 0 Punkten ab ihrem ersten Spieltag: dem ersten, der beim Bau des
+  Erstkaders noch nicht begonnen hat. Nach der ersten Sperre von Spieltag 34 geht es nicht mehr.
 - Gewertet wird ein Spieltag für einen Manager ab dem späteren von seinem ersten
   Spieltag und dem ersten gewerteten Spieltag der Saison (`core/participation`).
   Verschiebt der Admin den Saisonstart, gilt das für Tabelle, Sieger und Prämie gleich.
@@ -501,7 +502,7 @@ flutlicht/
   `git diff --quiet HEAD^ HEAD -- ../app ../core ../data ../pnpm-lock.yaml`
   (Exit 0 = Build überspringen). Reine `raw/`-Commits lösen dadurch keinen Build aus.
 - **Sanity-Guard** in `pipeline build` (Muster WM-Tipp): Abbruch ohne Schreiben, wenn
-  < 18 Vereine, < 400 Spieler, ein als beendet markiertes Spiel < 22 Spieler mit
+  < 18 Vereine, < 400 Spieler, der Spielplan nicht genau 306 Spiele, ein als beendet markiertes Spiel < 22 Spieler mit
   Minuten hat oder ein Preis außerhalb [0.5, 30] liegt.
 - **Fehler-Alarm:** `_alert.yml` übernimmst du 1:1 (Issue mit Label `pipeline-failure`).
 
@@ -651,7 +652,7 @@ Alle unter `withUser` (Workgrid), außer den ausdrücklich öffentlichen
 | `PUT /api/lineup` | User | Formation, Starter, Bank, Kapitän. Sperren laut 2.5, Validierung laut 2.3/2.4 |
 | `GET /api/standings` | User | Tabelle live berechnet (8.4) |
 | `GET /api/matchday/[n]` | User | Punkte pro Manager und Spieler; fremde Aufstellungen gefiltert nach Sperre |
-| `POST/DELETE /api/push/subscribe` | User | Muster Workgrid |
+| `POST/DELETE /api/push/subscribe` | User | Muster Workgrid; nur Push-Dienste der Browser (`lib/push-endpoint.ts`) |
 | `PUT /api/push/prefs` | User | Push-Typen an/aus |
 | `POST /api/cron/tick` | Bearer `CRON_SECRET` | Abschnitt 9 |
 | `POST /api/scraper/heartbeat` | Bearer `SCRAPER_SECRET` | Lebenszeichen des Heim-Rechners: seinen Stand (Pause, letzter Job, fällige, geplante und aufgegebene Jobs, Git-Stand) prüfen und mit dem Zeitpunkt (Server-Uhr) speichern |
@@ -668,16 +669,17 @@ Alle unter `withUser` (Workgrid), außer den ausdrücklich öffentlichen
   Es gibt keine zusätzliche Abhängigkeit.
 - **E-Mail-Index** (`email-index.json.enc`) nach dem Muster des Passkey-Index in Workgrid.
 - **Admin** ist, wer mit einer E-Mail in `ADMIN_EMAILS` registriert. Das wird bei der
-  Registrierung als `role` gesetzt. Nur das allererste Konto braucht dafür keinen
-  Einladungscode.
+  Registrierung als `role` gesetzt und gilt, solange die Adresse dort steht. Nur das
+  allererste Konto braucht dafür keinen Einladungscode.
 - **Session und Konto:** Jede Route und Seite prüft das Token am Manager-Dokument. Ein
-  Passwort-Reset (`sessionVersion`) und das Löschen des Kontos beenden alle Sessions.
+  Passwort-Reset (`sessionVersion`) und das Löschen des Kontos beenden alle Sessions. Der
+  Reset meldet außerdem alle Push-Geräte ab.
 - **Rate-Limit** aus Workgrid-`middleware.ts`. Zusätzlich gilt für Login, Registrierung
   und Reset: 10 Versuche pro 15 Min. pro IP. Die IP ist die des Besuchers: hinter Cloudflare
   `cf-connecting-ip` (`lib/client-ip.ts`), IPv6 je /64. Tick und Lebenszeichen laufen an der
   Middleware vorbei und prüfen nur ihr Bearer-Secret.
 - Einladungs- und Reset-Codes: 8 Zeichen aus `[A-HJ-NP-Z2-9]`, einmalig; Reset-Codes
-  laufen nach 24 h ab.
+  laufen nach 24 h ab. Je Konto gilt nur der neueste; ein Reset entwertet alle offenen.
 
 ### 8.4 Wertung zur Laufzeit
 `/api/standings` und `/api/matchday/[n]` berechnen die Punkte aus `data/points/*`
