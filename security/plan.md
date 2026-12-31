@@ -1,7 +1,7 @@
 # Security-Agent: Plan
 
-Stand 03.11.2026. Der Pilot läuft in Flutlicht. Dieser Plan zieht in Phase 4 in das
-Repo `security-agent` um. Einzelentscheidungen stehen in `docs/entscheidungen.md`.
+Stand 31.12.2026. Der Pilot läuft in Flutlicht. Die zentralen Teile laufen ab Phase 4 in
+SecCo. Einzelentscheidungen stehen in `docs/entscheidungen.md`.
 
 Repos: flutlicht, scvh-app, rechnungs-agent, physionews (öffentlich), myworkgrid,
 nachspielzeit, portfolio-analyser, vinted-relist (öffentlich), wm-tipp-agent.
@@ -15,7 +15,7 @@ nachspielzeit, portfolio-analyser, vinted-relist (öffentlich), wm-tipp-agent.
 | 2 | Pilot Flutlicht: PR-Prüfung (gitleaks, Semgrep, Claude-Review), Wochenscan (Semgrep, gitleaks, ZAP) | Gate A am 18.11. ausgewertet: weiter mit Phase 4. Nachschärfungen am 30.12. umgesetzt, offen ist der Branch-Schutz (`security/gate-a.md`, Umsetzung) |
 | 3 | Pilot Flutlicht: Tagesabgleich (OSV, CISA KEV, endoflife.date), Fristen 24 h / 7 / 30 / 90 Tage, Alarm per Erwähnung | läuft seit 03.11. |
 | 3b | Security-Cockpit (siehe unten) | Web-App SecCo auf https://security.a-tec.dev: Schritt 1 (Ansicht) und 2 (Aktionen) laufen seit 04.11.; Issue-Cockpit #28 abgeschaltet |
-| 4 | Rollout auf alle Repos über `security-agent` | nach Gate A |
+| 4 | Rollout auf alle Repos, zentral über SecCo | Plan am 30.12. beschlossen; Schritt A (zentraler Tagesabgleich) seit 31.12. als PR (SecCo#30) |
 
 ## Gate A (04.11. bis 18.11.2026)
 
@@ -64,33 +64,43 @@ und werden nie ausgeführt.
 
 ## Phase 4: Rollout
 
-1. **Repo `security-agent`** mit Reusable Workflows (`workflow_call`):
-   - `pr-review.yml` und `weekly-scan.yml` (Semgrep und gitleaks; ZAP nur mit Live-URL)
-   - die Prüfanleitung
+Beschlossen am 30.12.2026. Alles, was keinen PR braucht, läuft einmal zentral in SecCo statt
+in jedem Repo. In den Repos bleibt nur die PR-Prüfung. SecCo ersetzt das Repo
+`security-agent` aus dem ersten Plan: Es ist schon die Zentrale, und ein Repo weniger braucht
+keine eigene Pflege.
 
-   Der Tagesabgleich läuft **nicht** je Repo, sondern einmal zentral in SecCo (Empfehlung 4 aus Gate A): KEV, Supportende und die Lockfiles, die Dependabot nicht kennt (Pi, `requirements-*.txt`). Die übrigen Funde kommen schon über Dependabot nach SecCo, ohne Actions-Minuten.
+**Zentral in SecCo (ein Lauf für alle Repos):**
 
-   Die Repos rufen die Workflows auf einen SHA gepinnt auf, Renovate hebt den Pin. Private Reusable Workflows brauchen in `security-agent` die Freigabe für die eigenen Repos.
+- **Tagesabgleich** (`tagesabgleich.yml`): Lockfiles, Inventar und Risiken aller Repos über die
+  API, dann OSV, CISA KEV und endoflife.date. Ein Fristen-Issue je Repo in SecCo, Erwähnung des
+  Besitzers bei neuen kritischen oder hohen Funden und bei abgelaufenen Fristen.
+- **Wochenscan:** Semgrep und gitleaks über alle Repos, ZAP gegen die Live-URLs (flutlicht,
+  scvh-app, myworkgrid, physionews). portfolio-analyser bekommt kein ZAP, es sähe nur die
+  Anmeldung von Cloudflare Access.
 
-2. **Parameter je Repo:**
-   - Lockfiles
-   - Live-URL (ZAP nur, wenn es eine gibt)
-   - Auth-Header
-   - Pfad zum Inventar
+**Je Repo:** PR-Prüfung (gitleaks, Semgrep, Claude-Review) als Reusable Workflow aus SecCo, auf
+einen SHA gepinnt; Renovate hebt den Pin. Dazu `security/review-instructions.md` und
+`security/accepted-risks.json`.
 
-3. **Wellen:**
+**Schritte** (je ein PR, gemergt nur nach „merge“):
 
-   | Welle | Repos | Hinweise |
-   | --- | --- | --- |
-   | 1 | physionews, myworkgrid, scvh-app | Node/Vercel wie Flutlicht |
-   | 2 | nachspielzeit, rechnungs-agent, portfolio-analyser, wm-tipp-agent, vinted-relist | Python und Docker. Vorher Lockfiles sicherstellen, sonst sieht OSV nichts. Kein ZAP ohne öffentliche URL |
+| Schritt | Inhalt | Fertig, wenn |
+| --- | --- | --- |
+| A | Zentraler Tagesabgleich in SecCo. Eine Woche parallel zu `security-daily.yml` hier, danach wird der hier abgeschaltet | Eine Woche dieselben Funde wie hier; Fristen für alle Repos |
+| B | PR-Prüfung als Reusable Workflow; flutlicht, scvh-app und myworkgrid steigen von ihren Kopien um | Probe-PR in den drei grün, Kopien gelöscht |
+| C | Zentraler Wochenscan; die Wochenscans in flutlicht, scvh-app und myworkgrid fallen weg | Ein Montagslauf mit Bericht für alle Repos, Ausnahmen aus Gate A übernommen |
+| D | Welle 1, Rest: physionews | Probe-PR grün |
+| E | Welle 2: nachspielzeit, portfolio-analyser, rechnungs-agent, wm-tipp-agent, vinted-relist; Inventare von nachspielzeit (EliteDesk statt Pi) und rechnungs-agent (Python-Version) korrigieren | Probe-PR je Repo grün |
+| Gate B | etwa 4 Wochen nach E | Zeit bis zum Fix je Schwere, eingehaltene Fristen |
 
-   Je Repo prüfen:
-   - Inventar
-   - `security/accepted-risks.json`
-   - Probelauf im PR
+**Vom Besitzer:**
 
-4. **Übersicht:** SecCo zeigt alle Repos schon jetzt; mit dem Rollout kommen die Fristen aus dem Tagesabgleich dazu.
+- Vor B: In SecCo unter Settings → Actions → General → Access „Accessible from repositories
+  owned by the user“ wählen.
+- Vor D und E: `ANTHROPIC_API_KEY` in jedem neuen Repo als Secret setzen. Persönliche Konten
+  haben keine kontoweiten Secrets.
+- Branch-Schutz für `main`: Sonst gehen direkte Pushes an der PR-Prüfung vorbei (Gate A).
+- kegelgoetter: Gehört es dazu? Es ist nach dem Plan entstanden; SecCo zeigt es schon an.
 
 ## Betrieb
 
@@ -105,8 +115,8 @@ und werden nie ausgeführt.
 
 **Actions-Kontingent:** Es war schon einmal aufgebraucht. Für die sieben privaten Repos überschlagen:
 
-- Tagesabgleich etwa 30 Minuten im Monat (zentral in SecCo statt etwa 210 in sieben Repos)
-- Wochenscan etwa 140 Minuten im Monat
+- Tagesabgleich etwa 60 Minuten im Monat (zentral in SecCo statt etwa 210 in sieben Repos)
+- Wochenscan etwa 35 Minuten im Monat (zentral statt etwa 120; gemessen: 4 Minuten je Lauf und Repo)
 - SecCo: nur einzelne Läufe von `aktion.yml` je Aktion (Ansicht ohne Actions-Minuten)
 - dazu die PR-Prüfungen
 
