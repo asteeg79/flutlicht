@@ -9,6 +9,7 @@ from PIL import Image
 
 from fm_scraper import config
 from fm_scraper.client import PauseRequired, RawResponse
+from fm_scraper.errors import JobError
 from fm_scraper.raw import read_raw, write_raw
 from fm_scraper.jobs import backfill, dcaribou, images, round_events, squads, tm_crawl
 from tests.conftest import FakeTransport, ok
@@ -26,6 +27,14 @@ def test_squads_legt_nach_datum_ab_und_ueberspringt_vorhandene(make_client, tmp_
     assert written == [day / "2547.json.gz"]
     assert request.urls == [f"{config.API}/team/2547/players"]
     assert read_raw(day / "2547.json.gz") == {"players": []}
+
+
+@pytest.mark.parametrize("body", [b'{"error": {"code": 500}}', b'{"players": [{"name": "ohne ID"}]}', b"[]"])
+def test_squads_speichert_keine_antwort_ohne_spielerliste(make_client, tmp_path, body):
+    client, _ = make_client(FakeTransport(ok(body)))
+    with pytest.raises(JobError, match="Verein 2672"):
+        squads.run(client, tmp_path, TEAMS[:1], date(2026, 9, 25))
+    assert not (tmp_path / "sofascore/squads/2026-09-25/2672.json.gz").exists()
 
 
 def test_ids_aus_daten_muessen_zahlen_sein(make_client, tmp_path):

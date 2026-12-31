@@ -19,6 +19,18 @@ function tooMany() {
   );
 }
 
+/**
+ * Pfad ohne Prozent-Kodierung, wie ihn der Router liest: /api/auth/%72eset ist dieselbe
+ * Route wie /api/auth/reset. Kaputte Kodierung beantwortet Next.js selbst mit 400.
+ */
+function decoded(pathname: string): string {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+}
+
 // auth() umschließt die Middleware: erst wertet NextAuth den authorized-Callback
 // aus (Guard für die App-Seiten), dann steht die Session als req.auth bereit, und
 // der API-Riegel unten kann selbst mit 401 JSON antworten.
@@ -29,7 +41,7 @@ export default auth(async (req) => {
     const ip = clientIp(req.headers);
     if (
       req.method === "POST" &&
-      (AUTH_LIMITED_PATHS as readonly string[]).includes(pathname)
+      (AUTH_LIMITED_PATHS as readonly string[]).includes(decoded(pathname))
     ) {
       if (await isRateLimited(ip, "auth")) return tooMany();
     }

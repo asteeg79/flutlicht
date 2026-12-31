@@ -203,6 +203,7 @@ describe("sanityCheck (KONZEPT 6.4)", () => {
     expect(errors).toEqual([
       "nur 0 Vereine",
       "nur 1 Spieler",
+      "1 statt 306 Spiele im Spielplan",
       "Preis 31 von Spieler 1 außerhalb [0.5, 30]",
       "Spiel 500: nur 1 Spieler mit Einsatzminuten",
     ]);

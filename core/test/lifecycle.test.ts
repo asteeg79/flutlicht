@@ -90,6 +90,25 @@ describe("Erstkader (KONZEPT 2.2, 2.7)", () => {
     expect(already9.ok && already9.state.firstMatchday).toBe(9);
   });
 
+  it("geht nach der ersten Sperre des letzten Spieltags nicht mehr", () => {
+    const last = matchdayCalendar(
+      [game(34, "2027-05-22T13:30:00Z")],
+      new Map(
+        Array.from({ length: 33 }, (_, i) => [i + 1, new Date("2027-05-17")]),
+      ),
+    );
+    const build = (now: string) =>
+      applyInitialSquad(newManagerState(34, 85), SQUAD_IDS, {
+        ...ctx(new Date(now)),
+        calendar: last,
+      });
+    expect(build("2027-05-22T11:59:00Z").ok).toBe(true);
+    const late = build("2027-05-22T12:00:00Z");
+    expect(late.ok ? [] : late.violations.map((v) => v.code)).toEqual([
+      "season-over",
+    ]);
+  });
+
   it("weist einen zweiten Erstkader, unbekannte Spieler und ungültige Kader ab", () => {
     const first = applyInitialSquad(
       newManagerState(8, 85),

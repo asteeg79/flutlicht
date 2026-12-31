@@ -11,7 +11,7 @@
 - Bearer-Secrets nur über `hasBearer` (zeitkonstant, ohne gesetztes Secret nie gültig). Direkte `===`-Vergleiche mit Secrets sind ein Fund.
 - Passwörter nur über `app/lib/password.ts` (scrypt, `timingSafeEqual`). Passwörter, Reset- oder Einladungscodes nie loggen oder in Antworten zurückgeben.
 - Die Rate-Limits für Login, Registrierung und Reset (`app/lib/rate-limit.ts`, Middleware) dürfen nicht umgehbar werden. Schlüssel ist `clientIp` (`app/lib/client-ip.ts`): `cf-connecting-ip` ungeprüft zu glauben ist ein Fund.
-- Eine Session gilt nur zusammen mit dem Manager-Dokument (`app/lib/session-manager.ts`: Konto vorhanden, `sessionVersion` gleich). Routen oder Seiten, die sich allein auf `auth()` verlassen, sind ein Fund.
+- Eine Session gilt nur zusammen mit dem Manager-Dokument (`app/lib/session-manager.ts`: Konto vorhanden, `sessionVersion` gleich; die Admin-Rolle zählt nur, solange die Adresse in `ADMIN_EMAILS` steht). Routen oder Seiten, die sich allein auf `auth()` verlassen, sind ein Fund.
 - Redis-Dokumente sind mit AES-256-GCM verschlüsselt (`app/lib/crypto.ts`). Neue Dokumente mit Nutzerdaten ohne diese Verschlüsselung, feste IVs oder schwächere Verfahren sind ein Fund.
 - `GITHUB_PAT` bleibt serverseitig in `app/lib/github.ts` und schreibt nur nach `raw/manual/`. Andere Schreibpfade oder ein Weg, den Pfad aus Nutzereingaben zu bilden, sind ein Fund.
 - Secrets nur aus Umgebungsvariablen (KONZEPT 15.2), nie im Repo, in `data/` oder in an den Client gelieferten Bundles (`NEXT_PUBLIC_*` nur für öffentliche Werte).
@@ -19,6 +19,7 @@
 **Flutlicht: Eingaben aus fremden Quellen (ASVS V5)**
 
 - `raw/` enthält ungeprüfte Daten von Sofascore, OpenLigaDB und Transfermarkt. Die Pipeline muss sie mit zod validieren, bevor sie in `data/` landen. Werte aus `raw/` dürfen nie als HTML (`dangerouslySetInnerHTML`), Pfad, URL oder Befehl verwendet werden.
+- Der Server ruft Push-Adressen auf, die vom Client kommen. Erlaubt sind nur die Dienste in `app/lib/push-endpoint.ts`, geprüft beim Anmelden und beim Senden. Ein weiterer Abruf an eine vom Client gelieferte Adresse ist ein Fund.
 - Admin-Nachträge (`raw/manual/matches/*.json`) laufen durch dieselbe Validierung.
 
 **Flutlicht: CI und Lieferkette (OWASP A03, A08)**

@@ -1,6 +1,10 @@
 // Übernommen aus Workgrid lib/push.ts, angepasst: Ergebnis unterscheidet „abgelaufen“
 // (404/410 → Subscription entfernen) von anderen Fehlern; Payload mit tag.
 import webpush from "web-push";
+import { isPushEndpoint } from "@/lib/push-endpoint";
+
+/** Ein Dienst, der nicht antwortet, hält sonst den Tick für alle auf. */
+const TIMEOUT_MS = 10_000;
 
 let configured = false;
 
@@ -35,10 +39,16 @@ export async function sendPush(
   payload: PushPayload,
 ): Promise<PushResult> {
   ensureConfigured();
+  // Auch hier: Ältere Geräte wurden noch ohne diese Prüfung gespeichert.
+  if (!isPushEndpoint(subscription.endpoint)) {
+    console.error("Push an unbekannten Dienst nicht gesendet");
+    return "failed";
+  }
   try {
     await webpush.sendNotification(
       { endpoint: subscription.endpoint, keys: subscription.keys },
       JSON.stringify(payload),
+      { timeout: TIMEOUT_MS },
     );
     return "sent";
   } catch (err) {

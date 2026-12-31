@@ -94,12 +94,22 @@ describe("API-Riegel in der Middleware", () => {
     "/api/auth/callback/credentials",
     "/api/auth/register",
     "/api/auth/reset",
+    // Kodierte Schreibweisen derselben Routen
+    "/api/auth/%72egister",
+    "/api/auth/callback/%63redentials",
   ])("%s hat per POST das strenge Auth-Limit", async (path) => {
     limited.auth = true;
     expect((await middleware(request(path, { method: "POST" }))).status).toBe(
       429,
     );
     expect((await middleware(request(path))).status).toBe(200);
+  });
+});
+
+describe("kaputte Prozent-Kodierung", () => {
+  it("bricht die Middleware nicht ab", async () => {
+    const res = await middleware(request("/api/auth/%zz", { method: "POST" }));
+    expect(res.status).toBe(200);
   });
 });
 

@@ -190,7 +190,13 @@ def _images_task(
     key = f"images:{local_now.strftime('%Y-%m-%dT%H')}"
     if key in state["done"] or state.get("imagesComplete") == key:
         return []
-    if not images_missing():
+    try:
+        missing = images_missing()
+    except Exception:
+        # Bilder sind Beiwerk: Eine unlesbare Kaderdatei darf die übrigen Jobs nicht aufhalten.
+        log.exception("Offene Bilder nicht feststellbar, nächster Versuch in einer Stunde")
+        missing = False
+    if not missing:
         state["imagesComplete"] = key
         return []
     hour = local_now.replace(minute=0, second=0, microsecond=0)

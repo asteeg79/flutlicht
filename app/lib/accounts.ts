@@ -8,6 +8,7 @@ import {
   type ManagerDoc,
 } from "@fm/core";
 import { z } from "zod";
+import { isAdminEmail } from "@/lib/admin-email";
 import { BadRequest, Conflict, parse } from "@/lib/errors";
 import { finals, gameData } from "@/lib/game-data";
 import { updateManager } from "@/lib/manager-writes";
@@ -60,14 +61,6 @@ export const ResetInput = z.object({
   password: Password,
 });
 
-/** Admin ist, wer mit einer E-Mail aus ADMIN_EMAILS registriert (KONZEPT 8.3). */
-export function isAdminEmail(email: string): boolean {
-  return (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .includes(email);
-}
-
 const INVALID_INVITE = "Der Einladungscode ist ungültig oder schon benutzt.";
 const INVALID_RESET =
   "E-Mail oder Reset-Code passen nicht. Codes gelten 24 Stunden und nur einmal.";
@@ -83,9 +76,6 @@ export async function registerManager(
 ): Promise<ManagerDoc> {
   const input = parse(RegisterInput, raw);
   const index = await loadEmailIndex();
-  if (index[input.email])
-    throw new Conflict("Für diese E-Mail-Adresse gibt es schon ein Konto.");
-
   const admin = isAdminEmail(input.email);
   const league = await loadLeague();
   const invite = input.inviteCode
@@ -93,6 +83,9 @@ export async function registerManager(
     : undefined;
   const firstAdmin = admin && Object.keys(index).length === 0;
   if (!firstAdmin && !invite) throw new BadRequest(INVALID_INVITE);
+  // Erst nach dem Code: Ohne ihn erfährt niemand, wer hier ein Konto hat.
+  if (index[input.email])
+    throw new Conflict("Für diese E-Mail-Adresse gibt es schon ein Konto.");
 
   const at = now.toISOString();
   const firstMatchday = matchdayCalendar(
@@ -149,10 +142,11 @@ export async function resetPassword(raw: unknown, now: Date): Promise<void> {
   const at = now.toISOString();
   // Erst hashen, dann frisch laden und schreiben: Das Hashen dauert.
   const passwordHash = await hashPassword(input.password);
-  // Neue Session-Version: Wer mit dem alten Passwort angemeldet ist, fliegt raus.
+  // Neue Session-Version: Wer mit dem alten Passwort angemeldet ist, fliegt raus. Auch seine
+  // Push-Geräte; die eigenen melden sich beim nächsten Besuch der Optionen wieder an.
   await updateManager(
     doc.userId,
-    (d) => ({
+    ({ push: _removed, ...d }) => ({
       ...d,
       passwordHash,
       sessionVersion: (d.sessionVersion ?? 0) + 1,
@@ -161,8 +155,9 @@ export async function resetPassword(raw: unknown, now: Date): Promise<void> {
   );
   await saveLeague({
     ...league,
+    // Alle offenen Codes des Kontos, nicht nur der benutzte.
     resets: league.resets.map((r) =>
-      r.code === reset.code ? { ...r, usedAt: at } : r,
+      r.userId === userId && !r.usedAt ? { ...r, usedAt: at } : r,
     ),
   });
 }

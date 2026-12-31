@@ -111,6 +111,11 @@ describe("Einladungs- und Reset-Codes", () => {
     expect((await storage.loadLeague()).resets).toEqual([
       { code, userId: doc.userId, createdAt: NOW.toISOString() },
     ]);
+    // Ein neuer Code ersetzt den offenen; der alte könnte in falsche Hände geraten sein.
+    const next = await admin.createResetCode({ userId: doc.userId }, NOW);
+    expect((await storage.loadLeague()).resets.map((r) => r.code)).toEqual([
+      next,
+    ]);
     await expect(
       admin.createResetCode(
         { userId: "22222222-2222-4222-8222-222222222222" },
@@ -437,6 +442,7 @@ describe("withAdmin", () => {
     const res = await GET(new Request("http://x/api/admin/invites"));
     expect(res.status).toBe(403);
     await storage.saveManager({ ...player, role: "admin" });
+    vi.stubEnv("ADMIN_EMAILS", player.email);
     expect((await GET(new Request("http://x/api/admin/invites"))).status).toBe(
       200,
     );
