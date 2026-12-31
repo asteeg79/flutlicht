@@ -4,23 +4,27 @@
 // cf-connecting-ip. Den Header kann aber jeder mitschicken, der Vercel direkt anspricht
 // (*.vercel.app); er zählt deshalb nur, wenn die Gegenstelle wirklich Cloudflare ist.
 
-/** https://www.cloudflare.com/ips-v4 (Stand 31.12.2026); Vercel nimmt nur IPv4 an. */
+/**
+ * https://www.cloudflare.com/ips-v4 (Stand 31.12.2026); Vercel nimmt nur IPv4 an.
+ * NOSONAR (S1313, feste IP-Adressen): Es sind öffentliche Netze, und fest im Code ist Absicht,
+ * denn diese Liste entscheidet, wem der Header geglaubt wird.
+ */
 const CLOUDFLARE_V4 = [
-  "173.245.48.0/20",
-  "103.21.244.0/22",
-  "103.22.200.0/22",
-  "103.31.4.0/22",
-  "141.101.64.0/18",
-  "108.162.192.0/18",
-  "190.93.240.0/20",
-  "188.114.96.0/20",
-  "197.234.240.0/22",
-  "198.41.128.0/17",
-  "162.158.0.0/15",
-  "104.16.0.0/13",
-  "104.24.0.0/14",
-  "172.64.0.0/13",
-  "131.0.72.0/22",
+  "173.245.48.0/20", // NOSONAR
+  "103.21.244.0/22", // NOSONAR
+  "103.22.200.0/22", // NOSONAR
+  "103.31.4.0/22", // NOSONAR
+  "141.101.64.0/18", // NOSONAR
+  "108.162.192.0/18", // NOSONAR
+  "190.93.240.0/20", // NOSONAR
+  "188.114.96.0/20", // NOSONAR
+  "197.234.240.0/22", // NOSONAR
+  "198.41.128.0/17", // NOSONAR
+  "162.158.0.0/15", // NOSONAR
+  "104.16.0.0/13", // NOSONAR
+  "104.24.0.0/14", // NOSONAR
+  "172.64.0.0/13", // NOSONAR
+  "131.0.72.0/22", // NOSONAR
 ].map((cidr) => {
   const [base, bits] = cidr.split("/") as [string, string];
   const size = 2 ** (32 - Number(bits));
@@ -53,7 +57,7 @@ function limitKey(ip: string): string {
   const right = (tail ?? "").split(":").filter(Boolean);
   const gap =
     tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
-  const groups = [...left, ...Array<string>(gap).fill("0"), ...right];
+  const groups = [...left, ...new Array<string>(gap).fill("0"), ...right];
   return `${groups
     .slice(0, 4)
     .map((g) => g.replace(/^0+(?=.)/, ""))
