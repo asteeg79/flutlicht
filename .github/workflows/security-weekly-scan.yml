@@ -1,15 +1,17 @@
 name: Security-Wochenscan
 
-# Security-Agent, Phase 2 (Pilot): wöchentlicher Vollscan.
-# - Semgrep über das ganze Repo (nur Bericht), gitleaks über die ganze Historie.
-# - ZAP Baseline (passiv) gegen die Live-App.
-# - Ein Issue „Security-Wochenbericht“ mit Label security-report fasst zusammen;
-#   der Bericht der Vorwoche wird dabei geschlossen.
+# Security-Agent: wöchentlicher Vollscan (gitleaks ganze Historie, Semgrep ganzes Repo,
+# ZAP Baseline gegen die Live-App), Bericht als Issue mit Label security-report. Der
+# Workflow liegt zentral in asteeg79/security-workflows (Phase 4, Schritt C) und läuft
+# hier mit festem Commit. Ändert ein PR diese Datei, läuft der Scan dort zur Probe.
 # Montags 05:07 UTC (krumme Minute, GitHub-Schedules sind best effort).
 on:
   schedule:
     - cron: "7 5 * * 1"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/security-weekly-scan.yml
 
 concurrency:
   group: security-weekly
@@ -18,204 +20,27 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  GITLEAKS_VERSION: "8.30.1"
-  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-  SEMGREP_VERSION: "1.182.0"
-  # Direkt auf Vercel statt über die Domain: Cloudflares Bot Fight Mode (Free-Plan,
-  # ohne Ausnahmeregel) weist ZAP sonst ab. Die Middleware leitet nur
-  # flutlicht.vercel.app auf die Domain um, die Branch-Adresse von main nicht.
-  LIVE_URL: https://flutlicht-git-main-apollon-projects.vercel.app
-
 jobs:
-  code:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      semgrep: ${{ steps.semgrep.outputs.summary }}
-      semgrep_findings: ${{ steps.semgrep.outputs.findings }}
-      gitleaks: ${{ steps.gitleaks.outputs.count }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - name: gitleaks (ganze Historie)
-        id: gitleaks
-        run: |
-          curl -sSfL --proto '=https' --tlsv1.2 -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum -c -
-          tar xzf gitleaks.tgz gitleaks && rm gitleaks.tgz
-          ./gitleaks git . --no-banner --redact --exit-code 0 -f json -r gitleaks.json
-          echo "count=$(jq length gitleaks.json)" >> "$GITHUB_OUTPUT"
-      - name: Semgrep (ganzes Repo)
-        id: semgrep
-        run: |
-          pipx install "semgrep==${SEMGREP_VERSION}"
-          semgrep scan --config p/default --metrics=off --disable-version-check \
-            --exclude raw --exclude data --exclude reuse --exclude app/public \
-            --json -o semgrep.json || true
-          summary=$(jq -r '[.results[].extra.severity] | group_by(.) | map("\(.[0]): \(length)") | join(", ") | if . == "" then "keine" else . end' semgrep.json)
-          echo "summary=$summary" >> "$GITHUB_OUTPUT"
-          # Fundliste für das Issue, damit sich jeder Fund ohne Artefakt einordnen lässt.
-          delim="EOF_$(openssl rand -hex 8)"
-          {
-            echo "findings<<$delim"
-            jq -r '.results | sort_by(.extra.severity, .path, .start.line) | .[:50][] | "| \(.extra.severity) | `\(.check_id)` | `\(.path):\(.start.line)` |"' semgrep.json
-            echo "$delim"
-          } >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: code-scans
-          path: |
-            gitleaks.json
-            semgrep.json
-          retention-days: 30
-
-  live:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      zap: ${{ steps.summary.outputs.zap }}
-      zap_alerts: ${{ steps.summary.outputs.alerts }}
-      zap_ignored: ${{ steps.summary.outputs.ignored }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
-        env:
-          # Vercels Deployment-Schutz: Schlüssel aus „Protection Bypass for Automation“.
-          # ZAP schickt den Header nur an diesen Host; ohne Secret gar nicht.
-          ZAP_AUTH_HEADER: x-vercel-protection-bypass
-          ZAP_AUTH_HEADER_VALUE: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-          ZAP_AUTH_HEADER_SITE: flutlicht-git-main-apollon-projects.vercel.app
-        with:
-          target: ${{ env.LIVE_URL }}
-          rules_file_name: .zap/rules.tsv
-          allow_issue_writing: false
-          fail_action: false
-          artifact_name: zap-baseline
-      - name: Zusammenfassung
-        id: summary
-        if: always()
-        run: |
-          if [ -f report_json.json ]; then
-            # Der Bericht enthält auch die in .zap/rules.tsv ignorierten Regeln; das Issue nicht.
-            ids=$(awk -F'\t' '$2 == "IGNORE" { print $1 }' .zap/rules.tsv | jq -Rsc 'split("\n") | map(select(. != ""))')
-            echo "ignored=$(jq --argjson ids "$ids" '[.site[].alerts[] | select(.pluginid | IN($ids[]))] | length' report_json.json)" >> "$GITHUB_OUTPUT"
-            jq --argjson ids "$ids" '.site[].alerts |= map(select(.pluginid | IN($ids[]) | not))' report_json.json > zap.json
-            zap=$(jq -r '[.site[].alerts[].riskdesc | split(" ")[0]] | group_by(.) | map("\(.[0]): \(length)") | join(", ") | if . == "" then "keine" else . end' zap.json)
-            delim="EOF_$(openssl rand -hex 8)"
-            {
-              echo "alerts<<$delim"
-              jq -r '.site[].alerts[] | "| \(.riskdesc | split(" ")[0]) | \(.alert) [\(.pluginid)] | \(.count) |"' zap.json
-              echo "$delim"
-            } >> "$GITHUB_OUTPUT"
-          else
-            zap="kein Bericht"
-          fi
-          echo "zap=$zap" >> "$GITHUB_OUTPUT"
-
-  report:
-    needs: [code, live]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  scan:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    uses: asteeg79/security-workflows/.github/workflows/wochenscan.yml@a3cb47e60b20af4271f9fdda42bf2edac20d52f7 # main am 31.12.2026
     permissions:
+      contents: read
       issues: write
-      actions: read # Log des live-Jobs lesen
-    steps:
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        env:
-          SEMGREP: ${{ needs.code.outputs.semgrep || 'Lauf fehlgeschlagen' }}
-          GITLEAKS: ${{ needs.code.outputs.gitleaks || 'Lauf fehlgeschlagen' }}
-          ZAP: ${{ needs.live.outputs.zap || 'Lauf fehlgeschlagen' }}
-          SEMGREP_FINDINGS: ${{ needs.code.outputs.semgrep_findings }}
-          ZAP_ALERTS: ${{ needs.live.outputs.zap_alerts }}
-          ZAP_IGNORED: ${{ needs.live.outputs.zap_ignored }}
-        with:
-          script: |
-            const label = "security-report";
-            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const day = new Date().toISOString().slice(0, 10);
-            // Antwortet die Startseite nicht mit 200, prüft ZAP nur die Sperrseite
-            // (am 03.11.2026: HTTP 403 von Cloudflare). ZAP meldet das nur im Job-Log.
-            let blocked = null;
-            try {
-              const { data } = await github.rest.actions.listJobsForWorkflowRun({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                run_id: context.runId,
-              });
-              const live = data.jobs.find((job) => job.name === "live");
-              if (live) {
-                const res = await github.rest.actions.downloadJobLogsForWorkflowRun({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  job_id: live.id,
-                });
-                const log = typeof res.data === "string" ? res.data : Buffer.from(res.data).toString("utf8");
-                // ZAPs Spider-Warnung oder ein anderer Status als 200 für die Startseite,
-                // etwa 302 auf Vercels Anmeldeseite (am 03.11.2026 ohne Bypass-Schlüssel).
-                const root = process.env.LIVE_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                const codes = [...log.matchAll(new RegExp(`${root} \\((\\d{3}) `, "g"))].map((m) => m[1]);
-                blocked =
-                  log.match(/status code returned : (\d+) expected 200/)?.[1] ??
-                  codes.find((code) => code !== "200") ??
-                  null;
-              }
-            } catch (err) {
-              core.warning(`Log des live-Jobs nicht lesbar: ${err.message}`);
-            }
-            const table = (head, rows) => (rows || "").trim() ? ["", head, "| --- | --- | --- |", rows.trim()] : [];
-            const body = [
-              `Security-Wochenscan vom ${day} ([Lauf](${runUrl}), Berichte als Artefakte).`,
-              "",
-              "| Prüfung | Ergebnis |",
-              "| --- | --- |",
-              `| gitleaks, ganze Historie | ${process.env.GITLEAKS} Funde |`,
-              `| Semgrep p/default, ganzes Repo | ${process.env.SEMGREP} |`,
-              `| ZAP Baseline ${process.env.LIVE_URL} | ${process.env.ZAP} |`,
-              ...(blocked ? [
-                "",
-                `**Achtung:** ZAP bekam von der Startseite HTTP ${blocked} statt 200 und hat vermutlich nur eine Sperr- oder Anmeldeseite geprüft, nicht die App.`,
-              ] : []),
-              ...table("**Semgrep** (höchstens 50)\n\n| Schwere | Regel | Stelle |", process.env.SEMGREP_FINDINGS),
-              ...table("**ZAP**\n\n| Risiko | Hinweis | Treffer |", process.env.ZAP_ALERTS),
-              ...(Number(process.env.ZAP_IGNORED) ? [
-                "",
-                `ZAP: ${process.env.ZAP_IGNORED} bekannte Fehlalarme ausgeblendet (\`.zap/rules.tsv\`, vollständig im Artefakt).`,
-              ] : []),
-              "",
-              "Neue Funde als treffend oder Fehlalarm einordnen (`security/gate-a.md`).",
-            ].join("\n");
-            const { data: open } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: "open",
-              labels: label,
-            });
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: `Security-Wochenbericht ${day}`,
-              body,
-              labels: [label],
-            });
-            for (const issue of open) {
-              await github.rest.issues.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                state: "closed",
-                state_reason: "completed",
-              });
-            }
+    with:
+      # Direkt auf Vercel statt über die Domain: Cloudflares Bot Fight Mode (Free-Plan,
+      # ohne Ausnahmeregel) weist ZAP sonst ab. Die Middleware leitet nur
+      # flutlicht.vercel.app auf die Domain um, die Branch-Adresse von main nicht.
+      live_url: https://flutlicht-git-main-apollon-projects.vercel.app
+      ausschliessen: raw,data,reuse,app/public
+    secrets:
+      # Vercels Deployment-Schutz: Schlüssel aus „Protection Bypass for Automation“.
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
 
   # Bei Fehlschlag: GitHub-Issue-Alarm (Label "pipeline-failure", s. _alert.yml).
   alert:
-    needs: [code, live, report]
-    if: failure()
+    needs: [scan]
+    if: failure() && github.event_name != 'pull_request'
     permissions:
       issues: write
     uses: ./.github/workflows/_alert.yml
