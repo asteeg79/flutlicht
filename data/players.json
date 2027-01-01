@@ -640,8 +640,8 @@
     "startValueEur": 1000000,
     "valueSource": "tm-crawl",
     "price": 1.8,
-    "purchasable": true,
-    "active": true,
+    "purchasable": false,
+    "active": false,
     "image": "/img/players/146853.webp"
   },
   {
@@ -1615,8 +1615,8 @@
     "startValueEur": 800000,
     "valueSource": "tm-crawl",
     "price": 1.7,
-    "purchasable": true,
-    "active": true,
+    "purchasable": false,
+    "active": false,
     "image": "/img/players/789714.webp"
   },
   {
@@ -1675,8 +1675,8 @@
     "startValueEur": 2000000,
     "valueSource": "tm-crawl",
     "price": 2.7,
-    "purchasable": true,
-    "active": true,
+    "purchasable": false,
+    "active": false,
     "image": "/img/players/791642.webp"
   },
   {
@@ -1840,7 +1840,7 @@
     "valueSource": "sofascore",
     "price": 0.8,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/800255.webp"
   },
   {
@@ -1944,7 +1944,7 @@
     "valueSource": "sofascore",
     "price": 1.2,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/817975.webp"
   },
   {
@@ -2761,7 +2761,7 @@
     "id": 877842,
     "name": "Yannik Keitel",
     "shortName": "Y. Keitel",
-    "teamId": 2600,
+    "teamId": 2677,
     "position": "MID",
     "birthDate": "2000-02-15",
     "tmId": "342039",
@@ -4857,6 +4857,19 @@
     "image": "/img/players/1083390.webp"
   },
   {
+    "id": 1084730,
+    "name": "Bryan Zaragoza",
+    "shortName": "B. Zaragoza",
+    "teamId": 2672,
+    "position": "FWD",
+    "birthDate": "2001-09-09",
+    "startValueEur": 5600000,
+    "valueSource": "sofascore",
+    "price": 4.5,
+    "purchasable": false,
+    "active": true
+  },
+  {
     "id": 1086547,
     "name": "Leopold Querfeld",
     "shortName": "L. Querfeld",
@@ -5377,8 +5390,8 @@
     "startValueEur": 4000000,
     "valueSource": "tm-crawl",
     "price": 3.8,
-    "purchasable": true,
-    "active": true,
+    "purchasable": false,
+    "active": false,
     "image": "/img/players/1138778.webp"
   },
   {
@@ -5455,6 +5468,19 @@
     "purchasable": true,
     "active": true,
     "image": "/img/players/1142251.webp"
+  },
+  {
+    "id": 1146120,
+    "name": "Elias Bakatukanda",
+    "shortName": "E. Bakatukanda",
+    "teamId": 2671,
+    "position": "DEF",
+    "birthDate": "2004-04-13",
+    "startValueEur": 315000,
+    "valueSource": "sofascore",
+    "price": 1.1,
+    "purchasable": false,
+    "active": true
   },
   {
     "id": 1146132,
@@ -5857,8 +5883,8 @@
     "startValueEur": 600000,
     "valueSource": "tm-crawl",
     "price": 1.5,
-    "purchasable": false,
-    "active": false,
+    "purchasable": true,
+    "active": true,
     "image": "/img/players/1196091.webp"
   },
   {
@@ -6102,6 +6128,20 @@
     "image": "/img/players/1403018.webp"
   },
   {
+    "id": 1403024,
+    "name": "Fousseny Doumbia",
+    "shortName": "F. Doumbia",
+    "teamId": 2674,
+    "position": "DEF",
+    "birthDate": "2005-02-23",
+    "tmId": "782187",
+    "startValueEur": 530000,
+    "valueSource": "sofascore",
+    "price": 1.4,
+    "purchasable": true,
+    "active": true
+  },
+  {
     "id": 1403065,
     "name": "Paul Wünsch",
     "shortName": "P. Wünsch",
@@ -6201,7 +6241,7 @@
     "valueSource": "sofascore",
     "price": 0.7,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1409359.webp"
   },
   {
@@ -6365,7 +6405,7 @@
     "valueSource": "sofascore",
     "price": 0.5,
     "purchasable": false,
-    "active": false
+    "active": true
   },
   {
     "id": 1426231,
@@ -6452,8 +6492,8 @@
     "startValueEur": 150000,
     "valueSource": "tm-crawl",
     "price": 0.7,
-    "purchasable": false,
-    "active": false,
+    "purchasable": true,
+    "active": true,
     "image": "/img/players/1466561.webp"
   },
   {
@@ -6672,7 +6712,7 @@
     "valueSource": "sofascore",
     "price": 0.7,
     "purchasable": false,
-    "active": false
+    "active": true
   },
   {
     "id": 1510765,
@@ -6714,7 +6754,7 @@
     "valueSource": "sofascore",
     "price": 2,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1510769.webp"
   },
   {
@@ -6728,7 +6768,7 @@
     "valueSource": "sofascore",
     "price": 0.6,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1510770.webp"
   },
   {
@@ -6845,7 +6885,7 @@
     "valueSource": "sofascore",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1546408.webp"
   },
   {
@@ -6934,7 +6974,7 @@
     "valueSource": "sofascore",
     "price": 1.7,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1568541.webp"
   },
   {
@@ -6991,8 +7031,8 @@
     "startValueEur": 840000,
     "valueSource": "sofascore",
     "price": 1.8,
-    "purchasable": false,
-    "active": false,
+    "purchasable": true,
+    "active": true,
     "image": "/img/players/1597286.webp"
   },
   {
@@ -7243,7 +7283,7 @@
     "valueSource": "missing",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1861963.webp"
   },
   {
@@ -7418,8 +7458,8 @@
     "startValueEur": 1200000,
     "valueSource": "tm-crawl",
     "price": 2.1,
-    "purchasable": false,
-    "active": false,
+    "purchasable": true,
+    "active": true,
     "image": "/img/players/1885630.webp"
   },
   {
@@ -7661,7 +7701,7 @@
     "valueSource": "sofascore",
     "price": 0.8,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1929651.webp"
   },
   {
@@ -7849,7 +7889,7 @@
     "valueSource": "sofascore",
     "price": 1.3,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1961852.webp"
   },
   {
@@ -7877,7 +7917,7 @@
     "valueSource": "sofascore",
     "price": 0.7,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1974424.webp"
   },
   {
@@ -7891,7 +7931,7 @@
     "valueSource": "sofascore",
     "price": 1.6,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1974432.webp"
   },
   {
@@ -7949,7 +7989,7 @@
     "valueSource": "missing",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/1994442.webp"
   },
   {
@@ -7963,8 +8003,8 @@
     "startValueEur": 2000000,
     "valueSource": "dcaribou",
     "price": 2.7,
-    "purchasable": false,
-    "active": false,
+    "purchasable": true,
+    "active": true,
     "image": "/img/players/1994978.webp"
   },
   {
@@ -8075,7 +8115,7 @@
     "valueSource": "missing",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2002254.webp"
   },
   {
@@ -8148,7 +8188,7 @@
     "valueSource": "sofascore",
     "price": 1.2,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2053731.webp"
   },
   {
@@ -8177,7 +8217,7 @@
     "valueSource": "sofascore",
     "price": 0.8,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2076134.webp"
   },
   {
@@ -8280,8 +8320,8 @@
     "startValueEur": 150000,
     "valueSource": "tm-crawl",
     "price": 0.7,
-    "purchasable": true,
-    "active": true,
+    "purchasable": false,
+    "active": false,
     "image": "/img/players/2122582.webp"
   },
   {
@@ -8295,7 +8335,7 @@
     "valueSource": "sofascore",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2130737.webp"
   },
   {
@@ -8349,7 +8389,7 @@
     "valueSource": "sofascore",
     "price": 0.7,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2160257.webp"
   },
   {
@@ -8378,8 +8418,8 @@
     "startValueEur": 120000,
     "valueSource": "sofascore",
     "price": 0.7,
-    "purchasable": false,
-    "active": false,
+    "purchasable": true,
+    "active": true,
     "image": "/img/players/2160267.webp"
   },
   {
@@ -8460,7 +8500,7 @@
     "valueSource": "sofascore",
     "price": 0.6,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2198073.webp"
   },
   {
@@ -8518,7 +8558,7 @@
     "valueSource": "sofascore",
     "price": 2.3,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2208844.webp"
   },
   {
@@ -8618,7 +8658,7 @@
     "valueSource": "sofascore",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2245378.webp"
   },
   {
@@ -8632,7 +8672,7 @@
     "valueSource": "sofascore",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2245386.webp"
   },
   {
@@ -8645,7 +8685,7 @@
     "valueSource": "missing",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2245591.webp"
   },
   {
@@ -8745,7 +8785,7 @@
     "valueSource": "missing",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2302524.webp"
   },
   {
@@ -8797,7 +8837,7 @@
     "valueSource": "missing",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2311149.webp"
   },
   {
@@ -8866,8 +8906,8 @@
     "startValueEur": 1600000,
     "valueSource": "sofascore",
     "price": 2.4,
-    "purchasable": false,
-    "active": false,
+    "purchasable": true,
+    "active": true,
     "image": "/img/players/2361805.webp"
   },
   {
@@ -8922,7 +8962,7 @@
     "valueSource": "sofascore",
     "price": 0.5,
     "purchasable": false,
-    "active": false,
+    "active": true,
     "image": "/img/players/2437638.webp"
   },
   {
