@@ -126,8 +126,13 @@ describe("runTick (Abnahme M9)", () => {
     );
 
     const saved = (await storage.loadManager(doc.userId))!;
-    // Eingefroren ab dem ersten Spieltag des Managers (7).
-    expect(saved.lineupHistory).toEqual({ "7": doc.lineup, "8": doc.lineup });
+    // Eingefroren: der gewertete Spieltag 8 und die drei Probe-Spieltage davor (2.7).
+    expect(saved.lineupHistory).toEqual({
+      "5": doc.lineup,
+      "6": doc.lineup,
+      "7": doc.lineup,
+      "8": doc.lineup,
+    });
     expect(saved.transferBank).toEqual({ matchday: 9, available: 2 });
     expect(saved.updatedAt).toBe(doc.updatedAt); // server-eigen, keine 409 für den Manager
 

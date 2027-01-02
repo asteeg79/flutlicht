@@ -1,7 +1,6 @@
 // Startpreise, Startbudget und Preisdynamik (KONZEPT 4).
 import { MARKET } from "./config/market";
 import type { Position } from "./config/rules";
-import { isScoredMatchday } from "./participation";
 import { clamp, median, round1, subtractMio } from "./rounding";
 import type { MarketHistory, MatchdayPoints, Player } from "./schemas/data";
 import { priceBefore } from "./trades";
@@ -133,14 +132,14 @@ export function expectationFor(
 }
 
 /**
- * Preise Spieltag für Spieltag fortschreiben (4.3). Nur finale, gewertete Spieltage
- * bewegen Preise; E nutzt alle bisherigen finalen Einsätze, auch die vor dem ersten
- * gewerteten Spieltag. Spieler ohne Marktwert und ohne Einsatz behalten ihren Preis.
+ * Preise Spieltag für Spieltag fortschreiben (4.3). Nur finale Spieltage ab
+ * `pricesFromMatchday` bewegen Preise; E nutzt alle bisherigen finalen Einsätze, auch die
+ * davor. Spieler ohne Marktwert und ohne Einsatz behalten ihren Preis.
  */
 export function priceTimeline(
   players: readonly Player[],
   points: readonly MatchdayPoints[],
-  firstScoredMatchday: number,
+  pricesFromMatchday: number,
 ): { history: MarketHistory; prices: Map<number, number> } {
   const byId = new Map(players.map((p) => [p.id, p]));
   const prices = new Map(players.map((p) => [p.id, p.price]));
@@ -155,7 +154,7 @@ export function priceTimeline(
       const past = appearances.get(id) ?? [];
       const player = byId.get(id);
       if (
-        isScoredMatchday(md.matchday, firstScoredMatchday) &&
+        md.matchday >= pricesFromMatchday &&
         player &&
         player.valueSource !== "missing"
       ) {

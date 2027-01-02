@@ -3,6 +3,7 @@
 import {
   foldDiacritics,
   formatDate,
+  RULES,
   TIMEZONE,
   type MappingReviewEntry,
   type MissingValueEntry,
@@ -190,7 +191,7 @@ function ScraperRows({
   );
 }
 
-/** Erster gewerteter Spieltag und Startbudget, nur vor dem Saisonstart (KONZEPT 11). */
+/** Erster gewerteter Spieltag und Startbudget vor dem Saisonstart, danach nur ein Neustart (KONZEPT 11). */
 export function Season({
   firstScored,
   budget,
@@ -248,8 +249,66 @@ export function Season({
             Speichern
           </SmallButton>
         </div>
-      ) : null}
+      ) : (
+        <Restart budget={budget} />
+      )}
     </Section>
+  );
+}
+
+/** Neustart der Runde in der laufenden Saison. Ausgelöst wird er erst beim zweiten Tipp. */
+function Restart({ budget }: Readonly<{ budget: number }>) {
+  const [md, setMd] = useState("");
+  const [step, setStep] = useState<"edit" | "confirm" | "sending">("edit");
+
+  async function restart() {
+    if (step === "edit") return setStep("confirm");
+    setStep("sending");
+    const ok = await adminCall("/api/admin/manual", "PUT", {
+      kind: "season",
+      restart: true,
+      firstScoredMatchday: Number(md),
+      startBudget: budget,
+    });
+    setStep("edit");
+    if (!ok) return;
+    setMd("");
+    toast.success(COMMIT_HINT);
+  }
+
+  return (
+    <div className="space-y-3 text-sm">
+      <p>
+        <b>Neustart:</b> Ab dem gewählten Spieltag beginnen alle bei 0 Punkten,
+        die Ergebnisse davor zählen nicht mehr. Teams, Guthaben und
+        Spielerpreise bleiben, bis zum Start sind Transfers unbegrenzt. Die
+        letzten {RULES.shadowMatchdays} Spieltage vor dem Start laufen zur
+        Probe.
+      </p>
+      <div className="flex flex-wrap items-end gap-2">
+        <label>
+          <span className="block text-muted">Neustart ab Spieltag</span>
+          <input
+            value={md}
+            onChange={(e) => {
+              setMd(e.target.value);
+              setStep("edit");
+            }}
+            inputMode="numeric"
+            className="h-9 w-20 rounded-lg border border-line bg-bg px-2"
+          />
+        </label>
+        <SmallButton
+          variant="primary"
+          disabled={step === "sending" || !/^\d+$/.test(md.trim())}
+          onClick={restart}
+        >
+          {step === "edit"
+            ? "Neustart"
+            : `Wirklich ab Spieltag ${md.trim()} neu starten?`}
+        </SmallButton>
+      </div>
+    </div>
   );
 }
 

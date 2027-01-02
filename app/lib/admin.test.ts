@@ -293,6 +293,55 @@ describe("raw/manual/ per Commit (KONZEPT 11)", () => {
     });
   });
 
+  it("Neustart in der laufenden Saison: Teams und Geld bleiben, Preise laufen weiter", async () => {
+    const before = await saveDoc({ cash: 12.3 });
+    const { gh, commits } = fakeGitHub({
+      "raw/manual/season.json": { firstScoredMatchday: 8 },
+    });
+    const running = season(new Date("2026-10-30T18:00:00Z"));
+    await admin.applyManualChange(
+      gh,
+      {
+        kind: "season",
+        restart: true,
+        firstScoredMatchday: 9,
+        startBudget: 85,
+      },
+      before,
+      running,
+    );
+    expect(commits[0]).toMatchObject({
+      message: expect.stringContaining("Neustart Spieltag 9"),
+      data: { firstScoredMatchday: 9, startBudget: 85, pricesFromMatchday: 8 },
+    });
+    const [after] = await storage.listAllManagers();
+    expect(after).toEqual({
+      ...before,
+      firstMatchday: 9,
+      transferBank: { matchday: 9, available: 2 },
+      updatedAt: running.now.toISOString(),
+    });
+  });
+
+  it("nach einem Neustart bleibt der Beginn der Preise auch beim Verschieben stehen", async () => {
+    const doc = await saveDoc();
+    const { gh, commits } = fakeGitHub({
+      "raw/manual/season.json": {
+        firstScoredMatchday: 8,
+        pricesFromMatchday: 5,
+      },
+    });
+    await admin.applyManualChange(
+      gh,
+      { kind: "season", firstScoredMatchday: 9 },
+      doc,
+      season(),
+    );
+    expect(commits[0]).toMatchObject({
+      data: { firstScoredMatchday: 9, pricesFromMatchday: 5 },
+    });
+  });
+
   it("trägt ein Spiel nach und vermerkt, wer und wann", async () => {
     const doc = await saveDoc();
     const { gh, commits } = fakeGitHub();

@@ -164,7 +164,7 @@ export function computeData(
   const market = priceTimeline(
     imported.players,
     points,
-    season.firstScoredMatchday,
+    manual.season.pricesFromMatchday ?? season.firstScoredMatchday,
   );
   const availability = playerAvailability(
     imported.players,

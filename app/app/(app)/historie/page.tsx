@@ -58,9 +58,10 @@ export default async function HistoryPage() {
         : (p?.price ?? 0);
     return priceBefore(gameData.history[String(id)] ?? [], start, matchday);
   };
-  // Ältere Konten ohne gespeicherte Kaufpreise: Preis vor dem ersten Spieltag des Managers.
+  // Ältere Konten ohne gespeicherte Kaufpreise sind vom Saisonbeginn: Startpreis. Ihr erster
+  // Spieltag taugt dafür nicht, ein Neustart der Runde verschiebt ihn.
   const initialPrice = (id: number) =>
-    me.initialPrices?.[String(id)] ?? priceAt(id, me.firstMatchday);
+    me.initialPrices?.[String(id)] ?? priceAt(id, 1);
   const h = tradeHistory({
     squad: me.squad,
     transfers: me.transfers,

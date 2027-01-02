@@ -202,6 +202,21 @@ describe("pipeline build (raw → data, KONZEPT 6.5)", () => {
     expect(await readFile(join(root, "data", "meta.json"), "utf8")).toBe(first);
   });
 
+  it("ein Neustart der Runde lässt die Preise unverändert", async () => {
+    await run();
+    const files = ["players.json", "market/history.json"];
+    const before = await Promise.all(files.map(readData));
+    await put(raw("manual/season.json"), {
+      firstScoredMatchday: 18,
+      pricesFromMatchday: 1,
+    });
+    await run();
+    expect(await readData("season.json")).toMatchObject({
+      firstScoredMatchday: 18,
+    });
+    expect(await Promise.all(files.map(readData))).toEqual(before);
+  });
+
   it("markiert gemeldete Ausfälle in players.json", async () => {
     await put(raw("sofascore/matches/700/final/lineups.json"), {
       ...envelope({

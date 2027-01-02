@@ -1,5 +1,5 @@
 // Spieltagsprämie (KONZEPT 2.7): Geld für Spieltagspunkte über dem Median der Liga.
-// Der Spieltag vor dem ersten gewerteten läuft im Schattenbetrieb: berechnet, nicht gutgeschrieben.
+// Die Spieltage vor dem ersten gewerteten laufen im Schattenbetrieb: berechnet, nicht gutgeschrieben.
 import { MARKET } from "./config/market";
 import type { Position } from "./config/rules";
 import { clamp, median, round1 } from "./rounding";

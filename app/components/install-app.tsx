@@ -67,7 +67,7 @@ export function InstallApp({ variant }: { variant: "login" | "settings" }) {
 }
 
 /** Die Schritte von Hand, wenn der Browser keinen Dialog anbietet. */
-function InstallSteps({ mode }: { mode: InstallMode }) {
+function InstallSteps({ mode }: Readonly<{ mode: InstallMode }>) {
   const step = "flex items-start gap-2.5 text-sm leading-snug";
   const num =
     "flex h-6 w-6 shrink-0 items-center justify-center bg-lampe font-display text-sm font-black text-nacht";

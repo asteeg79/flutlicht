@@ -27,7 +27,7 @@ export function lineupForMatchday(
 }
 
 export interface RoundScore {
-  /** Gewertet oder Schattenbetrieb (Spieltag vor dem ersten gewerteten, 2.7). */
+  /** Gewertet oder Schattenbetrieb (Spieltage vor dem ersten gewerteten, 2.7). */
   kind: "scored" | "shadow";
   lineup: Lineup;
   score: ManagerScore;

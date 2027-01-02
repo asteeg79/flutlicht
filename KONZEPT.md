@@ -160,8 +160,9 @@ Preisformel zusätzlich nach Punkten der Vorsaison, öffentliche Version (Abschn
   aufs Guthaben (Spieltagspunkte inkl. Kapitän und Transferabzug; Median über alle
   Manager mit Aufstellung an diesem Spieltag). Konstanten `bonusPerPoint`, `bonusCap`
   in `core/src/config/market.ts`.
-- **Schattenbetrieb:** Der Spieltag vor dem ersten gewerteten zeigt Punkte und Prämie
-  zur Probe, ohne Wertung und ohne Gutschrift.
+- **Schattenbetrieb:** Die drei Spieltage vor dem ersten gewerteten
+  (`RULES.shadowMatchdays`) zeigen Punkte und Prämie zur Probe, ohne Wertung und ohne
+  Gutschrift.
 
 ### 2.8 Wertung
 - Spieltagspunkte eines Managers:
@@ -174,6 +175,10 @@ Preisformel zusätzlich nach Punkten der Vorsaison, öffentliche Version (Abschn
 - Gewertet wird ein Spieltag für einen Manager ab dem späteren von seinem ersten
   Spieltag und dem ersten gewerteten Spieltag der Saison (`core/participation`).
   Verschiebt der Admin den Saisonstart, gilt das für Tabelle, Sieger und Prämie gleich.
+- **Neustart:** Der Admin kann die Runde auch in der laufenden Saison ab einem kommenden
+  Spieltag neu starten, etwa zur Rückrunde. Alle beginnen dort bei 0 Punkten, frühere
+  Ergebnisse zählen nicht mehr. Kader, Guthaben und Preise bleiben; bis zum Start sind
+  Transfers unbegrenzt (2.6 a).
 - Die Aufstellungen **anderer** Manager sind pro Spieler erst ab dessen Sperre
   sichtbar, danach dauerhaft. Auch ihre Spieltagspunkte und die Gesamttabelle zählen bis
   zur Finalisierung nur sichtbare Spieler, sonst ließen sich die verdeckten errechnen.
@@ -302,6 +307,8 @@ P  = Basispunkte dieses Spieltags
 Δ% = clamp( 0.02 × (P − E) / 5 , −0.08, +0.08 )
 neuerPreis = clamp( round1( alterPreis × (1 + Δ%) ), 0.5, 30.0 )
 ```
+- Preise bewegen sich ab dem ersten gewerteten Spieltag. Nach einem Neustart (2.8) laufen
+  sie weiter (`pricesFromMatchday` in `raw/manual/season.json`), auch im Schattenbetrieb.
 - Spieler mit **0 Minuten** oder ohne gewertetes Spiel behalten ihren Preis.
 - Beispiele (Pflicht-Tests): Preis 10.0 und E = 6.
   - P = 18 → +4.8 % → **10.5**
@@ -821,6 +828,7 @@ im WM-Tipp-Worker.
 | Spieldaten von Hand nachtragen | Formular je Spiel (beide Kader, Felder aus 7.4) → `raw/manual/matches/{eventId}.json` |
 | Neuberechnung | `repository_dispatch` `event_type: recompute` → `compute.yml` |
 | Startbudget / erster gewerteter Spieltag | `raw/manual/season.json` (nur vor dem ersten gewerteten Spieltag) |
+| Neustart der Runde | `raw/manual/season.json`, dazu erster Spieltag und Transferbank aller Konten; nur ab einem Spieltag, der noch nicht begonnen hat (2.8) |
 | Status-Übersicht | Letzter Scraper-Commit, Scraper-Lebenszeichen mit Stand (Pause, letzter Job, fällige, geplante und aufgegebene Jobs, Git-Stand des Heim-Rechners), letzter Pipeline-Lauf, ausstehende Spiele, Tick-Zustand |
 
 ---

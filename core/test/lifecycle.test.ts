@@ -180,6 +180,13 @@ describe("Saisonstart ändern (KONZEPT 11)", () => {
       "matchday-started",
     );
   });
+
+  it("ein Neustart geht auch in der laufenden Saison, aber nie rückwirkend", () => {
+    expect(seasonChangeViolation(calendar, 8, 9, AFTER_8, true)).toBeNull();
+    expect(seasonChangeViolation(calendar, 8, 8, AFTER_8, true)?.code).toBe(
+      "matchday-started",
+    );
+  });
 });
 
 describe("tradeBlocker (Markt und Server prüfen dasselbe)", () => {
