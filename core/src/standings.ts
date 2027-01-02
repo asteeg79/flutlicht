@@ -66,6 +66,7 @@ export function roundScore(
       md.players,
       manager.transfers,
       positions,
+      md.open,
     ),
   };
 }
