@@ -193,8 +193,8 @@ function Start({ facts }: { facts: GuideFacts }) {
         </Li>
         <Li>
           <b>Android:</b> Flutlicht in Chrome öffnen und auf der Login-Seite auf
-          „App installieren“ tippen. Fehlt der Knopf: im Browsermenü ⋮ „App
-          installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.
+          „App installieren“ tippen. Öffnet sich kein Dialog: im Browsermenü ⋮
+          „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.
         </Li>
         <Li>
           Danach Flutlicht über das neue Symbol öffnen, anmelden und unter

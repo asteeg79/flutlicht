@@ -10,8 +10,17 @@ export type InstallMode =
   | "ios"
   /** Android ohne Angebot (anderer Browser oder noch nicht bereit): über das Browsermenü. */
   | "android"
-  /** Desktop ohne Angebot: nichts anzeigen. */
+  /** Computer ohne Angebot (anderer Browser oder schon installiert): Hinweis aufs Handy. */
+  | "desktop"
+  /** Server und erstes Rendern: Gerät noch unbekannt, nichts anzeigen. */
   | "none";
+
+/**
+ * Läuft im <head>, vor allem anderen: Chrome kann die Installation anbieten, bevor React
+ * gestartet ist, und tut das nur einmal. Das Angebot wartet hier auf catchInstallPrompt.
+ */
+export const INSTALL_SCRIPT =
+  'addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__installPrompt=e},{once:true})';
 
 export interface InstallEnv {
   userAgent: string;
@@ -33,5 +42,5 @@ export function installMode(env: InstallEnv): InstallMode {
   if (env.standalone) return "installed";
   if (env.hasPrompt) return "prompt";
   if (isIos(env.userAgent, env.maxTouchPoints)) return "ios";
-  return /Android/.test(env.userAgent) ? "android" : "none";
+  return /Android/.test(env.userAgent) ? "android" : "desktop";
 }

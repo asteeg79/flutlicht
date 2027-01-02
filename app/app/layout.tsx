@@ -7,6 +7,7 @@ import { GuideDialog } from "@/components/guide/guide-dialog";
 import { InstallPromptCatcher } from "@/components/pwa/InstallPromptCatcher";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { gameData } from "@/lib/game-data";
+import { INSTALL_SCRIPT } from "@/lib/install";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -60,6 +61,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_SCRIPT }} />
       </head>
       <body className="min-h-dvh antialiased">
         <ThemeWatcher />

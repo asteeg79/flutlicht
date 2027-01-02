@@ -36,9 +36,9 @@ describe("installMode", () => {
     expect(installMode(env(IPAD_AS_MAC, { maxTouchPoints: 5 }))).toBe("ios");
   });
 
-  it("Desktop: Knopf nur mit Angebot, sonst nichts", () => {
-    expect(installMode(env(DESKTOP))).toBe("none");
-    expect(installMode(env(IPAD_AS_MAC))).toBe("none");
+  it("Desktop: Knopf mit Angebot, sonst Hinweis aufs Handy", () => {
+    expect(installMode(env(DESKTOP))).toBe("desktop");
+    expect(installMode(env(IPAD_AS_MAC))).toBe("desktop");
     expect(installMode(env(DESKTOP, { hasPrompt: true }))).toBe("prompt");
   });
 });
