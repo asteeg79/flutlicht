@@ -109,6 +109,29 @@ describe("Erstkader (KONZEPT 2.2, 2.7)", () => {
     ]);
   });
 
+  it("nimmt keinen Spieler auf, dessen Spiel ab dem Startspieltag schon lief", () => {
+    const team = squadPlayers[0]!.teamId;
+    const early = matchdayCalendar(
+      [
+        game(8, "2026-10-30T19:30:00Z"),
+        { ...game(10, "2026-10-27T19:30:00Z"), homeTeamId: team },
+      ],
+      new Map(
+        Array.from({ length: 7 }, (_, i) => [i + 1, new Date("2026-10-26")]),
+      ),
+    );
+    const result = applyInitialSquad(newManagerState(8, 85), SQUAD_IDS, {
+      ...ctx(BEFORE_8),
+      calendar: early,
+    });
+    expect(result.ok ? [] : result.violations).toContainEqual(
+      expect.objectContaining({
+        code: "locked",
+        playerId: squadPlayers[0]!.id,
+      }),
+    );
+  });
+
   it("weist einen zweiten Erstkader, unbekannte Spieler und ungültige Kader ab", () => {
     const first = applyInitialSquad(
       newManagerState(8, 85),

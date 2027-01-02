@@ -5,14 +5,14 @@ import json
 from datetime import date, datetime, timezone
 
 import pytest
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from fm_scraper import config
 from fm_scraper.client import PauseRequired, RawResponse
 from fm_scraper.errors import JobError
 from fm_scraper.raw import read_raw, write_raw
 from fm_scraper.jobs import backfill, dcaribou, images, round_events, squads, tm_crawl
-from tests.conftest import FakeTransport, ok
+from tests.conftest import FT, FakeTransport, ok
 
 TEAMS = [{"id": 2672}, {"id": 2547}]
 
@@ -56,15 +56,15 @@ def test_write_raw_gz_schreibt_kompakt_und_ohne_zeitstempel(tmp_path):
 
 def test_backfill_holt_round_nur_wenn_sie_fehlt(make_client, tmp_path):
     rounds = {"events": [{"id": 7, "status": {"type": "finished"}}]}
-    request = FakeTransport(ok(json.dumps(rounds).encode()), ok(), ok())
+    request = FakeTransport(ok(json.dumps(rounds).encode()), ok(FT), ok())
     client, _ = make_client(request)
     backfill.run(client, tmp_path, 2)
     assert request.urls[0].endswith("/events/round/2")
-    assert [u.rsplit("/", 1)[1] for u in request.urls[1:]] == ["lineups", "incidents"]
+    assert [u.rsplit("/", 1)[1] for u in request.urls[1:]] == ["incidents", "lineups"]
     # Zweiter Lauf: alles vorhanden, kein Abruf.
     again = FakeTransport()
     client2, _ = make_client(again)
-    assert backfill.run(client2, tmp_path, 2) == []
+    assert backfill.run(client2, tmp_path, 2) == ([], True)
     assert again.urls == []
     assert round_events.round_path(tmp_path, 2).exists()
 
@@ -175,3 +175,45 @@ def test_images_merkt_sich_ein_403_nicht_als_kein_foto(make_client, tmp_path):
         images.run(client, tmp_path / "raw", tmp_path / "img", [])
     assert not (tmp_path / "raw" / "sofascore" / "images-missing.json").exists()
     assert images.todo(tmp_path / "raw", tmp_path / "img", []) == [("players", i) for i in (1, 2, 3)]
+
+
+def test_dcaribou_entpackt_nur_bis_zur_obergrenze(make_client, tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "MAX_UNPACKED_BYTES", 1000)
+    client, _ = make_client(FakeTransport(ok(gzip.compress(b"x" * 1001))))
+    with pytest.raises(JobError, match="entpackt"):
+        dcaribou.run(client, tmp_path)
+    assert not (tmp_path / "dcaribou").exists()
+
+
+def test_write_raw_bricht_bei_aufgeblaehten_daten_ab(tmp_path, monkeypatch):
+    # Kleine Antwort, aber die Einrückung macht daraus ein Vielfaches.
+    nested: list = [0]
+    for _ in range(200):
+        nested = [nested, 0]
+    assert len(json.dumps(nested)) < 2000
+    monkeypatch.setattr(config, "MAX_RAW_FILE_CHARS", 20_000)
+    with pytest.raises(JobError, match="Rohdaten"):
+        write_raw(tmp_path / "x.json", "u1", "final", nested)
+    assert not (tmp_path / "x.json").exists()
+
+
+@pytest.mark.parametrize("fall", ["pixel", "bytes"])
+def test_images_zu_grosses_bild_wird_einmal_geholt_und_uebersprungen(make_client, tmp_path, monkeypatch, fall):
+    write_squad(tmp_path, [1, 2])
+    too_big = png(64)
+    if fall == "pixel":
+        monkeypatch.setattr(config, "MAX_IMAGE_EDGE", 63)
+    else:
+        monkeypatch.setattr(config, "MAX_RESPONSE_BYTES", 1000)
+        too_big += b"x" * 1000
+    client, _ = make_client(FakeTransport(ok(too_big), ok(png(10))))
+    written = images.run(client, tmp_path / "raw", tmp_path / "img", [])
+    assert [p.name for p in written] == ["2.webp"]
+    assert images.todo(tmp_path / "raw", tmp_path / "img", []) == []
+
+
+def test_images_liest_nur_bildformate_des_webs():
+    out = io.BytesIO()
+    Image.new("RGB", (4, 4)).save(out, "EPS")
+    with pytest.raises(UnidentifiedImageError):
+        images.to_webp(out.getvalue(), 128)

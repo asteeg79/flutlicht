@@ -5,12 +5,18 @@ Abpfiff-Incident (period/FT) beendet ist; sonst plant der Scheduler +15 Min. nac
 """
 
 from pathlib import Path
+from typing import Any
 
 from .. import config
 from ..client import Client
 from ..raw import write_raw
 
 PHASE = "provisional"
+
+
+def full_time(incidents: Any) -> bool:
+    """Ist das Spiel laut Abpfiff-Incident (period/FT) beendet?"""
+    return any(i.get("incidentType") == "period" and i.get("text") == "FT" for i in incidents.get("incidents", []))
 
 
 def run(client: Client, raw_dir: Path, event_id: int) -> tuple[list[Path], bool]:
@@ -24,7 +30,5 @@ def run(client: Client, raw_dir: Path, event_id: int) -> tuple[list[Path], bool]
         write_raw(path, url, PHASE, data)
         written.append(path)
         if kind == "incidents":
-            finished = any(
-                i.get("incidentType") == "period" and i.get("text") == "FT" for i in data.get("incidents", [])
-            )
+            finished = full_time(data)
     return written, finished

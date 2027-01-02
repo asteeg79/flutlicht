@@ -37,6 +37,8 @@ describe("matchdayBonus (Spieltagsprämie, KONZEPT 2.7)", () => {
   });
 });
 
+/** Nach updatedAt der Testdokumente. */
+const FINAL_AT = "2026-10-12T07:00:00Z";
 const doc = (userId: string, over: Partial<ManagerDoc> = {}): ManagerDoc => ({
   userId,
   email: `${userId}@example.org`,
@@ -180,12 +182,14 @@ describe("finalizeManager mit Prämie", () => {
     const next = finalizeManager(a, 8, calendar, {
       firstScoredMatchday: 8,
       bonus: 0.5,
+      finalizedAt: FINAL_AT,
     });
     expect(next.cash).toBe(1.5);
     expect(next.matchdayBonuses).toEqual({ "8": 0.5 });
     const again = finalizeManager(next, 8, calendar, {
       firstScoredMatchday: 8,
       bonus: 0.5,
+      finalizedAt: FINAL_AT,
     });
     expect(again.cash).toBe(1.5);
   });
@@ -195,9 +199,21 @@ describe("finalizeManager mit Prämie", () => {
     const next = finalizeManager(a, 7, calendar, {
       firstScoredMatchday: 8,
       bonus: 0.9,
+      finalizedAt: FINAL_AT,
     });
     expect(next.cash).toBe(1);
     expect(next.matchdayBonuses).toBeUndefined();
     expect(next.lineupHistory["7"]).toEqual(lineup442);
+  });
+
+  it("Schattenbetrieb: friert nichts ein, was erst nach den finalen Punkten entstand", () => {
+    // Erstkader im Fenster zwischen Deploy und Tick: Eingefroren sähen ihn alle vor der Sperre.
+    const late = doc("a", { updatedAt: "2026-10-12T07:05:00Z" });
+    const next = finalizeManager(late, 7, calendar, {
+      firstScoredMatchday: 8,
+      bonus: 0,
+      finalizedAt: FINAL_AT,
+    });
+    expect(next.lineupHistory).toEqual({});
   });
 });

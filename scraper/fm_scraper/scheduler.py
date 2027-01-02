@@ -26,6 +26,8 @@ BERLIN = ZoneInfo(config.TIMEZONE)
 PROVISIONAL_MINUTES = (135, 155)
 PROVISIONAL_RETRY = timedelta(minutes=15)
 PROVISIONAL_ATTEMPTS = 3
+# Fehlt am Finalisierungstag ein Abpfiff, war das Spiel noch nicht: nächster Versuch am Tag darauf.
+FINAL_RETRY = timedelta(days=1)
 FAILED_ATTEMPTS = 3
 TRANSFER_MONTHS = {1, 7, 8}
 SQUAD_WEEKDAYS = (0, 3)  # Montag, Donnerstag
@@ -256,7 +258,9 @@ def record(state: dict[str, Any], task: Task, now: datetime, outcome: str, error
         state["done"][task.key] = now.isoformat()
         state.setdefault("gaveUp", {})[task.key] = now.isoformat()
     else:
-        state["planned"][task.key] = (now + PROVISIONAL_RETRY).astimezone(timezone.utc).isoformat()
+        late = outcome == "unfinished" and task.key.startswith("final:")
+        retry = FINAL_RETRY if late else PROVISIONAL_RETRY
+        state["planned"][task.key] = (now + retry).astimezone(timezone.utc).isoformat()
 
 
 def status(

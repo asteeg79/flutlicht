@@ -36,7 +36,17 @@ export interface MatchdayCalendar<F extends CalendarFixture = Fixture> {
   isBreak(matchday: number): boolean;
   /** Offen ab der Finalisierung von N−1 bis zur ersten Sperre des aktuellen Spieltags N. */
   transferWindow(now: Date): TransferWindow;
-  /** IDs der gesperrten Spieler; ohne `matchday` am aktuellen Spieltag. Ohne Spiel nie gesperrt. */
+  /**
+   * Ab wann der Spieler gesperrt ist (2.5); null ohne Spiel. Mit `matchday` zählt nur dieser
+   * Spieltag, sonst jeder offene ab dem aktuellen: Ein vorgezogenes Spiel eines späteren
+   * Spieltags sperrt bis zu dessen Finalisierung. Wer an einem Spieltag schon Punkte hat,
+   * ist dort gesperrt, auch wenn er inzwischen den Verein gewechselt hat.
+   */
+  playerLock(
+    player: Pick<Player, "id" | "teamId">,
+    matchday?: number,
+  ): Date | null;
+  /** IDs der nach `playerLock` gesperrten Spieler. */
   lockedPlayers(
     players: readonly Pick<Player, "id" | "teamId">[],
     now: Date,
@@ -82,6 +92,8 @@ export function finalizedAt(
 export function matchdayCalendar<F extends CalendarFixture>(
   fixtures: readonly F[],
   finals: ReadonlyMap<number, Date>,
+  /** Punkte je Spieltag, für `playerLock`. */
+  points: readonly Pick<MatchdayPoints, "matchday" | "players">[] = [],
 ): MatchdayCalendar<F> {
   const byMatchday = new Map<number, F[]>();
   for (const f of fixtures) {
@@ -112,6 +124,32 @@ export function matchdayCalendar<F extends CalendarFixture>(
     );
   };
 
+  const playerLock = (
+    player: Pick<Player, "id" | "teamId">,
+    matchday?: number,
+  ): Date | null => {
+    const counts = (md: number) =>
+      matchday === undefined
+        ? current !== null && md >= current && !finals.has(md)
+        : md === matchday;
+    const times = [
+      ...fixtures
+        .filter(
+          (f) =>
+            counts(f.matchday) &&
+            (f.homeTeamId === player.teamId || f.awayTeamId === player.teamId),
+        )
+        .map((f) => lockAt(f).getTime()),
+      ...points
+        .filter(
+          (p) =>
+            counts(p.matchday) && p.players[String(player.id)] !== undefined,
+        )
+        .map((p) => firstLock(p.matchday)?.getTime() ?? 0),
+    ];
+    return times.length === 0 ? null : new Date(Math.min(...times));
+  };
+
   return {
     current,
     fixturesOf,
@@ -129,15 +167,13 @@ export function matchdayCalendar<F extends CalendarFixture>(
         isBreak: isBreak(current),
       };
     },
-    lockedPlayers(players, now, matchday = current ?? undefined) {
-      const games = matchday === undefined ? [] : fixturesOf(matchday);
+    playerLock,
+    lockedPlayers(players, now, matchday) {
       return new Set(
         players
           .filter((p) => {
-            const game = games.find(
-              (f) => f.homeTeamId === p.teamId || f.awayTeamId === p.teamId,
-            );
-            return game !== undefined && now >= lockAt(game);
+            const lock = playerLock(p, matchday);
+            return lock !== null && now >= lock;
           })
           .map((p) => p.id),
       );

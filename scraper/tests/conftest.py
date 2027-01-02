@@ -25,6 +25,10 @@ class FakeTransport:
         self.closed = True
 
 
+# Incidents eines abgepfiffenen Spiels.
+FT = b'{"incidents":[{"incidentType":"period","text":"FT"}]}'
+
+
 def ok(body: bytes = b"{}") -> RawResponse:
     return RawResponse(200, body)
 

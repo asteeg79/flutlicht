@@ -78,15 +78,17 @@ git config user.email "<E-Mail des GitHub-Kontos asteeg79>"
 cd scraper
 uv python install 3.15                  # uv: sudo apt install pipx && pipx install uv
 uv venv --seed --python 3.15 .venv
-.venv/bin/pip install --require-hashes -r requirements-pi.txt
-.venv/bin/pip install --no-deps -e .
+.venv/bin/pip install --require-hashes -r requirements-build.txt
+.venv/bin/pip install --no-build-isolation --require-hashes -r requirements-pi.txt
+.venv/bin/pip install --no-build-isolation --no-deps -e .
 .venv/bin/python -m fm_scraper schedule   # einmal von Hand: Pull, Plan, ggf. Job
 ```
 
 `requirements-pi.txt` hält die Pakete mit festen Versionen und Hashes fest; der
 Security-Tagesabgleich prüft genau diese Versionen. Der Scheduler zieht nur den Code,
-die Pakete nie. Ändert sich `requirements-pi.txt`, auf dem Pi dieselben zwei
-`pip install`-Befehle noch einmal ausführen (danach Timer weiterlaufen lassen).
+die Pakete nie. `requirements-build.txt` hält das Bauwerkzeug setuptools fest, und
+`--no-build-isolation` sorgt dafür, dass pip es benutzt, statt das neueste zu laden.
+Ändert sich eine der beiden Dateien, auf dem Pi dieselben drei `pip install`-Befehle noch einmal ausführen (danach Timer weiterlaufen lassen).
 
 Debian 13 bringt Python 3.13 mit, der Scraper läuft auf 3.15 aus `uv`. Das
 System-Python und die anderen Projekte auf dem Pi bleiben unberührt.
@@ -99,8 +101,9 @@ systemctl --user stop flutlicht-scraper.timer
 uv python install 3.15
 mv .venv .venv-alt                       # Rückweg: .venv löschen, .venv-alt zurück
 uv venv --seed --python 3.15 .venv
-.venv/bin/pip install --require-hashes -r requirements-pi.txt
-.venv/bin/pip install --no-deps -e .
+.venv/bin/pip install --require-hashes -r requirements-build.txt
+.venv/bin/pip install --no-build-isolation --require-hashes -r requirements-pi.txt
+.venv/bin/pip install --no-build-isolation --no-deps -e .
 .venv/bin/python -m fm_scraper schedule  # einmal von Hand prüfen
 systemctl --user start flutlicht-scraper.timer
 ```

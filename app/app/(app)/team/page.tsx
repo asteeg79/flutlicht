@@ -1,7 +1,6 @@
 import {
   formatMio,
   latestAppearance,
-  lockAt,
   matchdayCalendar,
   pad2,
   playerSeason,
@@ -63,7 +62,7 @@ export default async function TeamPage() {
   }
 
   const ctx = liveContext();
-  const calendar = matchdayCalendar(ctx.fixtures, ctx.finals);
+  const calendar = matchdayCalendar(ctx.fixtures, ctx.finals, ctx.points);
   const matchday = calendar.current;
   const fixtures = matchday === null ? [] : calendar.fixturesOf(matchday);
   const name = (id: number) => teamById.get(id)?.shortName ?? "";
@@ -87,7 +86,7 @@ export default async function TeamPage() {
         clubLogo: teamById.get(p.teamId)?.logo ?? "",
         opponent: f ? opponentLabel(f, p.teamId) : null,
         match: f ? `${name(f.homeTeamId)} – ${name(f.awayTeamId)}` : null,
-        lockAt: f ? lockAt(f).toISOString() : null,
+        lockAt: calendar.playerLock(p)?.toISOString() ?? null,
         points: pointsInfo(p.id),
         form: statsById.get(p.id)?.form ?? null,
         // Nach dem Spiel dieses Spieltags gilt die Meldung schon dem nächsten.

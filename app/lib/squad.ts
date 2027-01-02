@@ -8,6 +8,7 @@ import {
   unfinalizedMatchdays,
   type Fixture,
   type ManagerDoc,
+  type MatchdayPoints,
   type Player,
 } from "@fm/core";
 import { z } from "zod";
@@ -21,6 +22,7 @@ export interface GameContext {
   players: readonly Player[];
   fixtures: readonly Fixture[];
   finals: ReadonlyMap<number, Date>;
+  points: readonly MatchdayPoints[];
   startBudget: number;
   firstScoredMatchday: number;
 }
@@ -32,6 +34,7 @@ export function liveContext(): GameContext {
     players: gameData.players,
     fixtures: gameData.fixtures,
     finals: finals(),
+    points: gameData.points,
     startBudget: gameData.season.startBudget,
     firstScoredMatchday: gameData.season.firstScoredMatchday,
   };
@@ -86,7 +89,15 @@ export async function buildInitialSquad(
         firstScoredMatchday: ctx.firstScoredMatchday,
       });
       if (!result.ok)
-        throw new BadRequest(result.violations.map((v) => v.message).join(" "));
+        throw new BadRequest(
+          result.violations
+            .map((v) =>
+              v.code === "locked"
+                ? `${ctx.players.find((p) => p.id === v.playerId)?.name}: ${v.message}`
+                : v.message,
+            )
+            .join(" "),
+        );
       return result.state;
     },
     { expect: input.updatedAt, stamp: ctx.now },
@@ -106,6 +117,7 @@ export async function makeTransfer(
   ctx: EditContext,
 ): Promise<{ manager: PublicManager; captainChanged: boolean; free: boolean }> {
   const input = parse(TransferInput, raw, INVALID);
+  const calendar = matchdayCalendar(ctx.fixtures, ctx.finals, ctx.points);
   let captainChanged = false;
   let free = false;
   const next = await updateManager(
@@ -113,10 +125,9 @@ export async function makeTransfer(
     (doc) => {
       const result = applyTransfer(doc, input.out, input.in, {
         players: new Map(ctx.players.map((p) => [p.id, p])),
-        window: matchdayCalendar(ctx.fixtures, ctx.finals).transferWindow(
-          ctx.now,
-        ),
+        window: calendar.transferWindow(ctx.now),
         unfinalized: ctx.unfinalized,
+        locked: calendar.lockedPlayers(ctx.players, ctx.now),
         now: ctx.now,
       });
       if (!result.ok)

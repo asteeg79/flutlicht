@@ -39,6 +39,8 @@ export const RULES = {
   lockLeadMinutes: 90,
   freeTransfersPerMatchday: 2,
   maxCarryOver: 1,
+  /** Mehr Transfers nimmt ein Spieltag nicht an, auch in unbegrenzten Fenstern (2.6). */
+  maxTransfersPerMatchday: 100,
   /** Punktabzug je Transfer über die freien hinaus. */
   extraTransferPenalty: 5,
   /** Ab so vielen Tagen zwischen Finalisierung und erster Sperre gilt das Fenster als Pause. */

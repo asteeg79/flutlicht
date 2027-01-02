@@ -14,9 +14,9 @@ vi.mock("@upstash/redis", () => ({
       return "OK";
     }
     async eval(script: string, keys: string[], args: string[]) {
-      expect(script).toContain('redis.call("GET", KEYS[1]) == ARGV[1]');
+      expect(script).toContain('(redis.call("GET", KEYS[1]) or "") == ARGV[1]');
       evals.push({ keys, args });
-      if (store.get(keys[0]!) !== args[0]) return 0;
+      if ((store.get(keys[0]!) ?? "") !== args[0]) return 0;
       store.set(keys[0]!, args[1]!);
       return 1;
     }
@@ -55,4 +55,18 @@ it("Redis: schreibt nur, wenn der geladene Stand noch gilt (ein EVAL)", async ()
     await storage.saveManagerIfUnchanged({ ...doc, cash: 1 }, loaded.version),
   ).toBe(false);
   expect((await storage.loadManager(doc.userId))?.cash).toBe(10);
+});
+
+it("Redis: legt die Liga an und übernimmt einen Code, der dazwischen kam", async () => {
+  const storage = await import("@/lib/storage");
+  const code = (c: string) => ({ code: c, createdAt: "2026-10-01T10:00:00Z" });
+  const add = (c: string) =>
+    storage.updateLeague((l) => ({ ...l, invites: [...l.invites, code(c)] }));
+  await Promise.all([add("ABCD2345"), add("EFGH2345")]);
+  expect(
+    (await storage.loadLeague()).invites.map((i) => i.code).sort(),
+  ).toEqual(["ABCD2345", "EFGH2345"]);
+  // Zwei Schreibvorgänge und mindestens ein abgewiesener Versuch.
+  expect(evals.length).toBeGreaterThan(2);
+  expect(evals[0]!.args[0]).toBe("");
 });

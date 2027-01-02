@@ -4,16 +4,21 @@ Höchstens 60 Bilder pro Lauf, Läufe höchstens stündlich. Vorhandene Bilder w
 übersprungen; Logos kommen zuerst. Die Spieler-IDs stammen aus den Kaderdateien.
 Jedes Bild wird nur einmal abgefragt (5.5 „einmalig“): Wer kein Foto hat (404),
 kommt nach `raw/sofascore/images-missing.json`. Löschen der Datei fragt erneut ab.
+Ebenso ein Bild, das zu groß ist: Es nähme sonst jede Stunde wieder den ersten Platz ein.
 Ein 403 heißt „Script gesperrt“, nicht „kein Foto“: Der Client wechselt auf den Browser.
 """
 
 import io
 import json
+import logging
 from pathlib import Path
 
 from .. import config
-from ..client import Client, FetchError
+from ..client import Client, FetchError, TooLarge
+from ..errors import JobError
 from ..raw import read_raw
+
+log = logging.getLogger(__name__)
 
 
 def wanted(raw_dir: Path, teams: list[dict]) -> list[tuple[str, int]]:
@@ -46,10 +51,20 @@ def todo(raw_dir: Path, img_dir: Path, teams: list[dict]) -> list[tuple[str, int
     ]
 
 
+def _add_missing(raw_dir: Path, missing: set[str], item: str) -> None:
+    missing.add(item)
+    _missing_file(raw_dir).parent.mkdir(parents=True, exist_ok=True)
+    _missing_file(raw_dir).write_text(json.dumps(sorted(missing), indent=2) + "\n")
+
+
 def to_webp(image: bytes, size: int) -> bytes:
     from PIL import Image
 
-    with Image.open(io.BytesIO(image)) as img:
+    # Nur Bildformate des Webs: Pillow kennt auch welche, die fremde Programme starten (EPS).
+    with Image.open(io.BytesIO(image), formats=("PNG", "JPEG", "WEBP", "GIF")) as img:
+        # Vor dem Entpacken prüfen: Eine kleine Datei kann ein riesiges Bild enthalten.
+        if max(img.size) > config.MAX_IMAGE_EDGE:
+            raise JobError(f"Bild mit {img.width} × {img.height} Pixeln ist zu groß")
         img = img.convert("RGBA")
         img.thumbnail((size, size))
         out = io.BytesIO()
@@ -66,15 +81,18 @@ def run(client: Client, raw_dir: Path, img_dir: Path, teams: list[dict]) -> list
         path = img_dir / kind / f"{int(id_)}.webp"
         try:
             image = client.get_bytes(f"{config.API}/{'team' if kind == 'clubs' else 'player'}/{int(id_)}/image")
+            webp = to_webp(image, config.IMAGE_SIZE)
+        except (TooLarge, JobError) as e:
+            log.warning("%s/%d übersprungen: %s", kind, int(id_), e)
+            _add_missing(raw_dir, missing, f"{kind}/{id_}")
+            continue
         except FetchError as e:
             if e.status != 404:
                 raise
             # 404: kein Foto → die App zeigt eine Silhouette.
-            missing.add(f"{kind}/{id_}")
-            _missing_file(raw_dir).parent.mkdir(parents=True, exist_ok=True)
-            _missing_file(raw_dir).write_text(json.dumps(sorted(missing), indent=2) + "\n")
+            _add_missing(raw_dir, missing, f"{kind}/{id_}")
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(to_webp(image, config.IMAGE_SIZE))
+        path.write_bytes(webp)
         written.append(path)
     return written

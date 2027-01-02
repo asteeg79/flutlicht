@@ -29,11 +29,9 @@ import { updateManagers } from "@/lib/manager-writes";
 import {
   deleteManager,
   listAllManagers,
-  loadEmailIndex,
-  loadLeague,
   loadManager,
-  saveEmailIndex,
-  saveLeague,
+  updateEmailIndex,
+  updateLeague,
 } from "@/lib/storage";
 
 // --- Codes (league.json.enc) ---
@@ -52,26 +50,29 @@ function newCode(league: League): string {
 }
 
 export async function createInvite(now: Date): Promise<string> {
-  const league = await loadLeague();
-  const code = newCode(league);
-  await saveLeague({
-    ...league,
-    invites: [...league.invites, { code, createdAt: now.toISOString() }],
+  let code = "";
+  await updateLeague((league) => {
+    code = newCode(league);
+    return {
+      ...league,
+      invites: [...league.invites, { code, createdAt: now.toISOString() }],
+    };
   });
   return code;
 }
 
 export async function revokeInvite(raw: unknown): Promise<void> {
   const { code } = parse(z.object({ code: z.string() }), raw);
-  const league = await loadLeague();
   const c = normalizeCode(code);
-  if (!league.invites.some((i) => i.code === c))
-    throw new NotFound("Unbekannter Code");
-  await saveLeague({
-    ...league,
-    invites: league.invites.map((i) =>
-      i.code === c ? { ...i, revoked: true } : i,
-    ),
+  await updateLeague((league) => {
+    if (!league.invites.some((i) => i.code === c))
+      throw new NotFound("Unbekannter Code");
+    return {
+      ...league,
+      invites: league.invites.map((i) =>
+        i.code === c ? { ...i, revoked: true } : i,
+      ),
+    };
   });
 }
 
@@ -82,14 +83,16 @@ export async function createResetCode(
 ): Promise<string> {
   const { userId } = parse(z.object({ userId: z.uuid() }), raw);
   if (!(await loadManager(userId))) throw new NotFound("Konto nicht gefunden");
-  const league = await loadLeague();
-  const code = newCode(league);
-  await saveLeague({
-    ...league,
-    resets: [
-      ...league.resets.filter((r) => r.userId !== userId || r.usedAt),
-      { code, userId, createdAt: now.toISOString() },
-    ],
+  let code = "";
+  await updateLeague((league) => {
+    code = newCode(league);
+    return {
+      ...league,
+      resets: [
+        ...league.resets.filter((r) => r.userId !== userId || r.usedAt),
+        { code, userId, createdAt: now.toISOString() },
+      ],
+    };
   });
   return code;
 }
@@ -104,9 +107,7 @@ export async function deleteAccount(
     throw new Forbidden("Das eigene Konto kann nicht gelöscht werden.");
   const doc = await loadManager(userId);
   if (!doc) throw new NotFound("Konto nicht gefunden");
-  const index = await loadEmailIndex();
-  const { [doc.email]: _removed, ...rest } = index;
-  await saveEmailIndex(rest);
+  await updateEmailIndex(({ [doc.email]: _removed, ...rest }) => rest);
   await deleteManager(userId);
 }
 

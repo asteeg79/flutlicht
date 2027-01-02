@@ -10,13 +10,15 @@ import { PushDeviceInput } from "@/lib/push-endpoint";
 export const runtime = "nodejs";
 
 /** Dieses Gerät anmelden (auch erneut: gleiches Gerät wird ersetzt, nicht doppelt geführt). */
-export const POST = withUser(async ({ user, request }) => {
+export const POST = withUser(async ({ user, manager, request }) => {
   const subscription = await parseBody(
     request,
     PushDeviceInput,
     "Ungültige Subscription",
   );
-  const next = await addPushDevice(user.id, subscription);
+  const next = await addPushDevice(user.id, subscription, {
+    session: manager,
+  });
   return NextResponse.json({ ok: true, prefs: next.push!.prefs });
 });
 

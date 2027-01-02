@@ -9,9 +9,9 @@ export const GET = withUser(({ manager }) =>
 );
 
 /** Eigenen Anzeige- und Teamnamen ändern. */
-export const PUT = withUser(async ({ user, request }) => {
+export const PUT = withUser(async ({ user, manager, request }) => {
   const body = await readBody(request);
-  const doc = await updateProfile(user.id, body);
+  const doc = await updateProfile(user.id, body, { session: manager });
   return NextResponse.json({
     displayName: doc.displayName,
     teamName: doc.teamName,

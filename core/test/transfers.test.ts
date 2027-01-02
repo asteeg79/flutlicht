@@ -138,6 +138,7 @@ describe("applyTransfer (KONZEPT 2.3, 2.6, 2.7)", () => {
     window: openWindow,
     now: new Date("2026-10-14T10:00:00Z"),
     unfinalized: [],
+    locked: new Set<number>(),
   };
   const code = (r: ReturnType<typeof applyTransfer>) =>
     r.ok ? "ok" : r.violations[0]!.code;
@@ -253,9 +254,35 @@ describe("applyTransfer (KONZEPT 2.3, 2.6, 2.7)", () => {
     ["not-purchasable", state, 14, 104, {}],
     ["not-purchasable", state, 14, 105, {}],
     ["cash", state, 14, 106, {}],
+    ["locked", state, 14, 101, { locked: new Set([14]) }],
+    ["locked", state, 14, 101, { locked: new Set([101]) }],
   ])("weist ab: %s", (expected, s, out, inId, over) => {
     expect(code(applyTransfer(s, out, inId, { ...ctx, ...over }))).toBe(
       expected,
+    );
+  });
+
+  it("nimmt höchstens 100 Transfers je Spieltag an, auch in Pausen", () => {
+    const made = {
+      at: "2026-10-14T10:00:00Z",
+      matchday: 8,
+      out: 1,
+      in: 2,
+      priceOut: 1,
+      priceIn: 1,
+      free: true,
+    };
+    const pause = { ...ctx, window: { ...openWindow, isBreak: true } };
+    const withTransfers = (n: number, matchday = 8) => ({
+      ...state,
+      transfers: Array.from({ length: n }, () => ({ ...made, matchday })),
+    });
+    expect(code(applyTransfer(withTransfers(99), 14, 101, pause))).toBe("ok");
+    expect(code(applyTransfer(withTransfers(100), 14, 101, pause))).toBe(
+      "transfer-limit",
+    );
+    expect(code(applyTransfer(withTransfers(100, 7), 14, 101, pause))).toBe(
+      "ok",
     );
   });
 

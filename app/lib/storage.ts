@@ -13,6 +13,7 @@ import {
 } from "@fm/core";
 import type { z } from "zod";
 import { decrypt, encrypt } from "@/lib/crypto";
+import { Conflict } from "@/lib/errors";
 
 /**
  * Datenhaltung der Manager (KONZEPT 7.3), je Dokument AES-GCM-verschlüsselt.
@@ -86,7 +87,8 @@ async function backendWrite(pathname: string, content: string): Promise<void> {
 }
 
 // Schreibt nur, wenn unter dem Schlüssel noch genau `expected` steht: ein Befehl, atomar.
-const WRITE_IF_UNCHANGED = `if redis.call("GET", KEYS[1]) == ARGV[1] then
+// Leeres `expected` heißt: Es gibt noch nichts (GET liefert dann false).
+const WRITE_IF_UNCHANGED = `if (redis.call("GET", KEYS[1]) or "") == ARGV[1] then
   redis.call("SET", KEYS[1], ARGV[2])
   return 1
 end
@@ -109,7 +111,7 @@ async function backendWriteIf(
   // Lokal (Entwicklung, Tests) läuft nur ein Prozess: Vergleichen und Schreiben unter
   // einer Sperre je Datei, sonst lesen zwei gleichzeitige Schreiber denselben Stand.
   return withLocalLock(pathname, async () => {
-    if ((await localRead(pathname)) !== expected) return false;
+    if (((await localRead(pathname)) ?? "") !== expected) return false;
     await localWrite(pathname, content);
     return true;
   });
@@ -219,6 +221,30 @@ async function writeEncrypted<T>(
   );
 }
 
+const UPDATE_ATTEMPTS = 10;
+
+/**
+ * Laden, ändern, nur bei unverändertem Stand speichern; sonst von vorn. `change` kann
+ * mehrfach laufen. Wirft es, wird nichts gespeichert.
+ */
+async function updateEncrypted<T>(
+  pathname: string,
+  key: string,
+  schema: z.ZodType<T>,
+  empty: T,
+  change: (current: T) => T,
+): Promise<void> {
+  for (let attempt = 0; attempt < UPDATE_ATTEMPTS; attempt++) {
+    const stored = await readEncryptedVersioned(pathname, key, schema);
+    const next = encrypt(
+      JSON.stringify(schema.parse(change(stored?.value ?? empty))),
+      key,
+    );
+    if (await backendWriteIf(pathname, stored?.version ?? "", next)) return;
+  }
+  throw new Conflict("Gerade ist viel los. Bitte versuche es noch einmal.");
+}
+
 const USER_DATA_SUFFIX = "-data.json.enc";
 
 function managerPath(userId: string): string {
@@ -301,19 +327,38 @@ export async function loadEmailIndex(): Promise<EmailIndex> {
   );
 }
 
+/** Der Schreibweg im Betrieb: Gleichzeitige Änderungen überschreiben sich nicht. */
+export function updateEmailIndex(
+  change: (index: EmailIndex) => EmailIndex,
+): Promise<void> {
+  return updateEncrypted(
+    EMAIL_INDEX_PATH,
+    EMAIL_INDEX_KEY,
+    EmailIndex,
+    {},
+    change,
+  );
+}
+
+/** Überschreibt ungeprüft: nur für Testdaten, sonst `updateEmailIndex`. */
 export function saveEmailIndex(index: EmailIndex): Promise<void> {
   return writeEncrypted(EMAIL_INDEX_PATH, EMAIL_INDEX_KEY, EmailIndex, index);
 }
 
+const EMPTY_LEAGUE: League = { invites: [], resets: [] };
+
 export async function loadLeague(): Promise<League> {
-  return (
-    (await readEncrypted(LEAGUE_PATH, LEAGUE_KEY, League)) ?? {
-      invites: [],
-      resets: [],
-    }
-  );
+  return (await readEncrypted(LEAGUE_PATH, LEAGUE_KEY, League)) ?? EMPTY_LEAGUE;
 }
 
+/** Der Schreibweg im Betrieb: Jeder Code zählt nur einmal, auch bei gleichzeitigen Anfragen. */
+export function updateLeague(
+  change: (league: League) => League,
+): Promise<void> {
+  return updateEncrypted(LEAGUE_PATH, LEAGUE_KEY, League, EMPTY_LEAGUE, change);
+}
+
+/** Überschreibt ungeprüft: nur für Testdaten, sonst `updateLeague`. */
 export function saveLeague(league: League): Promise<void> {
   return writeEncrypted(LEAGUE_PATH, LEAGUE_KEY, League, league);
 }

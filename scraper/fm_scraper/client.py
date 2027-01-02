@@ -37,17 +37,23 @@ class FetchError(Exception):
         self.status = status
 
 
+class TooLarge(FetchError):
+    """Die Antwort ist größer als config.MAX_RESPONSE_BYTES und wurde verworfen."""
+
+
 @dataclass
 class RawResponse:
     """Was ein Abrufweg gesehen hat. `status` None: Der Browser kennt keinen Status (älteres
-    Chromium). `reached` False: Das Ziel wurde nie erreicht (Chromium-Fehlerseite)."""
+    Chromium). `reached` False: Das Ziel wurde nie erreicht (Chromium-Fehlerseite).
+    `too_large`: Der Abrufweg hat den Inhalt wegen seiner Größe nicht übernommen."""
 
     status: int | None
     body: bytes
     reached: bool = True
+    too_large: bool = False
 
 
-Outcome = Literal["ok", "rate-limited", "blocked", "unreachable", "error"]
+Outcome = Literal["ok", "rate-limited", "blocked", "unreachable", "too-large", "error"]
 
 
 def classify(response: RawResponse, expect_json: bool) -> Outcome:
@@ -55,9 +61,13 @@ def classify(response: RawResponse, expect_json: bool) -> Outcome:
 
     ok: gültiger Inhalt. rate-limited: 429, Pause. blocked: 403 oder Bot-Challenge (HTML
     statt JSON), nächster Abrufweg. unreachable: Ziel nie erreicht, Fehlschlag ohne Sperre.
+    too-large: Inhalt über der Obergrenze, Fehlschlag ohne Sperre.
     error: jeder andere Status (etwa 404), Fehlschlag ohne Sperre."""
     if not response.reached:
         return "unreachable"
+    too_large = response.too_large or len(response.body) > config.MAX_RESPONSE_BYTES
+    if too_large and response.status in (200, None):
+        return "too-large"
     if response.status is None:
         # Älteres Chromium ohne Status: nur JSON oder ein Bild aus dem Canvas (PNG) zählt.
         seen = _looks_valid(response.body, True) or response.body.startswith(b"\x89PNG")
@@ -121,6 +131,8 @@ class Client:
                 return response.body
             if outcome == "rate-limited":
                 self._start_pause("429 Too Many Requests")
+            if outcome == "too-large":
+                raise TooLarge(url, response.status)
             if outcome != "blocked":
                 raise FetchError(url, response.status)
             log.warning("%s bei %r über „%s“: %r", response.status, url, self._route_name(), response.body[:200])
@@ -221,8 +233,12 @@ const status = (nav && nav.responseStatus) || 0;
 if (location.protocol === "chrome-error:")
   return { status, error: true, text: document.body ? document.body.innerText : "" };
 const img = document.contentType.startsWith("image/") ? document.images[0] : null;
-if (!img) return { status, text: document.body ? document.body.innerText : "" };
+if (!img) {
+  const text = document.body ? document.body.innerText : "";
+  return text.length > args.maxBytes ? { status, tooLarge: true } : { status, text };
+}
 if (!img.complete || !img.naturalWidth) return { status, text: "" };
+if (Math.max(img.naturalWidth, img.naturalHeight) > args.maxEdge) return { status, tooLarge: true };
 const canvas = document.createElement("canvas");
 canvas.width = img.naturalWidth;
 canvas.height = img.naturalHeight;
@@ -244,7 +260,8 @@ class DirectTransport:
 
     def get(self, url: str) -> RawResponse:
         self._driver.get(url)
-        return _page_response(self._driver.run_js(_READ_PAGE_JS))
+        limits = {"maxBytes": config.MAX_RESPONSE_BYTES, "maxEdge": config.MAX_IMAGE_EDGE}
+        return _page_response(self._driver.run_js(_READ_PAGE_JS, limits))
 
     def close(self) -> None:
         self._driver.close()
@@ -254,9 +271,10 @@ class DirectTransport:
 _FETCH_JS = """
 return (async () => {
   const r = await fetch(args.url, { credentials: "include" });
-  if (!(r.headers.get("content-type") || "").startsWith("image/"))
-    return { status: r.status, text: await r.text() };
   const bytes = new Uint8Array(await r.arrayBuffer());
+  if (bytes.length > args.maxBytes) return { status: r.status, tooLarge: true };
+  if (!(r.headers.get("content-type") || "").startsWith("image/"))
+    return { status: r.status, text: new TextDecoder().decode(bytes) };
   let s = "";
   for (let i = 0; i < bytes.length; i += 0x8000)
     s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -288,13 +306,16 @@ class PageTransport:
             raise
 
     def get(self, url: str) -> RawResponse:
-        return _fetched_response(self._driver.run_js(_FETCH_JS, {"url": url}))
+        args = {"url": url, "maxBytes": config.MAX_RESPONSE_BYTES}
+        return _fetched_response(self._driver.run_js(_FETCH_JS, args))
 
     def close(self) -> None:
         self._driver.close()
 
 
 def _fetched_response(result: dict[str, Any]) -> RawResponse:
+    if result.get("tooLarge"):
+        return RawResponse(result["status"], b"", too_large=True)
     body = base64.b64decode(result["b64"]) if "b64" in result else result["text"].encode()
     return RawResponse(result["status"], body)
 
@@ -307,7 +328,7 @@ def _page_response(page: dict[str, Any]) -> RawResponse:
     # Ältere Chromium-Versionen kennen responseStatus nicht (0): dann entscheidet der Inhalt.
     status = page.get("status") or None
     # Chromium-Fehlerseite: Der Abruf erreichte Sofascore nie, keine Sperre.
-    return RawResponse(status, body, reached=not page.get("error"))
+    return RawResponse(status, body, reached=not page.get("error"), too_large=bool(page.get("tooLarge")))
 
 
 class UrllibTransport:
@@ -321,9 +342,10 @@ class UrllibTransport:
             # Die URL baut der Scraper selbst aus config, keine Eingabe von außen.
             # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             with urllib.request.urlopen(url, timeout=config.REQUEST_TIMEOUT_SECONDS * 4) as r:
-                return RawResponse(r.status, r.read())
+                # Ein Byte mehr als erlaubt: So erkennt classify, dass die Antwort zu groß ist.
+                return RawResponse(r.status, r.read(config.MAX_RESPONSE_BYTES + 1))
         except urllib.error.HTTPError as e:
-            return RawResponse(e.code, e.read())
+            return RawResponse(e.code, e.read(config.MAX_RESPONSE_BYTES + 1))
 
 
 def tm_client() -> Client:

@@ -25,8 +25,8 @@ class Args:
 
 @dataclass(frozen=True)
 class Job:
-    # Rückgabe: geschriebene Dateien und ob das Spiel fertig ist (nur match-provisional
-    # kann False melden, dann ist ein neuer Versuch fällig).
+    # Rückgabe: geschriebene Dateien und ob alles fertig ist. False melden nur die Spieldaten-Jobs,
+    # wenn ein Abpfiff fehlt; dann ist ein neuer Versuch fällig.
     run: Callable[[Client, Path, Args], tuple[list[Path], bool]]
     needs: tuple[Literal["matchday", "event"], ...] = ()
     # "sofascore": Browser mit Rückfallwegen und gemeinsamer Pause; "tm" und "download":
@@ -42,8 +42,8 @@ def _done(paths: list[Path]) -> tuple[list[Path], bool]:
 JOBS: dict[str, Job] = {
     "round-events": Job(lambda c, raw, a: _done(round_events.run(c, raw, a.matchday)), needs=("matchday",)),
     "match-provisional": Job(lambda c, raw, a: match_provisional.run(c, raw, a.event), needs=("event",)),
-    "match-final": Job(lambda c, raw, a: _done(match_final.run(c, raw, a.matchday, a.event)), needs=("matchday",)),
-    "backfill": Job(lambda c, raw, a: _done(backfill.run(c, raw, a.matchday)), needs=("matchday",)),
+    "match-final": Job(lambda c, raw, a: match_final.run(c, raw, a.matchday, a.event), needs=("matchday",)),
+    "backfill": Job(lambda c, raw, a: backfill.run(c, raw, a.matchday), needs=("matchday",)),
     "squads": Job(lambda c, raw, a: _done(squads.run(c, raw, load_teams(config.TEAMS_FILE), a.today))),
     "dcaribou": Job(lambda c, raw, _a: _done(dcaribou.run(c, raw)), client="download"),
     "tm-crawl": Job(lambda c, raw, a: _done(tm_crawl.run(c, raw, a.today)), client="tm"),

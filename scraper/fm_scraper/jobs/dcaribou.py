@@ -14,8 +14,11 @@ from ..errors import JobError
 
 
 def run(client: Client, raw_dir: Path) -> list[Path]:
-    data = gzip.decompress(client.get_bytes(config.DCARIBOU_URL)).decode("utf-8")
-    reader = csv.DictReader(io.StringIO(data))
+    with gzip.GzipFile(fileobj=io.BytesIO(client.get_bytes(config.DCARIBOU_URL))) as f:
+        data = f.read(config.MAX_UNPACKED_BYTES + 1)
+    if len(data) > config.MAX_UNPACKED_BYTES:
+        raise JobError(f"dcaribou: entpackt größer als {config.MAX_UNPACKED_BYTES} Bytes")
+    reader = csv.DictReader(io.StringIO(data.decode("utf-8")))
     if reader.fieldnames is None:
         raise JobError("dcaribou: leere Datei")
     rows = [r for r in reader if r.get("current_club_domestic_competition_id") == "L1"]

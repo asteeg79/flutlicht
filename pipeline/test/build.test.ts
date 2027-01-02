@@ -332,6 +332,37 @@ describe("pipeline build (raw → data, KONZEPT 6.5)", () => {
     ]);
   });
 
+  describe("unlesbare Kader-Einträge", () => {
+    const withBroken = async (broken: unknown[]) => {
+      await put(
+        raw("sofascore/squads/2026-10-05/1000.json.gz"),
+        envelope({ players: [...squad(0), ...broken] }),
+      );
+      const warnings: string[] = [];
+      await run((m) => warnings.push(m));
+      return warnings;
+    };
+    const born = (dateOfBirthTimestamp: unknown) => ({
+      player: { id: 9999, name: "X", position: "M", dateOfBirthTimestamp },
+    });
+
+    it("einzelne werden mit Warnung übersprungen", async () => {
+      const n = squad(0).length;
+      expect(await withBroken([born(1e15), born("x"), null])).toEqual(
+        [1, 2, 3].map(
+          (i) =>
+            `Kader 2026-10-05/1000.json.gz: Eintrag ${n + i} unlesbar, übersprungen`,
+        ),
+      );
+      const players = await readData("players.json");
+      expect(players.some((p: { id: number }) => p.id === 9999)).toBe(false);
+    });
+
+    it("viele heißen, dass sich das Format geändert hat: Abbruch", async () => {
+      await expect(withBroken([null, null, null, null])).rejects.toThrow();
+    });
+  });
+
   it("schreibt nichts bei kaputtem Raw-File", async () => {
     await put(raw("sofascore/matches/700/final/lineups.json"), "{kaputt");
     await expect(run()).rejects.toThrow();

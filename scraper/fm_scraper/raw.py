@@ -10,6 +10,22 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from . import config
+from .errors import JobError
+
+
+def _dump(envelope: Any, **options: Any) -> str:
+    """Wie json.dumps, bricht aber ab, sobald der Text zu groß wird: Die Einrückung kann tief
+    verschachtelte Daten auf ein Vielfaches der Antwort aufblähen."""
+    parts: list[str] = []
+    size = 0
+    for chunk in json.JSONEncoder(ensure_ascii=False, **options).iterencode(envelope):
+        size += len(chunk)
+        if size > config.MAX_RAW_FILE_CHARS:
+            raise JobError(f"{envelope['url']}: Rohdaten größer als {config.MAX_RAW_FILE_CHARS} Zeichen")
+        parts.append(chunk)
+    return "".join(parts)
+
 
 def write_raw(path: Path, url: str, phase: str, data: Any, fetched_at: datetime | None = None) -> None:
     fetched = (fetched_at or datetime.now(timezone.utc)).astimezone(timezone.utc)
@@ -21,10 +37,10 @@ def write_raw(path: Path, url: str, phase: str, data: Any, fetched_at: datetime 
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.suffix == ".gz":
-        text = json.dumps(envelope, ensure_ascii=False, separators=(",", ":"))
+        text = _dump(envelope, separators=(",", ":"))
         path.write_bytes(gzip.compress(text.encode("utf-8"), mtime=0))
     else:
-        path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        path.write_text(_dump(envelope, indent=2) + "\n", encoding="utf-8")
 
 
 def read_raw(path: Path) -> Any:

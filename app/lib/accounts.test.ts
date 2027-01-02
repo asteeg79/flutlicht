@@ -19,6 +19,19 @@ vi.mock("next-auth", () => ({
   CredentialsSignin: class extends Error {},
 }));
 
+// Zählt die Passwortprüfungen, rechnet aber echt.
+const verified: string[] = [];
+vi.mock("@/lib/password", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/password")>();
+  return {
+    ...real,
+    verifyPassword: (password: string, stored: string) => {
+      verified.push(stored);
+      return real.verifyPassword(password, stored);
+    },
+  };
+});
+
 const { registerManager, resetPassword, updateProfile } =
   await import("@/lib/accounts");
 const { authorizeCredentials } = await import("@/lib/auth");
@@ -233,6 +246,21 @@ describe("Anmeldung und Passwort-Reset (KONZEPT 8.3)", () => {
     expect(await authorizeCredentials(null)).toBeNull();
   });
 
+  it("prüft auch für unbekannte Adressen ein Passwort, sonst verrät die Dauer das Konto", async () => {
+    const { DUMMY_HASH, hashPassword } = await import("@/lib/password");
+    verified.length = 0;
+    expect(
+      await authorizeCredentials({
+        email: "niemand@example.org",
+        password: "zehn-zeichen",
+      }),
+    ).toBeNull();
+    expect(verified).toEqual([DUMMY_HASH]);
+    // Gleiche Parameter wie ein echter Hash, also gleicher Aufwand.
+    const params = (hash: string) => hash.split("$").slice(0, 4);
+    expect(params(DUMMY_HASH)).toEqual(params(await hashPassword("x")));
+  });
+
   it("setzt mit gültigem Reset-Code ein neues Passwort, einmalig", async () => {
     await seedInvites();
     const doc = await registerManager(input(), NOW);
@@ -355,7 +383,10 @@ describe("Limit je Konto (KONZEPT 8.3)", () => {
     await registerManager(input({ email }), NOW);
     const attempt = (password: string) =>
       authorizeCredentials({ email: "Limit@Example.org", password });
-    for (let i = 0; i < 29; i++) expect(await attempt("falsch")).toBeNull();
+    const wrong = await Promise.all(
+      Array.from({ length: 29 }, () => attempt("falsch")),
+    );
+    expect(wrong.every((r) => r === null)).toBe(true);
     expect(await attempt("zehn-zeichen")).not.toBeNull();
     await expect(attempt("zehn-zeichen")).rejects.toMatchObject({
       code: "too-many",
@@ -375,6 +406,90 @@ describe("Limit je Konto (KONZEPT 8.3)", () => {
     for (let i = 0; i < 30; i++)
       await expect(attempt()).rejects.toMatchObject({ status: 400 });
     await expect(attempt()).rejects.toMatchObject({ status: 429 });
+  });
+});
+
+describe("gleichzeitige Anfragen", () => {
+  const settle = async (runs: Promise<unknown>[]) =>
+    (await Promise.allSettled(runs)).map((r) => r.status).sort();
+
+  it("ein Einladungscode legt nur ein Konto an", async () => {
+    await seedInvites();
+    expect(
+      await settle(
+        ["a@example.org", "b@example.org", "c@example.org"].map((email) =>
+          registerManager(input({ email }), NOW),
+        ),
+      ),
+    ).toEqual(["fulfilled", "rejected", "rejected"]);
+    expect(Object.keys(await storage.loadEmailIndex())).toHaveLength(1);
+    expect(await storage.listAllManagers()).toHaveLength(1);
+  });
+
+  it("zwei Konten mit eigenen Codes verdrängen sich nicht aus dem Index", async () => {
+    await seedInvites("ABCD2345", "EFGH2345");
+    await Promise.all([
+      registerManager(input({ email: "a@example.org" }), NOW),
+      registerManager(
+        input({ email: "b@example.org", inviteCode: "EFGH2345" }),
+        NOW,
+      ),
+    ]);
+    expect(Object.keys(await storage.loadEmailIndex()).sort()).toEqual([
+      "a@example.org",
+      "b@example.org",
+    ]);
+    const { invites } = await storage.loadLeague();
+    expect(invites.every((i) => i.usedBy)).toBe(true);
+  });
+
+  it("dieselbe Adresse gibt es nur einmal, der zweite Code bleibt gültig", async () => {
+    await seedInvites("ABCD2345", "EFGH2345");
+    expect(
+      await settle([
+        registerManager(input(), NOW),
+        registerManager(input({ inviteCode: "EFGH2345" }), NOW),
+      ]),
+    ).toEqual(["fulfilled", "rejected"]);
+    expect(await storage.listAllManagers()).toHaveLength(1);
+    const { invites } = await storage.loadLeague();
+    expect(invites.filter((i) => i.usedBy)).toHaveLength(1);
+    expect(invites.find((i) => !i.usedBy)).not.toHaveProperty("usedAt");
+  });
+
+  it("ohne Code kommt nur ein Admin-Konto hinein", async () => {
+    expect(
+      await settle(
+        ["alex@example.org", "other@example.org"].map((email) =>
+          registerManager(input({ email, inviteCode: undefined }), NOW),
+        ),
+      ),
+    ).toEqual(["fulfilled", "rejected"]);
+    expect(await storage.listAllManagers()).toHaveLength(1);
+  });
+
+  it("ein Reset-Code gilt nur einmal", async () => {
+    await seedInvites();
+    const doc = await registerManager(input(), NOW);
+    await storage.saveLeague({
+      invites: [],
+      resets: [
+        {
+          code: "RESET234",
+          userId: doc.userId,
+          createdAt: NOW.toISOString(),
+        },
+      ],
+    });
+    const reset = (password: string) =>
+      resetPassword(
+        { email: "tom@example.org", code: "RESET234", password },
+        NOW,
+      );
+    expect(
+      await settle([reset("neues-passwort-1"), reset("neues-passwort-2")]),
+    ).toEqual(["fulfilled", "rejected"]);
+    expect((await storage.loadManager(doc.userId))?.sessionVersion).toBe(1);
   });
 });
 

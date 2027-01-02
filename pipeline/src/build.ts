@@ -254,7 +254,9 @@ export async function build(
   rawDir: string,
   dataDir: string,
   imgDir: string,
-  warn: (message: string) => void = console.warn,
+  // Namen aus raw/ sind fremd: Ein Zeilenumbruch könnte im Actions-Log einen Befehl beginnen.
+  warn: (message: string) => void = (m) =>
+    console.warn(m.replace(/[\r\n]+/g, " ")),
 ): Promise<void> {
   const files = computeData(await readInputs(rawDir, imgDir, warn), warn);
   await writeData(dataDir, files);

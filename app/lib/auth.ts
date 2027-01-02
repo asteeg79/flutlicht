@@ -4,7 +4,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { authConfig } from "@/lib/auth.config";
-import { verifyPassword } from "@/lib/password";
+import { DUMMY_HASH, verifyPassword } from "@/lib/password";
 import { isAccountLimited } from "@/lib/rate-limit";
 import { loadEmailIndex, loadManager } from "@/lib/storage";
 
@@ -19,7 +19,8 @@ class TooManyAttempts extends CredentialsSignin {
 }
 
 /**
- * Prüft E-Mail + Passwort; null bei jedem Fehlschlag, ohne zu verraten, woran es lag.
+ * Prüft E-Mail + Passwort; null bei jedem Fehlschlag, ohne zu verraten, woran es lag, auch
+ * nicht durch die Dauer: Ohne Konto läuft dieselbe Passwortprüfung gegen DUMMY_HASH.
  * Nach zu vielen Versuchen für die Adresse wirft es, ohne das Passwort zu prüfen.
  */
 export async function authorizeCredentials(raw: unknown) {
@@ -28,10 +29,12 @@ export async function authorizeCredentials(raw: unknown) {
   if (await isAccountLimited("login", parsed.data.email))
     throw new TooManyAttempts();
   const userId = (await loadEmailIndex())[parsed.data.email];
-  if (!userId) return null;
-  const doc = await loadManager(userId);
-  if (!doc || !(await verifyPassword(parsed.data.password, doc.passwordHash)))
-    return null;
+  const doc = userId ? await loadManager(userId) : null;
+  const valid = await verifyPassword(
+    parsed.data.password,
+    doc?.passwordHash ?? DUMMY_HASH,
+  );
+  if (!doc || !valid) return null;
   return {
     id: doc.userId,
     email: doc.email,

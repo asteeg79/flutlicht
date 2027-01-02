@@ -11,7 +11,7 @@ from fm_scraper.jobs import match_final, match_provisional, round_events
 def test_reicht_spieltag_und_spiel_durch(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr(round_events, "run", lambda c, raw, md: calls.append(("round", raw, md)) or [Path("a")])
-    monkeypatch.setattr(match_final, "run", lambda c, raw, md, ev: calls.append(("final", md, ev)) or [])
+    monkeypatch.setattr(match_final, "run", lambda c, raw, md, ev: calls.append(("final", md, ev)) or ([], True))
     assert dispatch.run_job("round-events", None, tmp_path, matchday=5) == ([Path("a")], True)
     assert dispatch.run_job("match-final", None, tmp_path, matchday=5, event=77) == ([], True)
     assert calls == [("round", tmp_path, 5), ("final", 5, 77)]

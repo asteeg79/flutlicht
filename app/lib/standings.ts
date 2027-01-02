@@ -106,7 +106,11 @@ export function leagueTable(
   const { positions } = refs(game);
   const first = game.season.firstScoredMatchday;
   // Die Tabelle sehen alle: Am laufenden Spieltag zählen nur gesperrte Spieler (2.8).
-  const calendar = matchdayCalendar(game.fixtures, finalizedAt(game.points));
+  const calendar = matchdayCalendar(
+    game.fixtures,
+    finalizedAt(game.points),
+    game.points,
+  );
   const scores = scoreLeague(managers, game.points, positions, first, (n) =>
     calendar.lockedPlayers(game.players, now, n),
   );
@@ -216,6 +220,7 @@ export function matchdayView(
   const locked = matchdayCalendar(
     game.fixtures,
     finalizedAt(game.points),
+    game.points,
   ).lockedPlayers(game.players, now, n);
 
   const open = new Set(md.open);

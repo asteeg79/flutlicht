@@ -82,6 +82,20 @@ describe("laufzeiten", () => {
       { produkt: "nextjs", zyklus: "16", status: "ok", ende: "" },
     ]);
   });
+
+  it("nimmt als Supportende nur ein Datum an, keinen fremden Text", () => {
+    for (const ende of ["2028-04-30 | @jemand <b>", "2028-99-99", null])
+      expect(
+        laufzeiten(
+          "runtime: { sprache: node, version: 24.x }",
+          {},
+          { nodejs: [{ cycle: "24", eol: ende }] },
+          start,
+        ),
+      ).toEqual([
+        { produkt: "nodejs", zyklus: "24", status: "unbekannt", ende: "" },
+      ]);
+  });
 });
 
 describe("auswerten", () => {

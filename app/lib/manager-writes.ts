@@ -6,7 +6,7 @@ import {
   MAX_PUSH_DEVICES,
   type ManagerDoc,
 } from "@fm/core";
-import { Conflict, NotFound } from "@/lib/errors";
+import { Conflict, NotFound, Unauthorized } from "@/lib/errors";
 import { loadManagerVersioned, saveManagerIfUnchanged } from "@/lib/storage";
 
 type PushSubscription = NonNullable<
@@ -23,6 +23,11 @@ export interface WriteOptions {
    * betrifft nur server-eigene Felder (Push, Profil, Finalisierung; Entscheidung 25.09.).
    */
   stamp?: Date;
+  /**
+   * Dokument, mit dem die Session geprüft wurde. Hat ein Passwort-Reset sie inzwischen
+   * beendet, folgt 401. Nötig, wo `expect` fehlt: Der Reset setzt auch einen neuen Stempel.
+   */
+  session?: Pick<ManagerDoc, "sessionVersion">;
 }
 
 // Versuche, wenn ein anderer Schreiber zwischen Laden und Speichern dazwischenkommt.
@@ -48,7 +53,7 @@ const pause = () =>
 async function write(
   userId: string,
   change: Change,
-  { expect, stamp }: WriteOptions,
+  { expect, stamp, session }: WriteOptions,
   bulk = false,
 ): Promise<ManagerDoc | null> {
   for (
@@ -60,6 +65,8 @@ async function write(
     const stored = await loadManagerVersioned(userId);
     if (!stored) return null;
     const { doc, version } = stored;
+    if (session && (session.sessionVersion ?? 0) !== (doc.sessionVersion ?? 0))
+      throw new Unauthorized();
     if (expect !== undefined && doc.updatedAt !== expect) throw new Conflict();
     const next: ManagerDoc = {
       ...(await change(doc)),
@@ -108,19 +115,24 @@ export async function updateManagers(
 export function addPushDevice(
   userId: string,
   subscription: PushSubscription,
+  options: Pick<WriteOptions, "session"> = {},
 ): Promise<ManagerDoc> {
-  return updateManager(userId, (doc) => ({
-    ...doc,
-    push: {
-      subscriptions: [
-        ...(doc.push?.subscriptions ?? []).filter(
-          (s) => s.endpoint !== subscription.endpoint,
-        ),
-        subscription,
-      ].slice(-MAX_PUSH_DEVICES),
-      prefs: doc.push?.prefs ?? DEFAULT_PUSH_PREFS,
-    },
-  }));
+  return updateManager(
+    userId,
+    (doc) => ({
+      ...doc,
+      push: {
+        subscriptions: [
+          ...(doc.push?.subscriptions ?? []).filter(
+            (s) => s.endpoint !== subscription.endpoint,
+          ),
+          subscription,
+        ].slice(-MAX_PUSH_DEVICES),
+        prefs: doc.push?.prefs ?? DEFAULT_PUSH_PREFS,
+      },
+    }),
+    options,
+  );
 }
 
 /**

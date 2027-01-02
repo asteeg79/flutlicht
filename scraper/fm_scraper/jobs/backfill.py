@@ -10,8 +10,9 @@ from ..client import Client
 from . import match_final, round_events
 
 
-def run(client: Client, raw_dir: Path, matchday: int) -> list[Path]:
+def run(client: Client, raw_dir: Path, matchday: int) -> tuple[list[Path], bool]:
     written: list[Path] = []
     if not round_events.round_path(raw_dir, matchday).exists():
         written += round_events.run(client, raw_dir, matchday)
-    return written + match_final.run(client, raw_dir, matchday)
+    finals, complete = match_final.run(client, raw_dir, matchday)
+    return written + finals, complete
