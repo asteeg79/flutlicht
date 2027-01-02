@@ -72,8 +72,20 @@ test("Abmelden und wieder anmelden", async ({ page }) => {
   await expect(page).toHaveURL(/\/team$/);
 
   await page.getByRole("link", { name: "Optionen" }).click();
+  await page.evaluate(async () => {
+    localStorage.setItem("flutlicht-live-x-1", "{}");
+    const cache = await caches.open("fm-v2");
+    await cache.put("/markt", new Response("gespeicherte Seite"));
+  });
   await page.getByRole("button", { name: "Abmelden" }).click();
   await expect(page).toHaveURL(/\/login$/);
+  // Der Browser behält nichts vom Konto: weder Live-Stand noch gespeicherte Seiten.
+  expect(
+    await page.evaluate(async () => [
+      localStorage.getItem("flutlicht-live-x-1"),
+      (await caches.match("/markt")) ?? null,
+    ]),
+  ).toEqual([null, null]);
 
   await page.goto("/team");
   await expect(page).toHaveURL(/\/login/);

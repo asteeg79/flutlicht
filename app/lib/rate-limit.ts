@@ -7,7 +7,9 @@ import { Redis } from "@upstash/redis";
  * - Mit Upstash-Zugangsdaten: verteiltes Sliding Window über alle Instanzen.
  * - Ohne: In-Memory-Fallback (best effort pro Instanz, für lokale Entwicklung).
  */
-export type LimitKind = "api" | "auth";
+export type LimitKind = "api" | "auth" | "account";
+
+const AUTH_MAX = Number(process.env.AUTH_RATE_LIMIT ?? 10);
 
 const LIMITS: Record<
   LimitKind,
@@ -19,10 +21,23 @@ const LIMITS: Record<
     window: "1 m",
   },
   auth: {
-    max: Number(process.env.AUTH_RATE_LIMIT ?? 10),
+    max: AUTH_MAX,
     windowMs: 15 * 60_000,
     window: "15 m",
   },
+  // Je Konto statt je IP, sonst vervielfachen viele Adressen die Versuche. Höher als je IP:
+  // Eine einzelne Adresse soll niemanden aussperren können.
+  account: {
+    max: 3 * AUTH_MAX,
+    windowMs: 15 * 60_000,
+    window: "15 m",
+  },
+};
+
+const PREFIXES: Record<LimitKind, string> = {
+  api: "fm-rl",
+  auth: "fm-rl-auth",
+  account: "fm-rl-account",
 };
 
 const upstash = new Map<LimitKind, Ratelimit | null>();
@@ -40,7 +55,7 @@ function getUpstash(kind: LimitKind): Ratelimit | null {
             LIMITS[kind].max,
             LIMITS[kind].window,
           ),
-          prefix: kind === "api" ? "fm-rl" : "fm-rl-auth",
+          prefix: PREFIXES[kind],
           analytics: false,
         })
       : null;
@@ -51,9 +66,9 @@ function getUpstash(kind: LimitKind): Ratelimit | null {
 // In-Memory-Fallback
 const hits = new Map<string, number[]>();
 
-function memoryLimited(kind: LimitKind, ip: string): boolean {
+function memoryLimited(kind: LimitKind, id: string): boolean {
   const { max, windowMs } = LIMITS[kind];
-  const key = `${kind}:${ip}`;
+  const key = `${kind}:${id}`;
   const now = Date.now();
   const timestamps = (hits.get(key) ?? []).filter((t) => t > now - windowMs);
   timestamps.push(now);
@@ -66,14 +81,37 @@ function memoryLimited(kind: LimitKind, ip: string): boolean {
   return timestamps.length > max;
 }
 
-/** true, wenn die IP das Limit der Art überschritten hat. */
+/** true, wenn die IP (bei `account`: das Konto) das Limit der Art überschritten hat. */
 export async function isRateLimited(
-  ip: string,
+  id: string,
   kind: LimitKind = "api",
 ): Promise<boolean> {
   const limiter = getUpstash(kind);
-  if (limiter) return !(await limiter.limit(ip)).success;
-  return memoryLimited(kind, ip);
+  if (!limiter) return memoryLimited(kind, id);
+  const { success, reason } = await limiter.limit(id);
+  // Antwortet Redis nicht rechtzeitig, lässt die Bibliothek alles durch. Für Passwörter und
+  // Codes zählt dann wenigstens diese Instanz selbst.
+  if (reason === "timeout" && kind !== "api") return memoryLimited(kind, id);
+  return !success;
+}
+
+/**
+ * true nach zu vielen Anmelde- oder Reset-Versuchen für eine E-Mail-Adresse, egal von welcher
+ * IP. Zählt auch unbekannte Adressen, sonst verriete das Limit, wer ein Konto hat. Im
+ * Schlüssel steht nur der Hash: Adressen liegen in Redis sonst nirgends im Klartext.
+ */
+export async function isAccountLimited(
+  action: "login" | "reset",
+  email: string,
+): Promise<boolean> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(email),
+  );
+  const hash = Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+  return isRateLimited(`${action}:${hash}`, "account");
 }
 
 /** POST-Routen mit dem strengen Auth-Limit. */

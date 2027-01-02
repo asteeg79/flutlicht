@@ -110,6 +110,34 @@ describe("updateManagers", () => {
   });
 });
 
+describe("updateManagers: ein Konto hält die anderen nicht auf", () => {
+  it("setzt sich gegen mehr Konflikte durch als eine einzelne Änderung", async () => {
+    const tom = await saveDoc();
+    let writes = 0;
+    await updateManagers([tom.userId], async (d) => {
+      if (writes < 5)
+        await storage.saveManager({ ...d, teamName: `Neu ${++writes}` });
+      return { ...d, firstMatchday: 9 };
+    });
+    expect(await storage.loadManager(tom.userId)).toMatchObject({
+      firstMatchday: 9,
+      teamName: "Neu 5",
+    });
+  });
+
+  it("schreibt die übrigen, auch wenn eines scheitert, und wirft danach", async () => {
+    const tom = await saveDoc();
+    await saveDoc({ userId: OTHER, email: "ana@example.org" });
+    await expect(
+      updateManagers([OTHER, tom.userId], (d) => {
+        if (d.userId === OTHER) throw new BadRequest("nein");
+        return { ...d, firstMatchday: 9 };
+      }),
+    ).rejects.toBeInstanceOf(BadRequest);
+    expect((await storage.loadManager(tom.userId))?.firstMatchday).toBe(9);
+  });
+});
+
 describe("Push je Gerät", () => {
   it("meldet weitere Geräte an, ein bekanntes ersetzt, Einstellungen bleiben", async () => {
     const doc = await saveDoc({ push: PUSH });

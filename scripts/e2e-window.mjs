@@ -28,7 +28,7 @@ const shiftIso = (iso, ms) =>
  * kickoffUtc und originalKickoffUtc wandern gemeinsam, damit kein Spiel als
  * verlegt gilt. Abstände und Reihenfolge bleiben, der Status der Spiele auch.
  *
- * @param {readonly {matchday: number, kickoffUtc: string, originalKickoffUtc?: string | null}[]} fixtures
+ * @param {readonly {matchday: number, kickoffUtc: string, originalKickoffUtc?: string | null, lockKickoffUtc?: string}[]} fixtures
  * @param {ReadonlySet<number>} finalMatchdays finalisierte Spieltage
  * @param {Date} now
  */
@@ -61,6 +61,9 @@ export function openTransferWindow(fixtures, finalMatchdays, now) {
             kickoffUtc: shiftIso(f.kickoffUtc, shiftMs),
             ...(f.originalKickoffUtc
               ? { originalKickoffUtc: shiftIso(f.originalKickoffUtc, shiftMs) }
+              : {}),
+            ...(f.lockKickoffUtc
+              ? { lockKickoffUtc: shiftIso(f.lockKickoffUtc, shiftMs) }
               : {}),
           },
     ),

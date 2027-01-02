@@ -46,7 +46,11 @@ export async function sendPush(
   }
   try {
     await webpush.sendNotification(
-      { endpoint: subscription.endpoint, keys: subscription.keys },
+      {
+        // Genau die geprüfte Form: web-push liest die Adresse mit einem anderen Parser.
+        endpoint: new URL(subscription.endpoint).href,
+        keys: subscription.keys,
+      },
       JSON.stringify(payload),
       { timeout: TIMEOUT_MS },
     );

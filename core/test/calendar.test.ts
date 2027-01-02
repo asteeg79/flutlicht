@@ -245,3 +245,34 @@ describe("nächste Sperre (App-Rahmen)", () => {
     expect(cal.nextLock(new Date("2026-10-10T12:00:00Z"))).toBeNull();
   });
 });
+
+describe("nach hinten verlegtes Spiel (KONZEPT 2.5)", () => {
+  // Freitag angesetzt und gespielt, der Spielplan nennt plötzlich den Sonntag.
+  const moved = game(1, "2026-10-11T15:30:00Z", {
+    lockKickoffUtc: "2026-10-09T18:30:00Z",
+  });
+  const saturday = game(1, "2026-10-10T13:30:00Z", {
+    homeTeamId: 3,
+    awayTeamId: 4,
+  });
+  const calendar = matchdayCalendar([moved, saturday], new Map());
+  const fridayNight = new Date("2026-10-09T21:00:00Z");
+
+  it("bleibt ab der früheren Anstoßzeit gesperrt", () => {
+    expect(lockAt(moved)).toEqual(new Date("2026-10-09T17:00:00Z"));
+    expect(
+      calendar.lockedPlayers(
+        [
+          { id: 10, teamId: 1 },
+          { id: 30, teamId: 3 },
+        ],
+        fridayNight,
+      ),
+    ).toEqual(new Set([10]));
+  });
+
+  it("öffnet das Transferfenster nicht wieder", () => {
+    expect(calendar.transferWindow(fridayNight)).toEqual({ open: false });
+    expect(calendar.started(1, fridayNight)).toBe(true);
+  });
+});

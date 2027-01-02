@@ -136,6 +136,9 @@ cd infra/cron-worker && npx wrangler tail
 | Keine vorläufigen Daten, obwohl Scheduler läuft | Hat die Fixture eine `sofascoreEventId`? (`data/fixtures.json`) | `round-events` fehlt → `run round-events --matchday N` |
 | „Pause bis …“ im Log | `~/.fm-scraper/state.json` | 429/403 von Sofascore; 6 h abwarten, **nicht** umgehen |
 | Push vom Scraper scheitert | `git -C ~/flutlicht status`, `ssh -T git@github-flutlicht` | Deploy-Key fehlt/ohne Schreibrecht; Rebase-Konflikt → `git rebase --abort`, `git pull` |
+| Sanity-Guard: „Anstoß …, laut Sofascore erst …“ oder „(Sofascore, Spieltag N) fehlt im Spielplan“ | Stimmt die Ansetzung bei der DFL? | Spiel wirklich verlegt → `run round-events --matchday N`. Sonst falscher Eintrag bei OpenLigaDB: dort korrigieren lassen; bis dahin bleibt der letzte Stand stehen |
+| Sanity-Guard: „Spieldaten schon vom …“ | Wurde das Spiel abgebrochen und neu angesetzt? | Ja → `raw/sofascore/matches/<Event-ID>/` löschen und committen. Nein → falscher Eintrag bei OpenLigaDB, siehe oben |
+| Ein verlegtes Spiel sperrt zu früh | `lockKickoffUtc` in `data/fixtures.json` | So gewollt (KONZEPT 2.5). Ist die Verlegung offiziell und noch kein Spieler des Spiels gesperrt → `run round-events --matchday N` |
 | Issue `pipeline-failure` | `gh run view <id> --log-failed` | Sanity-Guard oder Schema-Fehler in `raw/`; Rohdatei korrigieren oder Admin-Nachtrag |
 | Spieltag wird nicht final | `/admin` → Status; `data/fixtures.json` → `dataState` | `match-final` aufgegeben → von Hand starten oder in `/admin` nachtragen |
 | Keine Erinnerungen/Fazits | `npx wrangler tail`; `/admin` → letzter Tick | `CRON_SECRET` in Worker und Vercel verschieden, `APP_URL` falsch |

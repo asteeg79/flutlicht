@@ -201,11 +201,15 @@ describe("sanityCheck (KONZEPT 6.4)", () => {
       players: [player(1, 1, { price: 31 })],
       fixtures: [fixture()],
       points: [md(1, "final", { "10": { ...pp(5), eventId: 500 } })],
+      rounds: [],
+      dataSince: new Map(),
+      now: new Date("2026-10-11T08:30:00Z"),
     });
     expect(errors).toEqual([
       "nur 0 Vereine",
       "nur 1 Spieler",
       "1 statt 306 Spiele im Spielplan",
+      `Spieltag ${fixture().matchday}: 1 Spiele mit 2 Vereinen`,
       "Preis 31 von Spieler 1 außerhalb [0.5, 30]",
       "Spiel 500: nur 1 Spieler mit Einsatzminuten",
     ]);

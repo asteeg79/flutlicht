@@ -15,11 +15,17 @@ export interface OpenligaMatch {
   }[];
 }
 
+/** Gleiche Paarung am gleichen Spieltag: So finden OpenLigaDB und Sofascore zueinander. */
+export const eventKey = (matchday: number, home: number, away: number) =>
+  `${matchday}:${home}:${away}`;
+
 export interface RoundEvent {
   id: number;
   matchday: number;
   homeTeamId: number;
   awayTeamId: number;
+  /** Anstoßzeit laut Sofascore, abgerufen in der Woche vor dem Spieltag. */
+  startUtc: string;
 }
 
 type DataKind = "manual" | "final" | "provisional";
@@ -48,12 +54,10 @@ export function buildFixtures(input: FixturesInput): Fixture[] {
       );
     return id;
   };
-  const eventKey = (md: number, home: number, away: number) =>
-    `${md}:${home}:${away}`;
   const events = new Map(
     input.rounds.map((e) => [
       eventKey(e.matchday, e.homeTeamId, e.awayTeamId),
-      e.id,
+      e,
     ]),
   );
 
@@ -73,7 +77,8 @@ export function buildFixtures(input: FixturesInput): Fixture[] {
           : input.now >= new Date(kickoffUtc)
             ? "live"
             : "scheduled";
-      const eventId = events.get(eventKey(matchday, homeTeamId, awayTeamId));
+      const event = events.get(eventKey(matchday, homeTeamId, awayTeamId));
+      const eventId = event?.id;
       const kind =
         eventId === undefined ? undefined : input.dataKindOf(eventId);
       return {
@@ -84,6 +89,10 @@ export function buildFixtures(input: FixturesInput): Fixture[] {
         awayTeamId,
         kickoffUtc,
         originalKickoffUtc,
+        // Später als von Sofascore angekündigt: verlegt oder falsch. Die Sperre bleibt (2.5).
+        ...(event && Date.parse(event.startUtc) < Date.parse(kickoffUtc)
+          ? { lockKickoffUtc: event.startUtc }
+          : {}),
         status,
         ...(m.matchIsFinished && end
           ? { score: { home: end.pointsTeam1, away: end.pointsTeam2 } }

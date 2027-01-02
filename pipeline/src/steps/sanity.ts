@@ -8,10 +8,14 @@ import {
   type Player,
   type Team,
 } from "@fm/core";
+import { eventKey, type RoundEvent } from "./fixtures";
 
 const MIN_TEAMS = 18;
+const MATCHDAY_FIXTURES = MIN_TEAMS / 2;
 /** Jeder Verein spielt an jedem Spieltag: 34 × 9 = 306 Spiele. */
 const SEASON_FIXTURES = (RULES.matchdays * MIN_TEAMS) / 2;
+/** So viel früher als bei Sofascore darf ein Anstoß höchstens liegen. */
+const MAX_EARLIER_MS = 60 * 60_000;
 const MIN_PLAYERS = 400;
 const MIN_PLAYERS_WITH_MINUTES = 22;
 
@@ -20,6 +24,10 @@ export function sanityCheck(out: {
   players: readonly Player[];
   fixtures: readonly Fixture[];
   points: readonly MatchdayPoints[];
+  rounds: readonly RoundEvent[];
+  /** Erster Abruf der Spieldaten je Sofascore-Event. */
+  dataSince: ReadonlyMap<number, string>;
+  now: Date;
 }): string[] {
   const errors: string[] = [];
   if (out.teams.length < MIN_TEAMS)
@@ -30,6 +38,7 @@ export function sanityCheck(out: {
   const fixtures = new Set(out.fixtures.map((f) => f.openligaMatchId)).size;
   if (fixtures !== SEASON_FIXTURES)
     errors.push(`${fixtures} statt ${SEASON_FIXTURES} Spiele im Spielplan`);
+  errors.push(...scheduleErrors(out));
   for (const p of out.players) {
     if (p.price < MARKET.priceMin || p.price > MARKET.priceMax) {
       errors.push(
@@ -53,6 +62,66 @@ export function sanityCheck(out: {
         `Spiel ${f.sofascoreEventId}: nur ${n} Spieler mit Einsatzminuten`,
       );
     }
+  }
+  return errors;
+}
+
+/**
+ * Der Spielplan entscheidet über Sperren, Transferfenster und gewertete Spiele, und bei
+ * OpenLigaDB kann ein Wert falsch sein. Widerspricht er sich selbst oder Sofascore, bleibt
+ * der veröffentlichte Stand samt Sperren.
+ */
+function scheduleErrors({
+  fixtures,
+  rounds,
+  dataSince,
+  now,
+}: {
+  fixtures: readonly Fixture[];
+  rounds: readonly RoundEvent[];
+  dataSince: ReadonlyMap<number, string>;
+  now: Date;
+}): string[] {
+  const errors: string[] = [];
+  for (const matchday of new Set(fixtures.map((f) => f.matchday))) {
+    const games = fixtures.filter((f) => f.matchday === matchday);
+    const clubs = new Set(games.flatMap((f) => [f.homeTeamId, f.awayTeamId]));
+    if (games.length !== MATCHDAY_FIXTURES || clubs.size !== MIN_TEAMS)
+      errors.push(
+        `Spieltag ${matchday}: ${games.length} Spiele mit ${clubs.size} Vereinen`,
+      );
+  }
+  // Nach Paarung statt Event-ID: Für ein verlegtes Spiel kann Sofascore zwei Events führen.
+  const byPairing = new Map(
+    fixtures.map((f) => [eventKey(f.matchday, f.homeTeamId, f.awayTeamId), f]),
+  );
+  for (const e of rounds) {
+    const f = byPairing.get(eventKey(e.matchday, e.homeTeamId, e.awayTeamId));
+    if (!f) {
+      errors.push(
+        `Spiel ${e.id} (Sofascore, Spieltag ${e.matchday}) fehlt im Spielplan`,
+      );
+      continue;
+    }
+    if (Date.parse(e.startUtc) - Date.parse(f.kickoffUtc) > MAX_EARLIER_MS)
+      errors.push(
+        `Spiel ${e.id}: Anstoß ${f.kickoffUtc}, laut Sofascore erst ${e.startUtc}`,
+      );
+  }
+  for (const f of fixtures) {
+    const kickoff = Date.parse(f.kickoffUtc);
+    const since =
+      f.sofascoreEventId === undefined
+        ? undefined
+        : dataSince.get(f.sofascoreEventId);
+    if (since !== undefined && kickoff > Date.parse(since))
+      errors.push(
+        `Spiel ${f.sofascoreEventId}: Anstoß ${f.kickoffUtc}, Spieldaten schon vom ${since}`,
+      );
+    else if (f.status === "finished" && kickoff > now.getTime())
+      errors.push(
+        `Spiel ${f.openligaMatchId}: beendet, Anstoß aber erst ${f.kickoffUtc}`,
+      );
   }
   return errors;
 }

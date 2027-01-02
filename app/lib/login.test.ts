@@ -50,6 +50,13 @@ describe("login", () => {
     );
   });
 
+  it("Sperre des Kontos nach zu vielen Versuchen", async () => {
+    stubAnswers(url("/login?error=CredentialsSignin&code=too-many"));
+    expect(await login(form)).toBe(
+      "Zu viele Versuche. Bitte warte 15 Minuten.",
+    );
+  });
+
   it("Datenbankfehler ist kein falsches Passwort", async () => {
     stubAnswers(url("/api/auth/error?error=Configuration"));
     expect(await login(form)).toBe(UNAVAILABLE);

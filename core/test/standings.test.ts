@@ -327,6 +327,12 @@ describe("visibleScore: fremde Aufstellungen erst ab der Sperre (KONZEPT 2.8)", 
       locked: new Set([1, 3, 14]),
     });
     expect(withCaptain.captainBonus).toBe(round.score.captainBonus);
+    // Die Summe enthält nur das Sichtbare und den (öffentlichen) Transferabzug.
+    expect(withCaptain.total).toBe(
+      withCaptain.slots.reduce((sum, s) => sum + s.points, 0) +
+        round.score.captainBonus -
+        round.score.transferPenalty,
+    );
   });
 
   it("eigene Aufstellung und finale Spieltage: alles sichtbar", () => {
@@ -336,6 +342,7 @@ describe("visibleScore: fremde Aufstellungen erst ab der Sperre (KONZEPT 2.8)", 
     ]) {
       expect(v.slots).toHaveLength(11);
       expect(v.hidden).toBe(0);
+      expect(v.total).toBe(round.score.total);
     }
   });
 });

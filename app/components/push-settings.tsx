@@ -35,9 +35,11 @@ const PREF_LABELS: { key: keyof Prefs; label: string; hint: string }[] = [
 
 /** Push je Typ und Test-Push (KONZEPT 8.1, 8.5); iPhone nur als installierte App. */
 export function PushSettings({
+  userId,
   initialPrefs,
-}: Readonly<{ initialPrefs: Prefs | null }>) {
-  const { state, subscribed, loading, subscribe, unsubscribe } = usePush();
+}: Readonly<{ userId: string; initialPrefs: Prefs | null }>) {
+  const { state, subscribed, loading, subscribe, unsubscribe } =
+    usePush(userId);
   const [prefs, setPrefs] = useState<Prefs>(initialPrefs ?? DEFAULT_PUSH_PREFS);
   const [busy, setBusy] = useState(false);
   const iosHint = useInstall().mode === "ios";

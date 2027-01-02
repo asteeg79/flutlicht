@@ -70,15 +70,24 @@ export async function runTick(
         game.season.firstScoredMatchday,
       ),
     );
-    await updateManagers(
-      managers.map((m) => m.userId),
-      (doc) => steps.reduce((d, step) => step(d), doc),
-    );
-    for (const a of finalizations) {
-      state.done[a.key] = at;
-      result.finalized.push(a.matchday);
+    try {
+      await updateManagers(
+        managers.map((m) => m.userId),
+        (doc) => steps.reduce((d, step) => step(d), doc),
+      );
+      for (const a of finalizations) {
+        state.done[a.key] = at;
+        result.finalized.push(a.matchday);
+      }
+      await saveSystemState(state);
+    } catch (err) {
+      // Ein Konto darf die Liga nicht aufhalten: Die übrigen sind finalisiert, die Pushes
+      // gehen raus, und ohne Schlüssel versucht es der nächste Tick noch einmal.
+      console.error(
+        "Finalisierung unvollständig, nächster Tick wiederholt:",
+        err,
+      );
     }
-    await saveSystemState(state);
   }
 
   // Pushes höchstens einmal: erst den Schlüssel sichern, dann senden.
