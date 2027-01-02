@@ -1,5 +1,6 @@
 import { matchdayCalendar } from "@fm/core";
 import { Invites, Managers, type ManagerRow } from "@/components/admin/codes";
+import { MessageAll } from "@/components/admin/message";
 import {
   ManualMatchForm,
   type MatchOption,
@@ -22,6 +23,7 @@ export const metadata = { title: "Admin" };
 
 const SECTIONS = [
   ["status", "Status"],
+  ["nachricht", "Nachricht"],
   ["einladungen", "Einladungen"],
   ["manager", "Manager"],
   ["saison", "Saison"],
@@ -124,6 +126,7 @@ export default async function AdminPage() {
           ))}
         </nav>
         <Status />
+        <MessageAll />
         <Invites
           initial={league.invites}
           names={Object.fromEntries(

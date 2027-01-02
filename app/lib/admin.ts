@@ -25,7 +25,13 @@ import {
 import { z } from "zod";
 import { BadRequest, Forbidden, NotFound, parse, Upstream } from "@/lib/errors";
 import type { GitHub } from "@/lib/github";
-import { updateManagers } from "@/lib/manager-writes";
+import {
+  MESSAGE_BODY_MAX,
+  MESSAGE_TITLE_MAX,
+  type MessageReport,
+} from "@/lib/admin-message";
+import { removePushDevices, updateManagers } from "@/lib/manager-writes";
+import { sendPush, sendToAll } from "@/lib/push";
 import {
   deleteManager,
   listAllManagers,
@@ -109,6 +115,51 @@ export async function deleteAccount(
   if (!doc) throw new NotFound("Konto nicht gefunden");
   await updateEmailIndex(({ [doc.email]: _removed, ...rest }) => rest);
   await deleteManager(userId);
+}
+
+// --- Nachricht an alle ---
+
+const MessageInput = z.object({
+  title: z.string().trim().min(1).max(MESSAGE_TITLE_MAX),
+  body: z.string().trim().min(1).max(MESSAGE_BODY_MAX),
+});
+
+/**
+ * Nachricht als Push an alle Geräte aller Manager. Wie der Scraper-Alarm ohne eigene
+ * Push-Einstellung: Wer keine will, schaltet Push ab.
+ */
+export async function messageAll(
+  raw: unknown,
+  now: Date,
+  send: typeof sendPush = sendPush,
+): Promise<MessageReport> {
+  const { title, body } = parse(MessageInput, raw);
+  const payload = {
+    title,
+    body,
+    url: "/team",
+    tag: `message:${now.toISOString()}`,
+  };
+  const result: MessageReport = { reached: [], missed: [] };
+  const managers = await listAllManagers();
+  await Promise.all(
+    managers.map(async (m) => {
+      const report = await sendToAll(
+        m.push?.subscriptions ?? [],
+        payload,
+        send,
+      );
+      (report.sent > 0 ? result.reached : result.missed).push(m.displayName);
+      if (report.expired.length === 0) return;
+      // Die Nachricht ist raus: Ein Fehler beim Aufräumen darf nicht zum erneuten Senden verleiten.
+      await removePushDevices(m.userId, report.expired).catch((err: unknown) =>
+        console.error("Abgelaufene Geräte nicht abgemeldet:", err),
+      );
+    }),
+  );
+  result.reached.sort((a, b) => a.localeCompare(b, "de"));
+  result.missed.sort((a, b) => a.localeCompare(b, "de"));
+  return result;
 }
 
 // --- raw/manual/ per GitHub ---
