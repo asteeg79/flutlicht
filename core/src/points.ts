@@ -118,30 +118,54 @@ interface Substitution {
   formationChange?: { from: Formation; to: Formation };
 }
 
-/**
- * Wer rückt für wen nach (2.3)? Zuerst gleiche Position in der Reihenfolge B1→B3,
- * danach jede Position, solange die Formation erlaubt bleibt. Entschieden wird erst,
- * wenn kein noch offenes Spiel das Ergebnis ändern kann; so wird kein Wechsel wieder
- * zurückgenommen.
- */
-function substitutions(
-  matchday: number,
-  lineup: Lineup,
-  played: (id: number) => boolean,
-  isOpen: (id: number) => boolean,
-  positions: ReadonlyMap<number, Position>,
-): {
+interface SubInput {
+  lineup: Lineup;
+  positions: ReadonlyMap<number, Position>;
+  played: (id: number) => boolean;
+  isOpen: (id: number) => boolean;
+}
+
+interface SubResult {
   subs: Map<number, Substitution>;
   pending: Set<number>;
   formation: Formation;
-} {
+}
+
+/** Bankspieler (B1→B3), die noch frei sind und gespielt haben oder noch spielen können. */
+function freeBench(
+  { lineup, played, isOpen }: SubInput,
+  used: ReadonlySet<number>,
+): number[] {
+  return lineup.bench.b.filter(
+    (id) => !used.has(id) && (isOpen(id) || played(id)),
+  );
+}
+
+/** Erster möglicher Nachrücker derselben Position; den Torwart ersetzt nur der Ersatz-TW. */
+function samePositionSub(
+  input: SubInput,
+  position: Position | undefined,
+  used: ReadonlySet<number>,
+): number | undefined {
+  const { lineup, positions, played, isOpen } = input;
+  if (position === "GK")
+    return [lineup.bench.gk].find((id) => isOpen(id) || played(id));
+  return freeBench(input, used).find((id) => positions.get(id) === position);
+}
+
+/**
+ * Schritt 1: gleiche Position. Ein offener Starter oder Bankspieler lässt alle
+ * späteren Plätze seiner Position warten, denn er könnte ihnen den Nachrücker ändern.
+ * `empty` sind die Feldplätze, für die es keinen Nachrücker derselben Position gibt.
+ */
+function samePositionSubs(
+  input: SubInput,
+): SubResult & { used: Set<number>; empty: number[] } {
+  const { lineup, positions, played, isOpen } = input;
   const subs = new Map<number, Substitution>();
   const pending = new Set<number>();
   const used = new Set<number>();
   const empty: number[] = [];
-
-  // Schritt 1: gleiche Position. Ein offener Starter oder Bankspieler lässt alle
-  // späteren Plätze seiner Position warten, denn er könnte ihnen den Nachrücker ändern.
   const waiting = new Set<Position | undefined>();
   for (const starterId of lineup.starters) {
     const position = positions.get(starterId);
@@ -151,13 +175,7 @@ function substitutions(
       continue;
     }
     if (played(starterId)) continue;
-    const bench = position === "GK" ? [lineup.bench.gk] : lineup.bench.b;
-    const next = bench.find(
-      (id) =>
-        positions.get(id) === position &&
-        !used.has(id) &&
-        (isOpen(id) || played(id)),
-    );
+    const next = samePositionSub(input, position, used);
     if (next === undefined) {
       if (position !== "GK") empty.push(starterId);
     } else if (waiting.has(position) || isOpen(next)) {
@@ -168,45 +186,61 @@ function substitutions(
       subs.set(starterId, { playerId: next });
     }
   }
+  return { subs, pending, formation: lineup.formation, used, empty };
+}
 
-  // Schritt 2: andere Position, erst wenn alle Spieler entschieden sind.
-  let formation = lineup.formation;
-  if (matchday < RULES.crossPositionSubsFrom)
-    return { subs, pending, formation };
-  const free = () =>
-    lineup.bench.b.filter((id) => !used.has(id) && (isOpen(id) || played(id)));
-  if (
-    [...lineup.starters, ...lineup.bench.b].some(
-      (id) => isOpen(id) && positions.get(id) !== "GK",
-    )
-  ) {
-    if (free().length > 0) for (const id of empty) pending.add(id);
-    return { subs, pending, formation };
-  }
+/** Nächster Wechsel mit anderer Position, der eine erlaubte Formation ergibt. */
+function crossPositionSub(
+  input: SubInput,
+  { subs, used, empty }: ReturnType<typeof samePositionSubs>,
+): { out: number; sub: number; to: Formation } | null {
+  const { lineup, positions } = input;
   const withSub = (out: number, sub: number) =>
     formationOf(
       lineup.starters.map((id) =>
         positions.get(id === out ? sub : (subs.get(id)?.playerId ?? id))!,
       ),
     );
-  // Nach jedem Wechsel wieder ab B1: In der neuen Formation passt vielleicht, wer vorher nicht passte.
-  const nextSub = () => {
-    for (const sub of free())
-      for (const out of empty.filter((id) => !subs.has(id))) {
-        const to = withSub(out, sub);
-        if (to !== null) return { out, sub, to };
-      }
-    return null;
-  };
-  for (let s = nextSub(); s !== null; s = nextSub()) {
-    used.add(s.sub);
-    subs.set(s.out, {
-      playerId: s.sub,
-      formationChange: { from: formation, to: s.to },
-    });
-    formation = s.to;
+  for (const sub of freeBench(input, used))
+    for (const out of empty.filter((id) => !subs.has(id))) {
+      const to = withSub(out, sub);
+      if (to !== null) return { out, sub, to };
+    }
+  return null;
+}
+
+/**
+ * Wer rückt für wen nach (2.3)? Zuerst gleiche Position in der Reihenfolge B1→B3,
+ * danach jede Position, solange die Formation erlaubt bleibt. Entschieden wird erst,
+ * wenn kein noch offenes Spiel das Ergebnis ändern kann; so wird kein Wechsel wieder
+ * zurückgenommen.
+ */
+function substitutions(matchday: number, input: SubInput): SubResult {
+  const state = samePositionSubs(input);
+  if (matchday < RULES.crossPositionSubsFrom) return state;
+
+  // Schritt 2: andere Position, erst wenn alle Feldspieler entschieden sind.
+  const { lineup, positions, isOpen } = input;
+  const undecided = [...lineup.starters, ...lineup.bench.b].some(
+    (id) => isOpen(id) && positions.get(id) !== "GK",
+  );
+  if (undecided) {
+    if (freeBench(input, state.used).length > 0)
+      for (const id of state.empty) state.pending.add(id);
+    return state;
   }
-  return { subs, pending, formation };
+  // Nach jedem Wechsel wieder ab B1: In der neuen Formation passt vielleicht, wer vorher nicht passte.
+  let next = crossPositionSub(input, state);
+  while (next !== null) {
+    state.used.add(next.sub);
+    state.subs.set(next.out, {
+      playerId: next.sub,
+      formationChange: { from: state.formation, to: next.to },
+    });
+    state.formation = next.to;
+    next = crossPositionSub(input, state);
+  }
+  return state;
 }
 
 /**
@@ -225,13 +259,12 @@ export function scoreManager(
 ): ManagerScore {
   const played = (id: number) => (points[id]?.minutes ?? 0) > 0;
   const openIds = new Set(open);
-  const { subs, pending, formation } = substitutions(
-    matchday,
+  const { subs, pending, formation } = substitutions(matchday, {
     lineup,
-    played,
-    (id) => openIds.has(id),
     positions,
-  );
+    played,
+    isOpen: (id) => openIds.has(id),
+  });
 
   const slots = lineup.starters.map((starterId): SlotScore => {
     const sub = subs.get(starterId);

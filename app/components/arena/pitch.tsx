@@ -41,7 +41,9 @@ export const AVAILABILITY_LABEL: Record<Availability["kind"], string> = {
 };
 
 /** Voraussichtlicher Ausfall: Zeichen und Wort, damit es nicht nur an der Farbe hängt. */
-export function AvailabilityTag({ kind }: { kind: Availability["kind"] }) {
+export function AvailabilityTag({
+  kind,
+}: Readonly<{ kind: Availability["kind"] }>) {
   const Icon = { injured: Cross, suspended: Ban, doubtful: CircleHelp }[kind];
   return (
     <span
@@ -66,7 +68,7 @@ function pointsLook(points: number): string {
 }
 
 /** „Leverkusen (H)“: Wird es eng, kürzt sich der Verein, Heim/Auswärts bleibt lesbar. */
-function SubLine({ text }: { text: string }) {
+function SubLine({ text }: Readonly<{ text: string }>) {
   const [, club = text, place] = /^(.*) (\([HA]\))$/.exec(text) ?? [];
   return (
     <span className="flex gap-[3px] px-0.5">
@@ -200,7 +202,13 @@ export function PlayerToken({
   );
 }
 
-const ROW_PAD = ["px-10", "px-[22px]", "px-1", "px-0"] as const;
+/** Reihen von hinten nach vorne, mit Seitenabstand. */
+const PITCH_ROWS = [
+  { key: "FWD", pad: "px-10" },
+  { key: "MID", pad: "px-[22px]" },
+  { key: "DEF", pad: "px-1" },
+  { key: "GK", pad: "px-0" },
+] as const;
 /** Perspektive: Sturm hinten kleiner, Tor vorne größer (nur mobil). */
 export const ROW_SCALE = [0.86, 0.93, 1, 1.04] as const;
 
@@ -233,10 +241,10 @@ export function Pitch({
         {rows.map((row, i) => (
           // Fünferreihe mobil: volle Breite; rechts Platz, weil die Badges dort herausragen.
           <div
-            key={i}
+            key={PITCH_ROWS[i]?.key}
             data-tight={row.length > 3 || undefined}
             data-five={row.length === 5 || undefined}
-            className={`group/row flex justify-evenly ${ROW_PAD[i] ?? ""} ${row.length === 5 ? "max-lg:pr-1.5 max-lg:pl-0" : ""}`}
+            className={`group/row flex justify-evenly ${PITCH_ROWS[i]?.pad ?? ""} ${row.length === 5 ? "max-lg:pr-1.5 max-lg:pl-0" : ""}`}
           >
             {row}
           </div>

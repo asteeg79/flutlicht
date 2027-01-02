@@ -559,6 +559,31 @@ const STATUS_CHIP: Record<SlotStatus, string> = {
   open: "border border-muted text-muted",
 };
 
+/** Zeile unter dem Namen: Verein mit Anstoß oder Einsatz, sonst der Grund für die Lücke. */
+function slotMeta(
+  slot: SlotView,
+  open: boolean,
+  fixture: Fixture | undefined,
+): string {
+  const { club } = slot.player ?? slot.starter;
+  if (open)
+    return fixture
+      ? `${club} · ${formatWeekdayTime(fixture.kickoffUtc)}`
+      : club;
+  if (slot.subbedIn)
+    return `eingewechselt für ${slot.starter.shortName} · ${slot.minutes}′`;
+  if (slot.player === null) {
+    if (slot.waitingFor === "starter") return `${club} · noch keine Daten`;
+    return slot.waitingFor === "bench"
+      ? "kein Einsatz, Bank noch offen"
+      : "kein Einsatz, niemand rückte nach";
+  }
+  const played = `${club} · ${slot.minutes}′`;
+  return slot.rating === null
+    ? played
+    : `${played} · Note ${formatRating(slot.rating)}`;
+}
+
 function SlotRow({
   slot,
   status,
@@ -572,17 +597,7 @@ function SlotRow({
   const open = status === "open";
   // Ohne Ergebnis steht „–“ statt 0: Die 0 ist noch nicht entschieden.
   const undecided = open || slot.waitingFor !== null;
-  const meta = open
-    ? `${shown.club}${fixture ? ` · ${formatWeekdayTime(fixture.kickoffUtc)}` : ""}`
-    : slot.subbedIn
-      ? `eingewechselt für ${slot.starter.shortName} · ${slot.minutes}′`
-      : slot.player === null
-        ? slot.waitingFor === "starter"
-          ? `${shown.club} · noch keine Daten`
-          : slot.waitingFor === "bench"
-            ? "kein Einsatz, Bank noch offen"
-            : "kein Einsatz, niemand rückte nach"
-        : `${shown.club} · ${slot.minutes}′${slot.rating !== null ? ` · Note ${formatRating(slot.rating)}` : ""}`;
+  const meta = slotMeta(slot, open, fixture);
   return (
     <li
       data-testid="slot-row"

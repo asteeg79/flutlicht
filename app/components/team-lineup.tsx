@@ -302,6 +302,9 @@ export function TeamLineup({
     let posState: "error" | "partner" | "normal" = "normal";
     if (badgeError?.ids.includes(id)) posState = "error";
     else if (partners.has(id)) posState = "partner";
+    const outLabel = p.availability
+      ? `, ${AVAILABILITY_LABEL[p.availability]}`
+      : "";
     const pointsLabel = points === null ? "" : `, ${points} Punkte`;
     return {
       player: p,
@@ -312,7 +315,7 @@ export function TeamLineup({
       posErrorKey: badgeError?.key,
       anim: animFor(id),
       lockSnapKey: snapKey(id),
-      ariaLabel: `${p.name}, ${POSITION_LABELS[p.position]}${captain ? ", Kapitän" : ""}${p.availability ? `, ${AVAILABILITY_LABEL[p.availability]}` : ""}${pointsLabel}${locked ? ", fixiert" : " – antippen zum Tauschen"}`,
+      ariaLabel: `${p.name}, ${POSITION_LABELS[p.position]}${captain ? ", Kapitän" : ""}${outLabel}${pointsLabel}${locked ? ", fixiert" : " – antippen zum Tauschen"}`,
       onTap: () => tap(id),
       points,
       captain,

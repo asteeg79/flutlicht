@@ -219,6 +219,8 @@ export function matchdayView(
   ).lockedPlayers(game.players, now, n);
 
   const open = new Set(md.open);
+  const waitingFor = (starterId: number) =>
+    open.has(starterId) ? "starter" : "bench";
 
   const views = managers.flatMap((m): ManagerMatchdayView[] => {
     const round = roundScore(m, md, positions, first);
@@ -230,11 +232,7 @@ export function matchdayView(
       starter: ref(s.starterId),
       player: s.playerId === null ? null : ref(s.playerId),
       subbedIn: s.subbedIn,
-      waitingFor: !s.pending
-        ? null
-        : open.has(s.starterId)
-          ? "starter"
-          : "bench",
+      waitingFor: s.pending ? waitingFor(s.starterId) : null,
       minutes: s.playerId === null ? 0 : (md.players[s.playerId]?.minutes ?? 0),
       base: s.base,
       startBonus: s.startBonus,
