@@ -90,6 +90,13 @@ export default async function TeamPage() {
         lockAt: f ? lockAt(f).toISOString() : null,
         points: pointsInfo(p.id),
         form: statsById.get(p.id)?.form ?? null,
+        // Nach dem Spiel dieses Spieltags gilt die Meldung schon dem nächsten.
+        ...(p.availability &&
+          matchday !== null &&
+          p.availability.matchday < matchday && {
+            availability: p.availability.kind,
+            availabilityFrom: p.availability.matchday,
+          }),
       },
     ];
   });

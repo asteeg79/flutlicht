@@ -205,3 +205,71 @@ describe("leagueTable: Bewegung ▲/▼", () => {
     expect(t.rows.every((r) => r.movement === null)).toBe(true);
   });
 });
+
+describe("matchdayView: automatische Wechsel (KONZEPT 2.3)", () => {
+  // Spieltag 15, ab dem Nachrücker die Formation ändern dürfen.
+  const view = (
+    minutes: Record<number, number>,
+    open: number[],
+    viewer = tom.userId,
+  ) => {
+    const template = points("running").players["1"]!;
+    return matchdayView(15, [tom], viewer, new Date("2027-01-10T20:00:00Z"), {
+      ...game("running"),
+      points: [
+        {
+          ...points("running"),
+          matchday: 15,
+          open,
+          players: Object.fromEntries(
+            Object.entries(minutes).map(([id, m]) => [
+              id,
+              { ...template, minutes: m, base: m > 0 ? 5 : 0 },
+            ]),
+          ),
+        },
+      ],
+      fixtures: fixtures.map((f) => ({ ...f, matchday: 15 })),
+    }).managers[0]!;
+  };
+  const gkStarter = lineup.starters[0]!;
+  const gkBench = lineup.bench.gk;
+
+  it("wartet auf den Starter: keine Punkte des Bankspielers", () => {
+    const v = view({ [gkBench]: 90 }, [gkStarter]);
+    expect(v.slots[0]).toMatchObject({
+      player: null,
+      subbedIn: false,
+      waitingFor: "starter",
+      points: 0,
+    });
+    expect(v.total).toBe(0);
+  });
+
+  it("wartet auf die Bank, dann steht der Wechsel", () => {
+    expect(view({ [gkStarter]: 0 }, [gkBench]).slots[0]!.waitingFor).toBe(
+      "bench",
+    );
+    expect(view({ [gkStarter]: 0, [gkBench]: 90 }, []).slots[0]).toMatchObject({
+      subbedIn: true,
+      waitingFor: null,
+      points: 5,
+    });
+  });
+
+  it("nennt die neue Formation nur dem eigenen Manager", () => {
+    // Alle Starter spielen außer dem ersten ABW; auf der Bank spielt nur der MF.
+    const def = lineup.starters[1]!;
+    const mid = lineup.bench.b.find(
+      (id) => players.find((p) => p.id === id)!.position === "MID",
+    )!;
+    const minutes = Object.fromEntries(
+      [...lineup.starters, mid].map((id) => [id, id === def ? 0 : 90]),
+    );
+    expect(view(minutes, []).formationChange).toEqual({
+      from: "4-4-2",
+      to: "3-5-2",
+    });
+    expect(view(minutes, [], ida.userId).formationChange).toBeNull();
+  });
+});

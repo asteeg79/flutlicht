@@ -22,7 +22,7 @@ const device = (n: number) => ({
 });
 const PUSH = {
   subscriptions: [device(1)],
-  prefs: { reminder: true, daily: false, final: true },
+  prefs: { reminder: true, daily: false, final: true, subs: true },
 };
 
 describe("updateManager: ein Schreibweg für das Manager-Dokument", () => {
@@ -127,7 +127,12 @@ describe("Push je Gerät", () => {
     const doc = await saveDoc();
     for (let n = 1; n <= 11; n++) await addPushDevice(doc.userId, device(n));
     const push = (await storage.loadManager(doc.userId))!.push!;
-    expect(push.prefs).toEqual({ reminder: true, daily: true, final: true });
+    expect(push.prefs).toEqual({
+      reminder: true,
+      daily: true,
+      final: true,
+      subs: true,
+    });
     expect(push.subscriptions.map((s) => s.endpoint.split("/").pop())).toEqual([
       "2",
       "3",

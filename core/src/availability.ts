@@ -80,6 +80,6 @@ export function playerAvailability(
 }
 
 /** Fällt voraussichtlich aus: verletzt oder gesperrt; „fraglich“ zählt nicht dazu. */
-export function isOut(p: { availability?: Availability }): boolean {
+export function isOut(p: { availability?: Availability | undefined }): boolean {
   return p.availability !== undefined && p.availability.kind !== "doubtful";
 }
