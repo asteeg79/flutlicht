@@ -181,7 +181,7 @@ export function LeagueRows({
                     {r.rank}
                   </td>
                   <td>
-                    {i < 3 && r.rank <= 3 ? (
+                    {lastMd !== undefined && i < 3 && r.rank <= 3 ? (
                       <span
                         aria-hidden
                         className={`block h-[22px] w-[22px] rounded-full ${MEDAL[r.rank - 1]}`}

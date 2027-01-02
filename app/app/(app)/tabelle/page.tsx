@@ -43,21 +43,6 @@ export default async function StandingsPage() {
     </HeroHeader>
   );
 
-  if (scored.length === 0) {
-    return (
-      <>
-        {hero}
-        <PageBody>
-          <p className="text-muted">
-            Die Tabelle beginnt mit Spieltag{" "}
-            {gameData.season.firstScoredMatchday}, dem ersten gewerteten
-            Spieltag.
-          </p>
-        </PageBody>
-      </>
-    );
-  }
-
   const winners = Object.values(table.winners).reverse();
   const winnerIds = Object.fromEntries(
     Object.entries(table.winners).map(([md, w]) => [md, w.ids]),
@@ -71,7 +56,13 @@ export default async function StandingsPage() {
       <PageBody>
         <div className="flex flex-col gap-[22px] lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-7">
           <div className="min-w-0">
-            {table.rows.length >= 3 ? (
+            {last ? null : (
+              <p className="mb-4 text-muted">
+                Gewertet wird ab Spieltag {gameData.season.firstScoredMatchday}.
+                Bis dahin stehen alle bei 0 Punkten.
+              </p>
+            )}
+            {last && table.rows.length >= 3 ? (
               <section
                 aria-label="Podest"
                 className="mb-4 grid grid-cols-3 items-end gap-1.5 pt-1 lg:hidden"
@@ -116,9 +107,11 @@ export default async function StandingsPage() {
               matchdays={scored.map((m) => m.matchday)}
               winners={winnerIds}
             />
-            <p className="mt-2.5 hidden text-xs font-medium text-muted lg:block">
-              Gelb = Spieltagssieger. ▲/▼ = Platzänderung zum Vorspieltag.
-            </p>
+            {last ? (
+              <p className="mt-2.5 hidden text-xs font-medium text-muted lg:block">
+                Gelb = Spieltagssieger. ▲/▼ = Platzänderung zum Vorspieltag.
+              </p>
+            ) : null}
           </div>
 
           <aside className="flex min-w-0 flex-col gap-[22px] lg:sticky lg:top-6">
@@ -149,60 +142,62 @@ export default async function StandingsPage() {
               </section>
             ) : null}
 
-            <section className="lg:hidden">
-              <SectionTitle>Verlauf</SectionTitle>
-              <div className="overflow-x-auto bg-surface px-3 py-1">
-                <table className="w-full tabular-nums">
-                  <thead>
-                    <tr className="text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
-                      <th scope="col" className="py-1.5 text-left font-bold">
-                        Manager
-                      </th>
-                      {scored.map((m) => (
-                        <th
-                          key={m.matchday}
-                          scope="col"
-                          className="w-10 py-1.5 text-right font-bold"
-                        >
-                          {m.matchday}.
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {table.rows.map((r) => (
-                      <tr
-                        key={r.userId}
-                        className="border-t border-line font-display text-[17px] font-extrabold"
-                      >
-                        <th
-                          scope="row"
-                          className="py-1.5 text-left font-extrabold whitespace-nowrap uppercase"
-                        >
-                          {r.displayName}
+            {last ? (
+              <section className="lg:hidden">
+                <SectionTitle>Verlauf</SectionTitle>
+                <div className="overflow-x-auto bg-surface px-3 py-1">
+                  <table className="w-full tabular-nums">
+                    <thead>
+                      <tr className="text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
+                        <th scope="col" className="py-1.5 text-left font-bold">
+                          Manager
                         </th>
                         {scored.map((m) => (
-                          <td key={m.matchday} className="py-1.5 text-right">
-                            <span
-                              className={
-                                winnerIds[m.matchday]?.includes(r.userId)
-                                  ? "bg-win-bg px-1 text-win-text"
-                                  : ""
-                              }
-                            >
-                              {r.byMatchday[m.matchday] ?? "–"}
-                            </span>
-                          </td>
+                          <th
+                            key={m.matchday}
+                            scope="col"
+                            className="w-10 py-1.5 text-right font-bold"
+                          >
+                            {m.matchday}.
+                          </th>
                         ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="mt-2 text-[11px] font-medium text-muted">
-                Gelb = Spieltagssieg.
-              </p>
-            </section>
+                    </thead>
+                    <tbody>
+                      {table.rows.map((r) => (
+                        <tr
+                          key={r.userId}
+                          className="border-t border-line font-display text-[17px] font-extrabold"
+                        >
+                          <th
+                            scope="row"
+                            className="py-1.5 text-left font-extrabold whitespace-nowrap uppercase"
+                          >
+                            {r.displayName}
+                          </th>
+                          {scored.map((m) => (
+                            <td key={m.matchday} className="py-1.5 text-right">
+                              <span
+                                className={
+                                  winnerIds[m.matchday]?.includes(r.userId)
+                                    ? "bg-win-bg px-1 text-win-text"
+                                    : ""
+                                }
+                              >
+                                {r.byMatchday[m.matchday] ?? "–"}
+                              </span>
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-2 text-[11px] font-medium text-muted">
+                  Gelb = Spieltagssieg.
+                </p>
+              </section>
+            ) : null}
           </aside>
         </div>
       </PageBody>
