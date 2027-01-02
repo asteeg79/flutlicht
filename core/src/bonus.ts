@@ -26,6 +26,25 @@ export interface MatchdayBonus {
   shadow: boolean;
 }
 
+/** Median und Prämie aus den Spieltagspunkten aller Teilnehmer. */
+export function bonusesOf(
+  totals: ReadonlyMap<string, { total: number; shadow: boolean }>,
+): Map<string, MatchdayBonus> {
+  const all = [...totals.values()].map((t) => t.total);
+  const mid = median(all);
+  return new Map(
+    [...totals].map(([id, t]) => [
+      id,
+      {
+        total: t.total,
+        median: mid,
+        bonus: matchdayBonus(t.total, all),
+        shadow: t.shadow,
+      },
+    ]),
+  );
+}
+
 /** Punkte, Median und Prämie je teilnehmendem Manager (mit Aufstellung) an einem Spieltag. */
 export function matchdayBonuses(
   managers: readonly ScoringManager[],
@@ -42,17 +61,5 @@ export function matchdayBonuses(
       shadow: round.kind === "shadow",
     });
   }
-  const all = [...totals.values()].map((t) => t.total);
-  const mid = median(all);
-  return new Map(
-    [...totals].map(([id, t]) => [
-      id,
-      {
-        total: t.total,
-        median: mid,
-        bonus: matchdayBonus(t.total, all),
-        shadow: t.shadow,
-      },
-    ]),
-  );
+  return bonusesOf(totals);
 }

@@ -36,6 +36,13 @@ describe("isPushEndpoint", () => {
     "https://notpush.apple.com/x",
     "https://fcm.googleapis.com@example.org/x",
     "https://127.0.0.1/x",
+    // Für url.parse in web-push endet der Host vor diesen Zeichen.
+    "https://127.0.0.1;.fcm.googleapis.com/x",
+    "https://127.0.0.1%3b.fcm.googleapis.com/x",
+    "https://example.org'.push.apple.com/x",
+    "https://example.org{.push.apple.com/x",
+    "https://example.org`.push.apple.com/x",
+    "https://example.org@fcm.googleapis.com/x",
     "kein-link",
   ])("lehnt alles andere ab: %s", (endpoint) => {
     expect(isPushEndpoint(endpoint)).toBe(false);

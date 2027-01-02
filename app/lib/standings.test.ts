@@ -164,14 +164,14 @@ describe("matchdayView: Schattenbetrieb und Prämie (2.7)", () => {
 describe("leagueTable", () => {
   it("zählt Spieltage vor dem Saisonstart nicht, auch wenn der Manager früher begann", () => {
     const g = { ...game("final"), season: { firstScoredMatchday: 10 } };
-    const t = leagueTable([tom, ida], g);
+    const t = leagueTable([tom, ida], FRIDAY_EVENING, g);
     expect(t.matchdays).toEqual([]);
     expect(t.rows.map((r) => r.total)).toEqual([0, 0]);
     expect(t.winners).toEqual({});
   });
 
   it("rechnet die Tabelle mit Namen und Spieltagssiegern", () => {
-    const t = leagueTable([tom, ida], game("final"));
+    const t = leagueTable([tom, ida], FRIDAY_EVENING, game("final"));
     expect(t.rows.map((r) => [r.rank, r.displayName, r.total])).toEqual([
       [1, "Tom", 7],
       [1, "Ida", 7],
@@ -185,6 +185,54 @@ describe("leagueTable", () => {
   });
 });
 
+describe("verdeckte Plätze sind aus keiner Summe zu errechnen (2.8)", () => {
+  // Starter 1, 21 und 31 haben am Freitag gespielt. 32 (Verein 3, erst Samstag) hat noch 0
+  // Minuten, für ihn steht Bankspieler 33 mit 20 Punkten ein: Das darf noch niemand sehen.
+  const withSub = (status: MatchdayPoints["status"]) => {
+    const g = game(status);
+    const md = points(status);
+    const played = { ...md.players["1"]!, base: 0 };
+    return {
+      ...g,
+      points: [
+        {
+          ...md,
+          players: {
+            ...md.players,
+            "21": played,
+            "31": played,
+            "33": { ...played, started: false, base: 20 },
+          },
+        },
+      ],
+    };
+  };
+  const all = [tom, ida];
+
+  it("Spieltagsansicht: fremde Summe und Median nur aus gesperrten Spielern", () => {
+    const view = matchdayView(
+      9,
+      all,
+      tom.userId,
+      FRIDAY_EVENING,
+      withSub("running"),
+    );
+    const [own, other] = view.managers;
+    expect(own!.total).toBe(33);
+    expect(other!.total).toBe(13);
+    expect(other!.bonus).toMatchObject({ total: 13, median: 23 });
+  });
+
+  it("Tabelle: laufender Spieltag ohne verdeckte Plätze, final mit allen", () => {
+    const totals = (status: MatchdayPoints["status"]) =>
+      leagueTable(all, FRIDAY_EVENING, withSub(status)).rows.map(
+        (r) => r.byMatchday[9],
+      );
+    expect(totals("running")).toEqual([13, 13]);
+    expect(totals("final")).toEqual([33, 33]);
+  });
+});
+
 describe("leagueTable: Bewegung ▲/▼", () => {
   const md = (matchday: number, id: string, base: number): MatchdayPoints => {
     const p = points("final");
@@ -194,14 +242,14 @@ describe("leagueTable: Bewegung ▲/▼", () => {
     // Tom: Kapitän 31 (ST); Ida: Kapitän 1 (TW). Spieltag 9 gewinnt Tom, 10 Ida deutlich.
     const idaCap = { ...ida, lineup: { ...lineup, captain: 1 } };
     const g = { ...game("final"), points: [md(9, "31", 10), md(10, "1", 30)] };
-    const t = leagueTable([tom, idaCap], g);
+    const t = leagueTable([tom, idaCap], FRIDAY_EVENING, g);
     const by = new Map(t.rows.map((r) => [r.displayName, r]));
     expect(by.get("Ida")).toMatchObject({ rank: 1, movement: 1 });
     expect(by.get("Tom")).toMatchObject({ rank: 2, movement: -1 });
   });
 
   it("ohne Vorspieltag keine Bewegung", () => {
-    const t = leagueTable([tom, ida], game("final"));
+    const t = leagueTable([tom, ida], FRIDAY_EVENING, game("final"));
     expect(t.rows.every((r) => r.movement === null)).toBe(true);
   });
 });

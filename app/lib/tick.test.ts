@@ -12,6 +12,21 @@ beforeEach(async () => {
 // Die Route /api/cron/tick hängt über lib/api-route an NextAuth.
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));
 
+// Für dieses Konto scheitert jedes Speichern (Test „wenn ein Konto scheitert“).
+let brokenUser: string | null = null;
+vi.mock("@/lib/storage", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/storage")>();
+  return {
+    ...original,
+    saveManagerIfUnchanged: (
+      ...args: Parameters<typeof original.saveManagerIfUnchanged>
+    ) => {
+      if (args[0].userId === brokenUser) throw new Error("Speicherfehler");
+      return original.saveManagerIfUnchanged(...args);
+    },
+  };
+});
+
 const { runTick } = await import("@/lib/tick");
 const storage = await import("@/lib/storage");
 const { players, SQUAD, withSquad } = await import("@/test/fixtures");
@@ -187,6 +202,43 @@ describe("runTick (Abnahme M9)", () => {
     expect((await storage.loadManager(b.userId))!.cash).toBe(1);
     await runTick(new Date(NOW.getTime() + 10 * 60_000), g, send, finals);
     expect((await storage.loadManager(a.userId))!.cash).toBe(1.4);
+  });
+
+  it("finalisiert die übrigen und sendet, wenn ein Konto scheitert; der nächste Tick holt es nach", async () => {
+    const a = await withSquad(SQUAD, {
+      firstMatchday: 7,
+      transferBank: { matchday: 8, available: 0 },
+      push: { subscriptions: [subscription], prefs },
+    });
+    const broken = await withSquad(SQUAD, {
+      userId: "22222222-2222-4222-8222-222222222222",
+      email: "ben@example.org",
+      firstMatchday: 7,
+    });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    brokenUser = broken.userId;
+    const send = vi.fn(async () => "sent" as const);
+    const first = await runTick(NOW, game, send, finals);
+    expect(first.finalized).toEqual([]);
+    expect(send).toHaveBeenCalled();
+    expect((await storage.loadManager(a.userId))!.lineupHistory).toHaveProperty(
+      "8",
+    );
+    brokenUser = null;
+    const cash = (await storage.loadManager(a.userId))!.cash;
+
+    const second = await runTick(
+      new Date(NOW.getTime() + 10 * 60_000),
+      game,
+      send,
+      finals,
+    );
+    expect(second.finalized).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(
+      (await storage.loadManager(broken.userId))!.lineupHistory,
+    ).toHaveProperty("8");
+    expect((await storage.loadManager(a.userId))!.cash).toBe(cash);
+    error.mockRestore();
   });
 
   it("schließt auch den letzten Spieltag der Saison ab", async () => {

@@ -188,6 +188,7 @@ export default async function MatchdayPage({
                 <p className="font-display text-[52px] leading-[0.85] font-black text-board-num tabular-nums lg:text-[40px]">
                   {live ? (
                     <LiveTotal
+                      userId={own.userId}
                       matchday={n}
                       total={own.total}
                       slots={liveSlots}
@@ -229,7 +230,9 @@ export default async function MatchdayPage({
                 ) : null}
               </div>
             </Board>
-            {live ? <LiveBanner matchday={n} slots={liveSlots} /> : null}
+            {live ? (
+              <LiveBanner userId={own.userId} matchday={n} slots={liveSlots} />
+            ) : null}
           </div>
         ) : null}
       </HeroHeader>

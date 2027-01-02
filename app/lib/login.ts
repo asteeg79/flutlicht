@@ -5,6 +5,8 @@
 const UNAVAILABLE =
   "Die Anmeldung geht gerade nicht. Bitte versuche es gleich noch einmal.";
 
+const TOO_MANY = "Zu viele Versuche. Bitte warte 15 Minuten.";
+
 /**
  * Meldet mit den Feldern `email` und `password` des Formulars an und setzt das
  * Session-Cookie; liefert null oder die Fehlermeldung.
@@ -26,9 +28,12 @@ export async function login(form: FormData): Promise<string | null> {
         csrfToken,
       }),
     });
-    if (res.status === 429) return "Zu viele Versuche. Bitte warte 15 Minuten.";
+    if (res.status === 429) return TOO_MANY;
     const { url } = await res.json();
-    const error = new URL(url).searchParams.get("error");
+    const params = new URL(url).searchParams;
+    const error = params.get("error");
+    // Limit je Konto (lib/auth.ts); das Limit je IP antwortet oben mit 429.
+    if (params.get("code") === "too-many") return TOO_MANY;
     if (error === "CredentialsSignin")
       return "E-Mail oder Passwort stimmen nicht.";
     return res.ok && !error ? null : UNAVAILABLE;

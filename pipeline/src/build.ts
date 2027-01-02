@@ -73,6 +73,18 @@ export function manualNeeded(
     }));
 }
 
+/** Erster Abruf der Spieldaten je Sofascore-Event, vorläufig oder final; Nachträge zählen nicht. */
+function dataSince(matches: RawInputs["matches"]): Map<number, string> {
+  return new Map(
+    [...matches].flatMap(([id, { provisional, final }]) => {
+      const first = [provisional?.at, final?.at]
+        .filter((at) => at !== undefined)
+        .sort(byCodeUnit)[0];
+      return first === undefined ? [] : [[id, first] as const];
+    }),
+  );
+}
+
 /** Alles, was die Rechnung aus raw/ braucht; gelesen von readInputs. */
 export interface RawInputs {
   manual: Awaited<ReturnType<typeof readManual>>;
@@ -170,7 +182,15 @@ export function computeData(
     ...(availability.has(p.id) && { availability: availability.get(p.id) }),
   }));
 
-  const errors = sanityCheck({ teams, players, fixtures, points });
+  const errors = sanityCheck({
+    teams,
+    players,
+    fixtures,
+    points,
+    rounds: raw.rounds,
+    dataSince: dataSince(raw.matches),
+    now,
+  });
   if (errors.length > 0) throw new Error(`Sanity-Guard: ${errors.join("; ")}`);
 
   let lastFinalMatchday: number | null = null;

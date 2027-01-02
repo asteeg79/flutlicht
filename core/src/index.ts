@@ -129,7 +129,7 @@ export {
   visibleScore,
 } from "./standings";
 export { matchdayFinalizer, planTick } from "./tick";
-export { matchdayBonuses } from "./bonus";
+export { bonusesOf, matchdayBonuses } from "./bonus";
 export type { MatchdayBonus } from "./bonus";
 export { isScoredMatchday, isShadowMatchday } from "./participation";
 export { matchdayLedger, priceBefore, tradeHistory } from "./trades";

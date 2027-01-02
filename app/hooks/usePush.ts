@@ -18,9 +18,28 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return output;
 }
 
+/** Konto, das Push in diesem Browser eingeschaltet hat; die Anmeldung gilt für alle Konten. */
+export const PUSH_OWNER_KEY = "flutlicht-push-owner";
+
+function pushOwner(): string | null {
+  try {
+    return localStorage.getItem(PUSH_OWNER_KEY);
+  } catch {
+    return null; // Speicher gesperrt: dann ohne Zuordnung.
+  }
+}
+
+function rememberPushOwner(userId: string): void {
+  try {
+    localStorage.setItem(PUSH_OWNER_KEY, userId);
+  } catch {
+    // siehe oben
+  }
+}
+
 export type PushState = "unsupported" | "default" | "granted" | "denied";
 
-export function usePush() {
+export function usePush(userId: string) {
   const [state, setState] = useState<PushState>("default");
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -37,9 +56,16 @@ export function usePush() {
       const reg = supported
         ? await navigator.serviceWorker.getRegistration()
         : undefined;
-      const sub = reg
+      let sub = reg
         ? await reg.pushManager.getSubscription().catch(() => null)
         : null;
+      // Ein anderes Konto hat Push hier eingeschaltet und sich nicht abgemeldet: beenden, statt
+      // das Gerät still auf dieses Konto zu übernehmen.
+      const owner = pushOwner();
+      if (sub && owner !== null && owner !== userId) {
+        await sub.unsubscribe().catch(() => false);
+        sub = null;
+      }
       if (!active) return;
       setState(
         supported ? (Notification.permission as PushState) : "unsupported",
@@ -47,17 +73,19 @@ export function usePush() {
       setSubscribed(!!sub);
       // Dieses Gerät beim Server (neu) anmelden: Es kann fehlen, etwa weil es vor der
       // Umstellung auf mehrere Geräte von einem anderen verdrängt wurde. Doppelt geht nicht.
-      if (sub && Notification.permission === "granted")
+      if (sub && Notification.permission === "granted") {
+        rememberPushOwner(userId);
         fetch("/api/push/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(sub),
         }).catch(() => undefined);
+      }
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [userId]);
 
   const subscribe = useCallback(async () => {
     setLoading(true);
@@ -87,6 +115,7 @@ export function usePush() {
       });
       if (!res.ok) throw new Error("Subscribe fehlgeschlagen");
 
+      rememberPushOwner(userId);
       setSubscribed(true);
       toast.success("Push-Benachrichtigungen sind an.");
     } catch (err) {
@@ -95,7 +124,7 @@ export function usePush() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [userId]);
 
   const unsubscribe = useCallback(async () => {
     setLoading(true);

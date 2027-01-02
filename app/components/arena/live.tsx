@@ -13,50 +13,50 @@ import {
 } from "@/components/arena/live-diff";
 
 // Einmal je Seitenaufruf gelesen: der Stand vom letzten Besuch.
-const seen = new Map<number, LiveSnapshot | null>();
-function readSeen(matchday: number): LiveSnapshot | null {
-  if (!seen.has(matchday)) {
+const seen = new Map<string, LiveSnapshot | null>();
+function readSeen(key: string): LiveSnapshot | null {
+  if (!seen.has(key)) {
     let raw: string | null = null;
     try {
-      raw = localStorage.getItem(snapshotKey(matchday));
+      raw = localStorage.getItem(key);
     } catch {
       // Privater Modus: dann eben ohne Vergleich.
     }
-    seen.set(matchday, parseSnapshot(raw));
+    seen.set(key, parseSnapshot(raw));
   }
-  return seen.get(matchday) ?? null;
+  return seen.get(key) ?? null;
 }
 const noSubscribe = () => () => {};
 
-function usePrevious(matchday: number): LiveSnapshot | null {
+function usePrevious(key: string): LiveSnapshot | null {
   return useSyncExternalStore(
     noSubscribe,
-    () => readSeen(matchday),
+    () => readSeen(key),
     () => null,
   );
 }
 
 /** Live-Punkte: rollen vom letzten gesehenen Stand zur neuen Zahl und merken sich den Stand. */
 export function LiveTotal({
+  userId,
   matchday,
   total,
   slots,
 }: {
+  userId: string;
   matchday: number;
   total: number;
   slots: LiveSlot[];
 }) {
-  const prev = usePrevious(matchday);
+  const key = snapshotKey(userId, matchday);
+  const prev = usePrevious(key);
   useEffect(() => {
     try {
-      localStorage.setItem(
-        snapshotKey(matchday),
-        JSON.stringify(toSnapshot(total, slots)),
-      );
+      localStorage.setItem(key, JSON.stringify(toSnapshot(total, slots)));
     } catch {
       // siehe oben
     }
-  }, [matchday, total, slots]);
+  }, [key, total, slots]);
   return (
     <Rolling
       key={prev?.total ?? "neu"}
@@ -77,13 +77,15 @@ function Rolling({ from, to }: { from: number; to: number }) {
 
 /** Gelbes Ereignis-Banner bei neuen Punkten eigener Spieler seit dem letzten Besuch. */
 export function LiveBanner({
+  userId,
   matchday,
   slots,
 }: {
+  userId: string;
   matchday: number;
   slots: LiveSlot[];
 }) {
-  const events = liveEvents(usePrevious(matchday), slots);
+  const events = liveEvents(usePrevious(snapshotKey(userId, matchday)), slots);
   if (events.length === 0) return null;
   const [top, ...rest] = events;
   return (

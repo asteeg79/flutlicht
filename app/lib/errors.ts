@@ -42,6 +42,13 @@ export class Conflict extends ApiError {
   }
 }
 
+/** Zu viele Versuche für ein Konto (Rate-Limit). */
+export class TooManyRequests extends ApiError {
+  constructor(message = "Zu viele Versuche. Bitte warte 15 Minuten.") {
+    super(429, message);
+  }
+}
+
 /** Ein Dienst hinter uns hat versagt (Google, KI-Provider). */
 export class Upstream extends ApiError {
   constructor(message: string, detail?: unknown) {

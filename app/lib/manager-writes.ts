@@ -27,6 +27,17 @@ export interface WriteOptions {
 
 // Versuche, wenn ein anderer Schreiber zwischen Laden und Speichern dazwischenkommt.
 const ATTEMPTS = 3;
+/**
+ * Sammeländerungen (Finalisierung, Saisonstart) hängen an allen Konten und geben nicht so
+ * schnell auf: Mit zufälligen Pausen dazwischen reicht auch ein Schwall von Zugriffen
+ * eines Kontos nicht, um jeden Versuch zu treffen.
+ */
+const BULK_ATTEMPTS = 20;
+const BULK_PAUSE_MS = 300;
+
+/** Zufällige Pause vor dem nächsten Versuch einer Sammeländerung. */
+const pause = () =>
+  new Promise((resolve) => setTimeout(resolve, Math.random() * BULK_PAUSE_MS));
 
 /**
  * Laden, ändern, nur speichern, wenn das Dokument seit dem Laden unverändert ist
@@ -38,8 +49,14 @@ async function write(
   userId: string,
   change: Change,
   { expect, stamp }: WriteOptions,
+  bulk = false,
 ): Promise<ManagerDoc | null> {
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+  for (
+    let attempt = 0;
+    attempt < (bulk ? BULK_ATTEMPTS : ATTEMPTS);
+    attempt++
+  ) {
+    if (bulk && attempt > 0) await pause();
     const stored = await loadManagerVersioned(userId);
     if (!stored) return null;
     const { doc, version } = stored;
@@ -69,6 +86,7 @@ export async function updateManager(
 /**
  * Ändert mehrere Dokumente, jedes frisch geladen: Was ein Manager zwischen Liste und
  * Speichern ändert, bleibt erhalten. Inzwischen gelöschte Konten werden übersprungen.
+ * Scheitert ein Dokument, werden die übrigen trotzdem geschrieben; danach wirft es.
  */
 export async function updateManagers(
   userIds: readonly string[],
@@ -76,7 +94,11 @@ export async function updateManagers(
   options: Omit<WriteOptions, "expect"> = {},
 ): Promise<void> {
   // Gleichzeitig: Kommen sich zwei Schreiber in die Quere, wiederholt write (Compare-and-Set).
-  await Promise.all(userIds.map((userId) => write(userId, change, options)));
+  const results = await Promise.allSettled(
+    userIds.map((userId) => write(userId, change, options, true)),
+  );
+  const failed = results.find((r) => r.status === "rejected");
+  if (failed) throw failed.reason;
 }
 
 /**
