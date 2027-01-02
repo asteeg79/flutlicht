@@ -65,6 +65,19 @@ function pointsLook(points: number): string {
   return points < 0 ? "bg-karte-tief text-white" : "bg-plate-bg text-white";
 }
 
+/** „Leverkusen (H)“: Wird es eng, kürzt sich der Verein, Heim/Auswärts bleibt lesbar. */
+function SubLine({ text }: { text: string }) {
+  const [, club = text, place] = /^(.*) (\([HA]\))$/.exec(text) ?? [];
+  return (
+    <span className="flex gap-[3px] px-0.5">
+      <span data-testid="token-club" className="truncate">
+        {club}
+      </span>
+      {place ? <span>{place}</span> : null}
+    </span>
+  );
+}
+
 /**
  * Spieler auf dem Feld (Arena 4 „PlayerToken“): Foto mit Ring, Logo, Positions-Badge,
  * Punkte-Chip, C-Marke, Namensschild (mit Schloss, wenn fixiert) und Unterzeile.
@@ -116,7 +129,7 @@ export function PlayerToken({
       aria-label={ariaLabel}
       data-testid="player-token"
       style={{ "--s": scale } as CSSProperties}
-      className={`arena-anim w-20 scale-(--s) transition-opacity duration-200 lg:w-[110px] lg:scale-100 ${dimmed ? "opacity-[0.38]" : ""}`}
+      className={`arena-anim w-20 min-w-0 scale-(--s) transition-opacity duration-200 lg:w-[110px] lg:scale-100 ${dimmed ? "opacity-[0.38]" : ""}`}
     >
       {/* Eigene Ebene fürs Einploppen: der Knopf trägt schon die Perspektiv-Skalierung. */}
       <span
@@ -132,7 +145,7 @@ export function PlayerToken({
           key={
             anim && anim.kind !== "pop" ? `${anim.kind}${anim.key}` : "still"
           }
-          className={`arena-anim relative h-[54px] w-[54px] rounded-full border-[3px] bg-bg lg:h-[70px] lg:w-[70px] ${ring} ${anim?.kind === "pop" ? "" : animClass(anim)}`}
+          className={`arena-anim relative h-[54px] w-[54px] rounded-full max-[374px]:group-data-five/row:h-[46px] max-[374px]:group-data-five/row:w-[46px] border-[3px] bg-bg lg:h-[70px] lg:w-[70px] ${ring} ${anim?.kind === "pop" ? "" : animClass(anim)}`}
         >
           <PlayerPhoto src={player.image} className="h-full w-full" />
           <img
@@ -175,11 +188,11 @@ export function PlayerToken({
           ) : null}
           <span className="truncate">{player.lastName}</span>
         </span>
-        <span className="text-[11px] leading-3 font-semibold whitespace-nowrap text-white/95 [text-shadow:0_1px_2px_rgb(0_0_0/0.6)] lg:text-xs lg:leading-[13px]">
+        <span className="text-[11px] group-data-tight/row:max-w-full leading-3 font-semibold whitespace-nowrap text-white/95 [text-shadow:0_1px_2px_rgb(0_0_0/0.6)] lg:text-xs lg:leading-[13px]">
           {player.availability ? (
             <AvailabilityTag kind={player.availability} />
           ) : (
-            sub
+            <SubLine text={sub} />
           )}
         </span>
       </span>
@@ -218,7 +231,13 @@ export function Pitch({
       <div className="pitch-light pointer-events-none absolute inset-0" />
       <div className="relative flex h-full flex-col justify-between pt-4 pb-3 lg:pt-[22px] lg:pb-4">
         {rows.map((row, i) => (
-          <div key={i} className={`flex justify-evenly ${ROW_PAD[i] ?? ""}`}>
+          // Fünferreihe mobil: volle Breite; rechts Platz, weil die Badges dort herausragen.
+          <div
+            key={i}
+            data-tight={row.length > 3 || undefined}
+            data-five={row.length === 5 || undefined}
+            className={`group/row flex justify-evenly ${ROW_PAD[i] ?? ""} ${row.length === 5 ? "max-lg:pr-1.5 max-lg:pl-0" : ""}`}
+          >
             {row}
           </div>
         ))}
