@@ -39,6 +39,22 @@ function reported(
 }
 
 /**
+ * Letztes Spiel mit Daten und das nächste danach (`games` nach Anstoß sortiert).
+ * null, wenn das nächste schon läuft oder seine Daten noch fehlen: Dann ist die
+ * Meldung aus dem letzten Spiel überholt.
+ */
+function lastAndNext(
+  games: readonly Fixture[],
+): { last: Fixture; next: Fixture } | null {
+  const last = games.findLast((f) => HAS_DATA.has(f.dataState));
+  if (!last) return null;
+  const next = games
+    .slice(games.indexOf(last) + 1)
+    .find((f) => f.status !== "postponed");
+  return next?.status === "scheduled" ? { last, next } : null;
+}
+
+/**
  * Markierung je Spieler. `missing` liefert die gemeldeten Ausfälle je Spiel; fehlt ein
  * Spiel (Admin-Nachtrag), zählen nur die Karten.
  */
@@ -53,17 +69,13 @@ export function playerAvailability(
     (a, b) => Date.parse(a.kickoffUtc) - Date.parse(b.kickoffUtc),
   );
   for (const teamId of new Set(players.map((p) => p.teamId))) {
-    const games = byKickoff.filter(
-      (f) => f.homeTeamId === teamId || f.awayTeamId === teamId,
+    const games = lastAndNext(
+      byKickoff.filter(
+        (f) => f.homeTeamId === teamId || f.awayTeamId === teamId,
+      ),
     );
-    const last = games.filter((f) => HAS_DATA.has(f.dataState)).at(-1);
-    if (!last) continue;
-    // Läuft das nächste Spiel schon oder fehlen seine Daten noch, ist die Meldung überholt.
-    const next = games
-      .slice(games.indexOf(last) + 1)
-      .find((f) => f.status !== "postponed");
-    if (next?.status !== "scheduled") continue;
-    const { matchday, sofascoreEventId } = last;
+    if (!games) continue;
+    const { matchday, sofascoreEventId } = games.last;
     const list = new Map(
       (missing.get(sofascoreEventId ?? -1) ?? []).map((m) => [m.playerId, m]),
     );
@@ -72,7 +84,7 @@ export function playerAvailability(
       const m = list.get(p.id);
       const kind = bannedByCards(p.id, matchday, points)
         ? "suspended"
-        : m && reported(m, next.kickoffUtc);
+        : m && reported(m, games.next.kickoffUtc);
       if (kind) out.set(p.id, { kind, matchday });
     }
   }

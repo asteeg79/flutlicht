@@ -82,7 +82,7 @@ function lineupProblem(
   if (manager.lineup === null) return "du hast noch keinen Kader";
   if (!scored) return null;
   const starters = manager.lineup.starters.map((id) => byId.get(id));
-  if (starters.some((p) => !p || !p.active || !playing.has(p.teamId)))
+  if (starters.some((p) => !p?.active || !playing.has(p.teamId)))
     return "deine Aufstellung ist unvollständig";
   const out = starters.filter((p) => p !== undefined && isOut(p));
   if (out.length === 0) return null;
