@@ -132,15 +132,17 @@ export function applyInitialSquad<T extends ManagerStart>(
 /**
  * Darf der Admin den ersten gewerteten Spieltag auf `requested` legen (KONZEPT 11)?
  * Nur vor der ersten Sperre des bisherigen, und `requested` darf weder vor dem
- * aktuellen Spieltag liegen noch schon begonnen haben. null = erlaubt.
+ * aktuellen Spieltag liegen noch schon begonnen haben. null = erlaubt. Ein Neustart
+ * (`restart`) geht auch in der laufenden Saison: Alles vor `requested` zählt dann nicht mehr.
  */
 export function seasonChangeViolation(
   calendar: Pick<MatchdayCalendar, "current" | "started">,
   firstScoredMatchday: number,
   requested: number,
   now: Date,
+  restart = false,
 ): Violation | null {
-  if (calendar.started(firstScoredMatchday, now))
+  if (!restart && calendar.started(firstScoredMatchday, now))
     return {
       code: "season-started",
       message:

@@ -202,6 +202,8 @@ export const ManualChange = z.discriminatedUnion("kind", [
     kind: z.literal("season"),
     firstScoredMatchday: z.int().min(1).max(RULES.matchdays),
     startBudget: z.number().positive().optional(),
+    /** Neustart in der laufenden Saison: Punkte zählen ab dem neuen Spieltag von null. */
+    restart: z.boolean().optional(),
   }),
 ]);
 
@@ -253,8 +255,8 @@ export async function applyManualChange(
         `raw(manual): Position Spieler ${key} = ${change.position}${by(admin)}`,
       );
     case "season": {
-      assertSeasonEditable(season, change.firstScoredMatchday);
-      const next = {
+      assertSeasonEditable(season, change.firstScoredMatchday, change.restart);
+      const next: ManualSeason = {
         firstScoredMatchday: change.firstScoredMatchday,
         ...(change.startBudget ? { startBudget: change.startBudget } : {}),
       };
@@ -266,8 +268,14 @@ export async function applyManualChange(
         "raw/manual/season.json",
         ManualSeason,
         next,
-        () => next,
-        `raw(manual): Saisonstart Spieltag ${change.firstScoredMatchday}${budget}${by(admin)}`,
+        (current) => {
+          // Die Preise laufen über einen Neustart hinweg weiter (4.3).
+          const pricesFromMatchday =
+            current.pricesFromMatchday ??
+            (change.restart ? current.firstScoredMatchday : undefined);
+          return { ...next, ...(pricesFromMatchday && { pricesFromMatchday }) };
+        },
+        `raw(manual): ${change.restart ? "Neustart" : "Saisonstart"} Spieltag ${change.firstScoredMatchday}${budget}${by(admin)}`,
       );
       return moveManagersToSeasonStart(season, change.firstScoredMatchday);
     }
@@ -296,13 +304,18 @@ async function moveManagersToSeasonStart(
   );
 }
 
-/** Startbudget und ersten Spieltag nur vor dem ersten gewerteten Spieltag ändern (KONZEPT 11). */
-function assertSeasonEditable(ctx: SeasonContext, requested: number): void {
+/** Startbudget und ersten Spieltag nur vor dem ersten gewerteten Spieltag ändern, sonst nur als Neustart (KONZEPT 11). */
+function assertSeasonEditable(
+  ctx: SeasonContext,
+  requested: number,
+  restart?: boolean,
+): void {
   const v = seasonChangeViolation(
     matchdayCalendar(ctx.fixtures, ctx.finals),
     ctx.firstScoredMatchday,
     requested,
     ctx.now,
+    restart,
   );
   if (v?.code === "season-started") throw new Forbidden(v.message);
   if (v) throw new BadRequest(v.message);

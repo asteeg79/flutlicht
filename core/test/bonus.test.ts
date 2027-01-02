@@ -59,10 +59,11 @@ const doc = (userId: string, over: Partial<ManagerDoc> = {}): ManagerDoc => ({
 });
 
 describe("participation", () => {
-  it("gewertet ab dem eigenen ersten Spieltag, Schatten am Spieltag davor, Nachzügler nicht", () => {
+  it("gewertet ab dem eigenen ersten Spieltag, Schatten an den drei Spieltagen davor, Nachzügler nicht", () => {
     expect(participation(doc("a"), 8, 8)).toBe("scored");
     expect(participation(doc("a"), 7, 8)).toBe("shadow");
-    expect(participation(doc("a"), 6, 8)).toBeNull();
+    expect(participation(doc("a"), 5, 8)).toBe("shadow");
+    expect(participation(doc("a"), 4, 8)).toBeNull();
     expect(participation(doc("d", { firstMatchday: 12 }), 7, 8)).toBeNull();
     expect(participation(doc("d", { firstMatchday: 12 }), 11, 8)).toBeNull();
     expect(participation(doc("d", { firstMatchday: 12 }), 12, 8)).toBe(

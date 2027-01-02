@@ -35,6 +35,8 @@ export const RULES = {
     number
   >,
   maxPerClub: 5,
+  /** So viele Spieltage vor dem ersten gewerteten laufen zur Probe (Schattenbetrieb, 2.7). */
+  shadowMatchdays: 3,
   /** Sperre ab so vielen Minuten vor Anpfiff. */
   lockLeadMinutes: 90,
   freeTransfersPerMatchday: 2,

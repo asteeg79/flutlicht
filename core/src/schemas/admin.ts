@@ -24,6 +24,11 @@ export const ManualSeason = z.object({
   firstScoredMatchday: Matchday,
   /** Mio.; überschreibt das berechnete Startbudget (nur vor dem ersten gewerteten Spieltag). */
   startBudget: z.number().positive().optional(),
+  /**
+   * Ab diesem Spieltag bewegen sich die Preise; fehlt = `firstScoredMatchday`. Ein Neustart
+   * mitten in der Saison hält ihn fest, sonst fielen alle Preise auf den Startwert zurück.
+   */
+  pricesFromMatchday: Matchday.optional(),
 });
 export type ManualSeason = z.infer<typeof ManualSeason>;
 
