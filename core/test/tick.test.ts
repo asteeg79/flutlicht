@@ -11,7 +11,7 @@ import { finalizeManager, type TickInput } from "../src/tick";
 import { lineup442, SQUAD_IDS, squadPlayers } from "./helpers";
 
 // Kader aus helpers: je 3 Spieler bei den Vereinen 100–104 (IDs 1–3 → 100, …, 13–15 → 104).
-const prefs = { reminder: true, daily: true, final: true };
+const prefs = { reminder: true, daily: true, final: true, subs: true };
 const subscription = {
   endpoint: "https://push.example/1",
   keys: { p256dh: "p", auth: "a" },
@@ -298,7 +298,7 @@ describe("Scraper-Alarm", () => {
       role: "admin",
       push: {
         subscriptions: [subscription],
-        prefs: { reminder: false, daily: false, final: false },
+        prefs: { reminder: false, daily: false, final: false, subs: false },
       },
     });
     expect(
@@ -406,5 +406,92 @@ describe("finalizeManager", () => {
         NO_BONUS,
       ).lineupHistory,
     ).toEqual({});
+  });
+});
+
+describe("Automatische Wechsel (KONZEPT 2.3, 9)", () => {
+  const MD = 15;
+  /** Alle 90 Minuten, nur `out` ohne Einsatz. */
+  const md15 = (
+    status: MatchdayPoints["status"],
+    out: number[],
+    open: number[] = [],
+  ): MatchdayPoints => {
+    const md = points(MD, status);
+    for (const id of out) md.players[id]!.minutes = 0;
+    for (const id of open) delete md.players[id];
+    return { ...md, open };
+  };
+  const subs = (md: MatchdayPoints, over: Partial<TickInput> = {}) =>
+    planTick(input({ points: [md], fixtures: [], ...over })).filter((a) =>
+      a.key.startsWith("sub:"),
+    );
+
+  it("meldet jeden entschiedenen Wechsel einmal, mit Formationswechsel", () => {
+    // ABW 3 und 4 fallen aus: B1 (7) ersetzt den ersten, B2 (MF 12) den zweiten.
+    const md = md15("provisional", [3, 4]);
+    const sent = subs(md, { managers: [anna] });
+    expect(sent).toMatchObject([
+      {
+        key: "sub:15:a:3:7",
+        pref: "subs",
+        title: "Wechsel an Spieltag 15",
+        body: "🔁 Spieler 7 rückt für Spieler 3 nach.",
+        url: "/spieltag/15",
+      },
+      {
+        key: "sub:15:a:4:12",
+        body: "🔁 Spieler 12 rückt für Spieler 4 nach. Deine Elf zählt jetzt als 3-5-2 statt 4-4-2.",
+      },
+    ]);
+    const done = new Set(sent.map((a) => a.key));
+    expect(subs(md, { managers: [anna], done })).toEqual([]);
+  });
+
+  it("schweigt, solange der Ausfall nicht feststeht", () => {
+    expect(subs(md15("running", [], [3, 4]))).toEqual([]);
+  });
+
+  it("schweigt vor dem Stichtag, nach dem Verbuchen und wenn abgeschaltet", () => {
+    const md = md15("final", [3]);
+    expect(subs(md, { managers: [anna] })).toHaveLength(1);
+    expect(subs({ ...md, matchday: MD - 1 })).toEqual([]);
+    expect(subs(md, { done: new Set([`final:${MD}`]) })).toEqual([]);
+    const off = manager("a", "Anna", {
+      push: { subscriptions: [subscription], prefs: { ...prefs, subs: false } },
+    });
+    expect(subs(md, { managers: [off] })).toEqual([]);
+  });
+});
+
+describe("Erinnerung bei voraussichtlichem Ausfall", () => {
+  const remind = (
+    out: number[],
+    kind: "injured" | "suspended" | "doubtful" = "injured",
+  ) =>
+    planTick(
+      input({
+        managers: [anna],
+        fixtures: allClubs,
+        players: squadPlayers.map((p) =>
+          out.includes(p.id)
+            ? { ...p, availability: { kind, matchday: 8 } }
+            : p,
+        ),
+      }),
+    ).map((a) => (a.kind === "push" ? a.body : a.key));
+
+  it("nennt den Starter oder die Anzahl", () => {
+    expect(remind([3])).toEqual([
+      "⏰ Noch 24 Std. bis zur ersten Sperre an Spieltag 9 — Spieler 3 fällt voraussichtlich aus.",
+    ]);
+    expect(remind([3, 4], "suspended")).toEqual([
+      "⏰ Noch 24 Std. bis zur ersten Sperre an Spieltag 9 — 2 deiner Starter fallen voraussichtlich aus.",
+    ]);
+  });
+
+  it("nicht für fragliche Spieler und nicht für die Bank", () => {
+    expect(remind([3], "doubtful")).toEqual([]);
+    expect(remind([7])).toEqual([]);
   });
 });

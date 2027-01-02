@@ -29,6 +29,7 @@ export {
   newManagerState,
   seasonChangeViolation,
 } from "./lifecycle";
+export { isOut, playerAvailability } from "./availability";
 export { playerMatchPoints, ratingPoints } from "./points";
 export {
   chooseStartValue,
@@ -45,6 +46,7 @@ export {
 export type { ValueSourceName } from "./prices";
 export { clamp, median, subtractMio } from "./rounding";
 export {
+  Availability,
   Fixture,
   Fixtures,
   MarketHistory,
@@ -93,8 +95,10 @@ export type { Violation } from "./violations";
 export {
   finalScoreFromIncidents,
   positionFromSofascore,
+  readMissingPlayers,
   readSofascoreMatch,
 } from "./sofascore";
+export type { MissingPlayer } from "./sofascore";
 export {
   ManualMapping,
   ManualNeeded,

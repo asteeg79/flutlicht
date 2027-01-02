@@ -1,6 +1,7 @@
 // Spielerpunkte (KONZEPT 3) und Spieltagswertung eines Managers (2.3, 2.4, 2.6, 2.8).
-import { RULES, type Position } from "./config/rules";
+import { RULES, type Formation, type Position } from "./config/rules";
 import { SCORING } from "./config/scoring";
+import { formationOf } from "./lineup";
 import { roundHalfAwayFromZero } from "./rounding";
 import type { PlayerPoints, PointParts } from "./schemas/data";
 import type { Lineup, Transfer } from "./schemas/manager";
@@ -88,9 +89,13 @@ function cardPoints(p: PlayerMatchInput): number {
 export interface SlotScore {
   /** Starter laut Aufstellung des Managers. */
   starterId: number;
-  /** Wer tatsächlich gewertet wurde; null, wenn niemand nachrücken konnte. */
+  /** Wer tatsächlich gewertet wurde; null, wenn (noch) niemand nachrücken konnte. */
   playerId: number | null;
   subbedIn: boolean;
+  /** Noch nicht entschieden: Der Starter oder ein möglicher Nachrücker spielt noch. */
+  pending: boolean;
+  /** Gesetzt, wenn dieser Nachrücker die Formation geändert hat. */
+  formationChange?: { from: Formation; to: Formation };
   base: number;
   startBonus: number;
   points: number;
@@ -99,6 +104,8 @@ export interface SlotScore {
 export interface ManagerScore {
   matchday: number;
   slots: SlotScore[];
+  /** Formation nach allen Wechseln. */
+  formation: Formation;
   captainBonus: number;
   transferPenalty: number;
   total: number;
@@ -106,10 +113,107 @@ export interface ManagerScore {
 
 type ScoredPoints = Pick<PlayerPoints, "minutes" | "started" | "base">;
 
+interface Substitution {
+  playerId: number;
+  formationChange?: { from: Formation; to: Formation };
+}
+
+/**
+ * Wer rückt für wen nach (2.3)? Zuerst gleiche Position in der Reihenfolge B1→B3,
+ * danach jede Position, solange die Formation erlaubt bleibt. Entschieden wird erst,
+ * wenn kein noch offenes Spiel das Ergebnis ändern kann; so wird kein Wechsel wieder
+ * zurückgenommen.
+ */
+function substitutions(
+  matchday: number,
+  lineup: Lineup,
+  played: (id: number) => boolean,
+  isOpen: (id: number) => boolean,
+  positions: ReadonlyMap<number, Position>,
+): {
+  subs: Map<number, Substitution>;
+  pending: Set<number>;
+  formation: Formation;
+} {
+  const subs = new Map<number, Substitution>();
+  const pending = new Set<number>();
+  const used = new Set<number>();
+  const empty: number[] = [];
+
+  // Schritt 1: gleiche Position. Ein offener Starter oder Bankspieler lässt alle
+  // späteren Plätze seiner Position warten, denn er könnte ihnen den Nachrücker ändern.
+  const waiting = new Set<Position | undefined>();
+  for (const starterId of lineup.starters) {
+    const position = positions.get(starterId);
+    if (isOpen(starterId)) {
+      pending.add(starterId);
+      waiting.add(position);
+      continue;
+    }
+    if (played(starterId)) continue;
+    const bench = position === "GK" ? [lineup.bench.gk] : lineup.bench.b;
+    const next = bench.find(
+      (id) =>
+        positions.get(id) === position &&
+        !used.has(id) &&
+        (isOpen(id) || played(id)),
+    );
+    if (next === undefined) {
+      if (position !== "GK") empty.push(starterId);
+    } else if (waiting.has(position) || isOpen(next)) {
+      pending.add(starterId);
+      waiting.add(position);
+    } else {
+      used.add(next);
+      subs.set(starterId, { playerId: next });
+    }
+  }
+
+  // Schritt 2: andere Position, erst wenn alle Spieler entschieden sind.
+  let formation = lineup.formation;
+  if (matchday < RULES.crossPositionSubsFrom)
+    return { subs, pending, formation };
+  const free = () =>
+    lineup.bench.b.filter((id) => !used.has(id) && (isOpen(id) || played(id)));
+  if (
+    [...lineup.starters, ...lineup.bench.b].some(
+      (id) => isOpen(id) && positions.get(id) !== "GK",
+    )
+  ) {
+    if (free().length > 0) for (const id of empty) pending.add(id);
+    return { subs, pending, formation };
+  }
+  const withSub = (out: number, sub: number) =>
+    formationOf(
+      lineup.starters.map((id) =>
+        positions.get(id === out ? sub : (subs.get(id)?.playerId ?? id))!,
+      ),
+    );
+  // Nach jedem Wechsel wieder ab B1: In der neuen Formation passt vielleicht, wer vorher nicht passte.
+  const nextSub = () => {
+    for (const sub of free())
+      for (const out of empty.filter((id) => !subs.has(id))) {
+        const to = withSub(out, sub);
+        if (to !== null) return { out, sub, to };
+      }
+    return null;
+  };
+  for (let s = nextSub(); s !== null; s = nextSub()) {
+    used.add(s.sub);
+    subs.set(s.out, {
+      playerId: s.sub,
+      formationChange: { from: formation, to: s.to },
+    });
+    formation = s.to;
+  }
+  return { subs, pending, formation };
+}
+
 /**
  * Spieltagspunkte eines Managers: Σ der 11 Slots nach Auto-Wechsel
  * + Kapitänsbonus − Transferabzug (2.8).
- * `points` enthält nur Spieler mit gewertetem Spiel; fehlt ein Spieler, zählt er als 0 Minuten.
+ * `points` enthält nur Spieler mit gewertetem Spiel; fehlt ein Spieler, zählt er als
+ * 0 Minuten, außer er steht in `open` (sein Spiel hat noch keine Daten).
  */
 export function scoreManager(
   matchday: number,
@@ -117,48 +221,33 @@ export function scoreManager(
   points: Readonly<Record<string, ScoredPoints>>,
   transfers: readonly Pick<Transfer, "matchday" | "free">[],
   positions: ReadonlyMap<number, Position>,
+  open: readonly number[] = [],
 ): ManagerScore {
   const played = (id: number) => (points[id]?.minutes ?? 0) > 0;
-  const usedBench = new Set<number>();
+  const openIds = new Set(open);
+  const { subs, pending, formation } = substitutions(
+    matchday,
+    lineup,
+    played,
+    (id) => openIds.has(id),
+    positions,
+  );
 
   const slots = lineup.starters.map((starterId): SlotScore => {
-    const own = points[starterId];
-    if (own && own.minutes > 0) {
-      const startBonus = own.started ? SCORING.startBonus : 0;
-      return {
-        starterId,
-        playerId: starterId,
-        subbedIn: false,
-        base: own.base,
-        startBonus,
-        points: own.base + startBonus,
-      };
-    }
-    const position = positions.get(starterId);
-    const candidates =
-      position === "GK"
-        ? [lineup.bench.gk]
-        : lineup.bench.b.filter((id) => positions.get(id) === position);
-    const sub = candidates.find((id) => !usedBench.has(id) && played(id));
-    if (sub === undefined) {
-      return {
-        starterId,
-        playerId: null,
-        subbedIn: false,
-        base: 0,
-        startBonus: 0,
-        points: 0,
-      };
-    }
-    usedBench.add(sub);
-    const base = points[sub]!.base;
+    const sub = subs.get(starterId);
+    const playerId = sub?.playerId ?? (played(starterId) ? starterId : null);
+    const own = playerId === null ? undefined : points[playerId];
+    const base = own?.base ?? 0;
+    const startBonus = !sub && own?.started ? SCORING.startBonus : 0;
     return {
       starterId,
-      playerId: sub,
-      subbedIn: true,
+      playerId,
+      subbedIn: sub !== undefined,
+      pending: pending.has(starterId),
+      ...(sub?.formationChange && { formationChange: sub.formationChange }),
       base,
-      startBonus: 0,
-      points: base,
+      startBonus,
+      points: base + startBonus,
     };
   });
 
@@ -174,5 +263,5 @@ export function scoreManager(
     slots.reduce((sum, s) => sum + s.points, 0) +
     captainBonus -
     transferPenalty;
-  return { matchday, slots, captainBonus, transferPenalty, total };
+  return { matchday, slots, formation, captainBonus, transferPenalty, total };
 }

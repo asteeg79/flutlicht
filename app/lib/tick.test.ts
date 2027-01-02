@@ -35,7 +35,7 @@ const subscription = {
   endpoint: "https://push.example/1",
   keys: { p256dh: "p", auth: "a" },
 };
-const prefs = { reminder: true, daily: true, final: true };
+const prefs = { reminder: true, daily: true, final: true, subs: true };
 
 // Spieltag 8 ist final, Spieltag 9 beginnt Freitag (Sperre 18:00 UTC).
 const md8: MatchdayPoints = {

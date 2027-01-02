@@ -17,6 +17,11 @@ const PREF_LABELS: { key: keyof Prefs; label: string; hint: string }[] = [
     hint: "24 und 3 Stunden, bevor die ersten Spieler fixiert werden – wenn deiner Aufstellung etwas fehlt",
   },
   {
+    key: "subs",
+    label: "Automatische Wechsel",
+    hint: "Wenn ein Bankspieler nachrückt oder sich dadurch deine Formation ändert",
+  },
+  {
     key: "daily",
     label: "Tagesfazit",
     hint: "Abends deine Punkte des Tages und dein Platz im Spieltag",

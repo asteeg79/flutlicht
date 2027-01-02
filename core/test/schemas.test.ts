@@ -181,12 +181,16 @@ describe("Push-Anmeldungen je Gerät", () => {
     const old = { ...manager, push: { subscription: device(1), prefs } };
     expect(ManagerDoc.parse(old).push).toEqual({
       subscriptions: [device(1)],
-      prefs,
+      // Wechsel-Nachrichten gab es damals noch nicht: an.
+      prefs: { ...prefs, subs: true },
     });
   });
 
   it("hält mehrere Geräte, aber mindestens eines", () => {
-    const two = { subscriptions: [device(1), device(2)], prefs };
+    const two = {
+      subscriptions: [device(1), device(2)],
+      prefs: { ...prefs, subs: false },
+    };
     expect(ManagerDoc.parse({ ...manager, push: two }).push).toEqual(two);
     expect(
       ManagerDoc.safeParse({ ...manager, push: { subscriptions: [], prefs } })

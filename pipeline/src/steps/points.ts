@@ -94,12 +94,15 @@ function pointsOfMatchday(
 ): MatchdayPoints {
   const points: Record<string, PlayerPoints> = {};
   const stamps: string[] = [];
+  const openTeams = new Set<number>();
   for (const f of mdFixtures.filter(fixtureCounts)) {
     const eventId = f.sofascoreEventId;
     const d = eventId === undefined ? undefined : data.get(eventId);
-    if (eventId === undefined || !d) continue;
-    const match = readMatch(f, d, byId, warn);
-    if (!match) continue;
+    const match = d && readMatch(f, d, byId, warn);
+    if (eventId === undefined || !d || !match) {
+      openTeams.add(f.homeTeamId).add(f.awayTeamId);
+      continue;
+    }
     for (const w of match.warnings) warn(`Spiel ${eventId}: ${w}`);
     for (const p of match.players) {
       points[p.playerId] = { eventId, ...playerMatchPoints(p.input) };
@@ -114,6 +117,13 @@ function pointsOfMatchday(
     players: Object.fromEntries(
       Object.entries(points).sort(([a], [b]) => Number(a) - Number(b)),
     ),
+    // Wer schon Punkte hat (Vereinswechsel am Spieltag), ist nicht mehr offen.
+    ...(openTeams.size > 0 && {
+      open: [...byId.values()]
+        .filter((p) => openTeams.has(p.teamId) && !points[p.id])
+        .map((p) => p.id)
+        .sort((a, b) => a - b),
+    }),
   };
 }
 

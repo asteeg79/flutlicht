@@ -83,6 +83,7 @@ describe("buildPoints", () => {
       base: 12,
     }); // 5 Note + 6 Tor + 1 zu null
     expect(md!.players["110"]!.parts.conceded).toBe(0);
+    expect(md!.open).toBeUndefined();
     expect(warnings).toEqual([
       'Spiel 500: Unbekannter Incident-Typ "mystery", ignoriert',
     ]);
@@ -155,6 +156,7 @@ describe("buildPoints", () => {
         m.generatedAt,
       ]),
     ).toEqual([[1, "running", 0, "2026-10-10T15:00:00.000Z"]]);
+    expect(out[0]!.open).toEqual([10, 20, 110]);
     expect(warnings).toEqual([
       "Spiel 500: noch kein Endstand, wird übersprungen",
     ]);

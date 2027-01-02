@@ -202,6 +202,35 @@ describe("pipeline build (raw → data, KONZEPT 6.5)", () => {
     expect(await readFile(join(root, "data", "meta.json"), "utf8")).toBe(first);
   });
 
+  it("markiert gemeldete Ausfälle in players.json", async () => {
+    await put(raw("sofascore/matches/700/final/lineups.json"), {
+      ...envelope({
+        home: {
+          players: lineup(0),
+          missingPlayers: [
+            {
+              player: { id: 15 },
+              type: "missing",
+              reason: 1,
+              description: "Knee Injury",
+              expectedEndDate: "2027-12-01T00:00:00+00:00",
+            },
+          ],
+        },
+        away: { players: lineup(1) },
+      }),
+    });
+    await run();
+    const players = await readData("players.json");
+    const marked = players.filter((p: object) => "availability" in p);
+    expect(
+      marked.map((p: { id: number; availability: unknown }) => [
+        p.id,
+        p.availability,
+      ]),
+    ).toEqual([[15, { kind: "injured", matchday: 1 }]]);
+  });
+
   it("löscht Spieltagsdateien, die es nicht mehr gibt", async () => {
     await put(join(root, "data", "points", "md-09.json"), "{}");
     await run();

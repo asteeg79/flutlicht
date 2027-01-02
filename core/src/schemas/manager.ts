@@ -43,6 +43,8 @@ export const PushPrefs = z.object({
   reminder: z.boolean(),
   daily: z.boolean(),
   final: z.boolean(),
+  /** Automatische Wechsel; fehlt bei Anmeldungen vor Januar 2027, dort an. */
+  subs: z.boolean().default(true),
 });
 
 /** Neue Push-Anmeldung: alle Benachrichtigungen an. */
@@ -50,6 +52,7 @@ export const DEFAULT_PUSH_PREFS: z.infer<typeof PushPrefs> = {
   reminder: true,
   daily: true,
   final: true,
+  subs: true,
 };
 
 export const PushSubscriptionJson = z.object({
