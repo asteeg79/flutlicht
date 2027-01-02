@@ -248,11 +248,7 @@ test("App installieren: Knopf öffnet die Schritte oder den Dialog des Browsers"
 test("App installieren: Angebot vor dem Start der Seite geht nicht verloren", async ({
   page,
   context,
-}, info) => {
-  test.skip(
-    info.project.name.startsWith("iphone"),
-    "Safari kennt kein Angebot",
-  );
+}) => {
   await context.clearCookies();
   await page.addInitScript(() => {
     document.addEventListener("DOMContentLoaded", () =>
