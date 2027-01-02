@@ -1,5 +1,5 @@
 // Gemeinsame Testdaten: ein gültiger Kader (2 TW, 5 ABW, 5 MF, 3 ST) und eine 4-4-2-Aufstellung.
-import type { Lineup, Position } from "../src";
+import type { Availability, Lineup, Position } from "../src";
 import type { TransferPlayer } from "../src/transfers";
 
 /** IDs 1–2 TW, 3–7 ABW, 8–12 MF, 13–15 ST. */
@@ -13,8 +13,12 @@ export function positionOf(id: number): Position {
 export const SQUAD_IDS = Array.from({ length: 15 }, (_, i) => i + 1);
 
 /** Drei Spieler je Verein (Vereine 100–104), Preis 4.0. */
-export const squadPlayers: TransferPlayer[] = SQUAD_IDS.map((id) => ({
+export const squadPlayers: (TransferPlayer & {
+  shortName: string;
+  availability?: Availability;
+})[] = SQUAD_IDS.map((id) => ({
   id,
+  shortName: `Spieler ${id}`,
   position: positionOf(id),
   teamId: 100 + Math.floor((id - 1) / 3),
   price: 4,

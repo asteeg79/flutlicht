@@ -8,6 +8,7 @@ import {
   SELECTABLE_FORMATIONS,
   setCaptain,
   swapPlayers,
+  type Availability,
   type Formation,
   type Lineup,
   type Position,
@@ -18,6 +19,8 @@ import { useServerSave } from "@/hooks/useServerSave";
 import { useEffect, useRef, useState } from "react";
 import { SectionTitle, TwoCol } from "@/components/arena/page-layout";
 import {
+  AVAILABILITY_LABEL,
+  AvailabilityTag,
   BenchCard,
   CaptainBar,
   Pitch,
@@ -58,6 +61,9 @@ export interface SquadEntry {
   points: PointsInfo;
   /** Ø Basispunkte der letzten 5 Einsätze; null ohne Einsatz. */
   form: number | null;
+  /** Voraussichtlicher Ausfall an diesem Spieltag, mit dem Spieltag der Meldung. */
+  availability?: Availability["kind"];
+  availabilityFrom?: number;
 }
 
 const ROWS: Position[] = ["FWD", "MID", "DEF", "GK"];
@@ -194,6 +200,8 @@ export function TeamLineup({
       names: [byId.get(first)?.lastName ?? "", p?.lastName ?? ""],
       key: nextKey(),
     });
+    if (change.lineup.formation !== lineup.formation)
+      toast(`Du spielst jetzt ${change.lineup.formation}.`);
     persist(change.lineup);
   }
 
@@ -209,7 +217,14 @@ export function TeamLineup({
           : (p?.points.season?.points ?? 0);
       },
       price: (id) => byId.get(id)?.price ?? 0,
-      hasMatch: (id) => byId.get(id)?.opponent != null,
+      // Wer voraussichtlich ausfällt, zählt wie ohne Spiel; „fraglich“ bleibt im Rennen.
+      hasMatch: (id) => {
+        const p = byId.get(id);
+        return (
+          p?.opponent != null &&
+          (p.availability === undefined || p.availability === "doubtful")
+        );
+      },
       isLocked,
     });
     if (!change.ok) {
@@ -297,7 +312,7 @@ export function TeamLineup({
       posErrorKey: badgeError?.key,
       anim: animFor(id),
       lockSnapKey: snapKey(id),
-      ariaLabel: `${p.name}, ${POSITION_LABELS[p.position]}${captain ? ", Kapitän" : ""}${pointsLabel}${locked ? ", fixiert" : " – antippen zum Tauschen"}`,
+      ariaLabel: `${p.name}, ${POSITION_LABELS[p.position]}${captain ? ", Kapitän" : ""}${p.availability ? `, ${AVAILABILITY_LABEL[p.availability]}` : ""}${pointsLabel}${locked ? ", fixiert" : " – antippen zum Tauschen"}`,
       onTap: () => tap(id),
       points,
       captain,
@@ -509,8 +524,13 @@ function Selection({
           className="h-12 w-12 border-[3px] border-lampe lg:h-16 lg:w-16"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold tracking-[0.14em] text-lampe uppercase">
-            {role} · {player.club}
+          <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-lampe uppercase">
+            <span className="truncate">
+              {role} · {player.club}
+            </span>
+            {player.availability ? (
+              <AvailabilityTag kind={player.availability} />
+            ) : null}
           </p>
           <p
             id="selected-player"
@@ -533,6 +553,12 @@ function Selection({
           </p>
         </div>
       </div>
+      {player.availability ? (
+        <p className="mt-2 hidden text-xs font-semibold opacity-85 lg:block">
+          {AVAILABILITY_LABEL[player.availability]}, Stand nach Spieltag{" "}
+          {player.availabilityFrom}
+        </p>
+      ) : null}
       {/* Kacheln und Hinweis nur auf dem Desktop: mobil soll das Spielfeld sichtbar bleiben. */}
       <div className="mt-3.5 mb-3 hidden grid-cols-3 gap-1.5 lg:grid">
         <div className={tile}>

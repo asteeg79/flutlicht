@@ -292,7 +292,7 @@ describe("Anmeldung und Passwort-Reset (KONZEPT 8.3)", () => {
             keys: { p256dh: "p", auth: "a" },
           },
         ],
-        prefs: { reminder: true, daily: true, final: true },
+        prefs: { reminder: true, daily: true, final: true, subs: true },
       },
     });
     const reset = (code: string) =>

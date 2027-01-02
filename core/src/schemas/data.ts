@@ -50,6 +50,13 @@ export const ValueSource = z.enum([
   "missing",
 ]);
 
+/** Voraussichtlicher Ausfall im nächsten Spiel; „matchday“ ist der Spieltag, aus dem das hervorgeht. */
+export const Availability = z.object({
+  kind: z.enum(["injured", "suspended", "doubtful"]),
+  matchday: Matchday,
+});
+export type Availability = z.infer<typeof Availability>;
+
 export const Player = z.object({
   id: SofascoreId,
   name: z.string().min(1),
@@ -65,6 +72,8 @@ export const Player = z.object({
   purchasable: z.boolean(),
   active: z.boolean(),
   image: z.string().optional(),
+  /** Fehlt, wenn nichts gegen einen Einsatz spricht. */
+  availability: Availability.optional(),
 });
 export type Player = z.infer<typeof Player>;
 export const Players = z.array(Player);
@@ -124,6 +133,8 @@ export const MatchdayPoints = z.object({
   status: MatchdayStatus,
   generatedAt: IsoDateTime,
   players: z.record(NumericKey, PlayerPoints),
+  /** Spieler, deren gewertetes Spiel noch keine Daten hat; für sie rückt noch niemand nach (2.3). */
+  open: z.array(SofascoreId).optional(),
 });
 export type MatchdayPoints = z.infer<typeof MatchdayPoints>;
 

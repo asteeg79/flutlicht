@@ -14,7 +14,9 @@ import {
   Meta,
   MissingValues,
   Players,
+  playerAvailability,
   priceTimeline,
+  readMissingPlayers,
   Season,
   Teams,
   type Fixture,
@@ -152,9 +154,20 @@ export function computeData(
     points,
     season.firstScoredMatchday,
   );
+  const availability = playerAvailability(
+    imported.players,
+    fixtures,
+    points,
+    new Map(
+      [...matchData].flatMap(([id, d]) =>
+        d.kind === "manual" ? [] : [[id, readMissingPlayers(d.lineups)]],
+      ),
+    ),
+  );
   const players = imported.players.map((p) => ({
     ...p,
     price: market.prices.get(p.id) ?? p.price,
+    ...(availability.has(p.id) && { availability: availability.get(p.id) }),
   }));
 
   const errors = sanityCheck({ teams, players, fixtures, points });

@@ -352,6 +352,12 @@ export default async function MatchdayPage({
             />
           ))}
         </ul>
+        {own.formationChange ? (
+          <p className="mt-2.5 border-l-4 border-lampe bg-surface px-3 py-2 text-xs font-semibold">
+            Durch die Wechsel zählt deine Elf als {own.formationChange.to} statt{" "}
+            {own.formationChange.from}.
+          </p>
+        ) : null}
         <dl className="flex flex-col gap-1.5 pt-3 text-[13px] font-medium">
           {own.captainBonus !== 0 ? (
             <Sum label="Kapitän doppelt" value={signed(own.captainBonus)} />
@@ -561,14 +567,18 @@ function SlotRow({
 }) {
   const shown = slot.player ?? slot.starter;
   const open = status === "open";
+  // Ohne Ergebnis steht „–“ statt 0: Die 0 ist noch nicht entschieden.
+  const undecided = open || slot.waitingFor !== null;
   const meta = open
     ? `${shown.club}${fixture ? ` · ${formatWeekdayTime(fixture.kickoffUtc)}` : ""}`
     : slot.subbedIn
       ? `eingewechselt für ${slot.starter.shortName} · ${slot.minutes}′`
       : slot.player === null
-        ? status === "live"
+        ? slot.waitingFor === "starter"
           ? `${shown.club} · noch keine Daten`
-          : "kein Einsatz, niemand rückte nach"
+          : slot.waitingFor === "bench"
+            ? "kein Einsatz, Bank noch offen"
+            : "kein Einsatz, niemand rückte nach"
         : `${shown.club} · ${slot.minutes}′${slot.rating !== null ? ` · Note ${formatRating(slot.rating)}` : ""}`;
   return (
     <li
@@ -621,9 +631,9 @@ function SlotRow({
         ) : null}
       </div>
       <span
-        className={`slant justify-self-end px-1.5 pt-[3px] pb-0.5 text-center font-display text-2xl leading-none font-black ${pointsTag(open ? null : slot.points)} min-w-10`}
+        className={`slant justify-self-end px-1.5 pt-[3px] pb-0.5 text-center font-display text-2xl leading-none font-black ${pointsTag(undecided ? null : slot.points)} min-w-10`}
       >
-        {open ? "–" : signed(slot.points)}
+        {undecided ? "–" : signed(slot.points)}
       </span>
     </li>
   );

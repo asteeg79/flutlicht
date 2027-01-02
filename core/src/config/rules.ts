@@ -45,4 +45,9 @@ export const RULES = {
   breakMinDays: 10,
   /** Ein verlegtes Spiel zählt nur, wenn es höchstens so viele Tage nach dem ursprünglichen Termin stattfindet (2.9). */
   postponedGraceDays: 3,
+  /**
+   * Ab diesem Spieltag darf ein Nachrücker die Formation ändern (2.3). Ältere Spieltage
+   * werden bei jedem Aufruf neu gerechnet und müssen ihr Ergebnis behalten.
+   */
+  crossPositionSubsFrom: 15,
 };

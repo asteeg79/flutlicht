@@ -85,12 +85,24 @@ Preisformel zusätzlich nach Punkten der Vorsaison, öffentliche Version (Abschn
   Bankposition). War der verkaufte Spieler Kapitän, wird der teuerste Starter
   Kapitän, und die App weist darauf hin.
 - **Automatischer Wechsel:** Spielt ein Starter in seinem gewerteten Spiel
-  **0 Minuten** (oder fällt sein Spiel aus, siehe 2.9), rückt der **erste
-  Bankspieler derselben Position**, der > 0 Minuten gespielt hat, nach. Die Bank
-  wird in der Reihenfolge B1→B3 durchsucht, TW nur durch den Ersatz-TW. Findet
-  sich keiner, bleiben 0 Punkte. Jeder Bankspieler rückt höchstens einmal nach.
-  Die Formation darf dadurch nicht ungültig werden, was bei gleicher Position
-  garantiert ist.
+  **0 Minuten** (oder fällt sein Spiel aus, siehe 2.9), rückt ein Bankspieler nach,
+  der > 0 Minuten gespielt hat:
+  1. zuerst der **erste derselben Position** (B1→B3, TW nur durch den Ersatz-TW);
+  2. bleiben Feldplätze leer, rückt B1→B3 **jede Position** nach, solange die
+     Formation erlaubt bleibt. Gilt ab Spieltag 15 (`RULES.crossPositionSubsFrom`),
+     ältere Spieltage behalten ihr Ergebnis.
+
+  Findet sich keiner, bleiben 0 Punkte. Jeder Bankspieler rückt höchstens einmal nach.
+- **Entschieden** wird ein Wechsel erst, wenn kein offenes Spiel ihn noch ändern kann:
+  bei gleicher Position, sobald die davorstehenden Starter und Bankspieler dieser
+  Position Daten haben, bei anderer Position, sobald alle Feldspieler Daten haben. Bis
+  dahin ist der Platz offen und zählt 0.
+- **Voraussichtliche Ausfälle** sind in der Aufstellung markiert, abgelesen am letzten
+  Spiel des Vereins (`missingPlayers`, Karten), ohne eigene Abrufe:
+  **gesperrt** (Rot, Gelb-Rot, jede 5. Gelbe oder eine gemeldete Sperre über das nächste
+  Spiel hinaus), **verletzt** (gemeldet, Ende nach dem nächsten Spiel; auch Krankheit),
+  **fraglich** (Ende davor oder als fraglich gemeldet). Nur ein Hinweis, keine Regel.
+  „Gesperrt“ meint hier die Karten-Sperre; die Sperre aus 2.5 heißt in der Oberfläche „fixiert“.
 - Ein nachgerückter Spieler erhält **keinen** Startelf-Bonus (3.3).
 
 ### 2.4 Kapitän
@@ -541,7 +553,8 @@ Alle Schemas stehen als zod in `core/src/schemas/`. Typen leitest du mit `z.infe
    tmId?: string, startValueEur?: number,
    valueSource: "tm-crawl"|"dcaribou"|"sofascore"|"manual"|"missing",
    price: number /* aktuell, Mio, 1 Nachkommastelle */, purchasable: boolean,
-   active: boolean, image?: string }]
+   active: boolean, image?: string,
+   availability?: { kind: "injured"|"suspended"|"doubtful", matchday: number } }]
 
 // data/fixtures.json
 [{ matchday: number, openligaMatchId: number, sofascoreEventId?: number,
@@ -556,7 +569,8 @@ Alle Schemas stehen als zod in `core/src/schemas/`. Typen leitest du mit `z.infe
      parts: { rating: number, goals: number, assists: number, cleanSheet: number,
               conceded: number, penSaved: number, penMissed: number,
               ownGoals: number, cards: number },
-     base: number /* gerundet, ohne Bonus */ } } }
+     base: number /* gerundet, ohne Bonus */ } },
+  open?: number[] /* Spieler, deren gewertetes Spiel noch keine Daten hat (2.3) */ }
 
 // data/market/history.json
 { [playerId]: [{ matchday: number, price: number }] }
@@ -729,8 +743,9 @@ Alle unter `withUser` (Workgrid), außer den ausdrücklich öffentlichen
 
 | Aktion | Bedingung | Schlüssel |
 |---|---|---|
-| Erinnerung 24 h | `now ≥ firstLock(N) − 24h` und (kein Erstkader **oder** ein Starter ist `active=false` **oder** der Verein eines Starters hat an Spieltag N kein Spiel) | `remind24:{N}:{userId}` |
+| Erinnerung 24 h | `now ≥ firstLock(N) − 24h` und (kein Erstkader **oder** ein Starter ist `active=false` **oder** der Verein eines Starters hat an Spieltag N kein Spiel **oder** ein Starter ist verletzt oder gesperrt, 2.3) | `remind24:{N}:{userId}` |
 | Erinnerung 3 h | wie oben mit 3 h | `remind3:{N}:{userId}` |
+| Automatischer Wechsel | je entschiedenem Wechsel (2.3) ab Spieltag 15, solange der Spieltag nicht verbucht ist; Hinweis, wenn sich die Formation ändert | `sub:{N}:{userId}:{starter}:{nachrücker}` |
 | Tagesfazit | alle Spiele eines Kalendertags sind `dataState ≥ provisional`, nach 20:00 Uhr | `daily:{YYYY-MM-DD}:{userId}` |
 | Finalisierung | `data` meldet Spieltag N `final` → `lineupHistory[N] = lineup` für alle, Transferbank fortschreiben | `final:{N}` |
 | Endergebnis-Push | nach der Finalisierung: Platz, Punkte, Spieltagssieger | `finalpush:{N}:{userId}` |
@@ -740,6 +755,7 @@ Alle unter `withUser` (Workgrid), außer den ausdrücklich öffentlichen
 
 - Push-Texte (Deutsch, kurz):
   - „⏰ Noch 3 Std. bis zur ersten Sperre an Spieltag 7 — deine Aufstellung ist unvollständig.“
+  - „🔁 Stiller rückt für Schlotterbeck nach. Deine Elf zählt jetzt als 3-5-2 statt 4-4-2.“
   - „📊 Samstag: 48 Punkte (vorläufig). Du bist 3. im Spieltag.“
   - „🏁 Spieltag 7 final: 61 Punkte, Platz 2 gesamt. Spieltagssieger: Tom (74).“
 - Abgelaufene Subscriptions (404/410) entfernst du wie in Workgrid.

@@ -3,6 +3,7 @@
 // führt aus, merkt sich die Schlüssel in system-state und sendet die Pushes.
 import { matchdayBonuses, type MatchdayBonus } from "./bonus";
 import { RULES, type Position } from "./config/rules";
+import { isOut } from "./availability";
 import { scraperAlarms } from "./freshness";
 import { isScoredMatchday, participation } from "./participation";
 import {
@@ -13,7 +14,7 @@ import {
 import { finalizationKey, unfinalizedMatchdays } from "./finalization";
 import { fixtureCounts, HAS_DATA } from "./matchday";
 import { round1 } from "./rounding";
-import { matchdayRanks, scoreLeague, standings } from "./standings";
+import { matchdayRanks, roundScore, scoreLeague, standings } from "./standings";
 import { TIMEZONE } from "./time";
 import { rollTransferBank } from "./transfers";
 import type { Fixture, MatchdayPoints, Player } from "./schemas/data";
@@ -23,7 +24,7 @@ import type { ScraperHeartbeat } from "./schemas/scraper";
 const HOUR_MS = 60 * 60 * 1000;
 const DAILY_FROM_HOUR = 20;
 
-export type PushKind = "reminder" | "daily" | "final";
+export type PushKind = "reminder" | "daily" | "final" | "subs";
 
 export type TickAction =
   | { kind: "finalize"; key: string; matchday: number }
@@ -43,7 +44,10 @@ export interface TickInput {
   /** Schon ausgeführte Schlüssel aus system-state. */
   done: ReadonlySet<string>;
   managers: readonly ManagerDoc[];
-  players: readonly Pick<Player, "id" | "teamId" | "active" | "position">[];
+  players: readonly Pick<
+    Player,
+    "id" | "teamId" | "active" | "position" | "shortName" | "availability"
+  >[];
   fixtures: readonly Fixture[];
   points: readonly MatchdayPoints[];
   firstScoredMatchday: number;
@@ -67,6 +71,25 @@ const berlinDate = (d: Date) => dateFormat.format(d);
 const berlinHour = (d: Date) =>
   Number(hourFormat.formatToParts(d).find((p) => p.type === "hour")!.value);
 const berlinWeekday = (d: Date) => weekdayFormat.format(d);
+
+/** Was vor der ersten Sperre an der Aufstellung fehlt; null, wenn alles passt. */
+function lineupProblem(
+  manager: Pick<ManagerDoc, "lineup">,
+  scored: boolean,
+  byId: ReadonlyMap<number, TickInput["players"][number]>,
+  playing: ReadonlySet<number>,
+): string | null {
+  if (manager.lineup === null) return "du hast noch keinen Kader";
+  if (!scored) return null;
+  const starters = manager.lineup.starters.map((id) => byId.get(id));
+  if (starters.some((p) => !p || !p.active || !playing.has(p.teamId)))
+    return "deine Aufstellung ist unvollständig";
+  const out = starters.filter((p) => p !== undefined && isOut(p));
+  if (out.length === 0) return null;
+  return out.length === 1
+    ? `${out[0]!.shortName} fällt voraussichtlich aus`
+    : `${out.length} deiner Starter fallen voraussichtlich aus`;
+}
 
 export function planTick(input: TickInput): TickAction[] {
   const actions: TickAction[] = [];
@@ -120,17 +143,12 @@ export function planTick(input: TickInput): TickAction[] {
           .flatMap((f) => [f.homeTeamId, f.awayTeamId]),
       );
       for (const m of input.managers) {
-        const problem =
-          m.lineup === null
-            ? "du hast noch keinen Kader"
-            : participation(m, current, input.firstScoredMatchday) ===
-                  "scored" &&
-                m.lineup.starters.some((id) => {
-                  const p = byId.get(id);
-                  return !p || !p.active || !playing.has(p.teamId);
-                })
-              ? "deine Aufstellung ist unvollständig"
-              : null;
+        const problem = lineupProblem(
+          m,
+          participation(m, current, input.firstScoredMatchday) === "scored",
+          byId,
+          playing,
+        );
         if (problem === null) continue;
         push(
           m,
@@ -139,6 +157,37 @@ export function planTick(input: TickInput): TickAction[] {
           "Aufstellung prüfen",
           `⏰ Noch ${window} Std. bis zur ersten Sperre an Spieltag ${current} — ${problem}.`,
           m.lineup === null ? "/markt" : "/team",
+        );
+      }
+    }
+  }
+
+  // Automatische Wechsel (2.3): ein Push je entschiedenem Wechsel, bis der Spieltag
+  // verbucht ist. Erst ab dem Stichtag, damit keine alten Wechsel nachgemeldet werden.
+  for (const md of input.points) {
+    if (
+      md.matchday < RULES.crossPositionSubsFrom ||
+      input.done.has(finalizationKey(md.matchday))
+    )
+      continue;
+    const name = (id: number) => byId.get(id)?.shortName ?? `Spieler ${id}`;
+    for (const m of input.managers) {
+      const round = roundScore(m, md, positions, input.firstScoredMatchday);
+      if (round?.kind !== "scored") continue;
+      for (const s of round.score.slots) {
+        if (!s.subbedIn || s.playerId === null) continue;
+        const change = s.formationChange;
+        push(
+          m,
+          "subs",
+          `sub:${md.matchday}:${m.userId}:${s.starterId}:${s.playerId}`,
+          `Wechsel an Spieltag ${md.matchday}`,
+          `🔁 ${name(s.playerId)} rückt für ${name(s.starterId)} nach.${
+            change
+              ? ` Deine Elf zählt jetzt als ${change.to} statt ${change.from}.`
+              : ""
+          }`,
+          `/spieltag/${md.matchday}`,
         );
       }
     }

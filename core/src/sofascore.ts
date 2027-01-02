@@ -281,3 +281,47 @@ export function finalScoreFromIncidents(
   if (ft?.homeScore === undefined || ft.awayScore === undefined) return null;
   return { home: ft.homeScore, away: ft.awayScore };
 }
+
+/** Gemeldeter Ausfall aus den lineups (5.2); die Diagnose wird bewusst nicht gelesen. */
+export interface MissingPlayer {
+  playerId: number;
+  type: "missing" | "doubtful";
+  /** Karten-Sperre statt Verletzung oder Krankheit. */
+  suspended: boolean;
+  /** Erwartetes Ende (ISO-Zeitpunkt). */
+  until: string | null;
+}
+
+/** `reason` der Karten-Sperren: 11 Gelbe Karten, 12 Gelb-Rot, 13 Rot. */
+const SUSPENSION_REASONS = new Set([11, 12, 13]);
+
+const MissingEntry = z.object({
+  player: Ref,
+  type: z.enum(["missing", "doubtful"]),
+  reason: z.number().optional(),
+  expectedEndDate: z.string().optional(),
+});
+const MissingSide = z.object({
+  missingPlayers: z.array(z.unknown()).optional(),
+});
+const MissingLineups = z.object({ home: MissingSide, away: MissingSide });
+
+/** Nur für die Anzeige: Unbekannte Einträge werden übergangen, statt den Build zu stoppen. */
+export function readMissingPlayers(lineups: unknown): MissingPlayer[] {
+  const sides = MissingLineups.safeParse(lineups);
+  if (!sides.success) return [];
+  const { home, away } = sides.data;
+  return [
+    ...(home.missingPlayers ?? []),
+    ...(away.missingPlayers ?? []),
+  ].flatMap((raw) => {
+    const m = MissingEntry.safeParse(raw);
+    if (!m.success) return [];
+    return {
+      playerId: m.data.player.id,
+      type: m.data.type,
+      suspended: SUSPENSION_REASONS.has(m.data.reason ?? 0),
+      until: m.data.expectedEndDate ?? null,
+    };
+  });
+}

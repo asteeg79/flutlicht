@@ -149,9 +149,14 @@ export function leagueTable(
 
 export interface SlotView {
   starter: PlayerRef;
-  /** Wer gewertet wurde; null, wenn niemand nachrücken konnte. */
+  /** Wer gewertet wurde; null, wenn (noch) niemand nachrücken konnte. */
   player: PlayerRef | null;
   subbedIn: boolean;
+  /**
+   * Worauf der Platz noch wartet: auf das Spiel des Starters oder, wenn der ausfällt,
+   * auf die Spiele möglicher Nachrücker. null, sobald er entschieden ist.
+   */
+  waitingFor: "starter" | "bench" | null;
   minutes: number;
   base: number;
   startBonus: number;
@@ -171,6 +176,8 @@ export interface ManagerMatchdayView {
   captainBonus: number;
   transferPenalty: number;
   slots: SlotView[];
+  /** Nur beim eigenen Team: neue Formation, wenn ein Nachrücker sie geändert hat. */
+  formationChange: { from: string; to: string } | null;
   /** Starter, die noch nicht gesperrt und deshalb verdeckt sind. */
   hidden: number;
   /** Spieltagsprämie (2.7); gutgeschrieben erst bei der Finalisierung. */
@@ -207,6 +214,8 @@ export function matchdayView(
   ).lockedPlayers(game.players, now, n);
   const bonuses = matchdayBonuses(managers, md, positions, first);
 
+  const open = new Set(md.open);
+
   const views = managers.flatMap((m): ManagerMatchdayView[] => {
     const round = roundScore(m, md, positions, first);
     if (!round) return [];
@@ -217,6 +226,11 @@ export function matchdayView(
       starter: ref(s.starterId),
       player: s.playerId === null ? null : ref(s.playerId),
       subbedIn: s.subbedIn,
+      waitingFor: !s.pending
+        ? null
+        : open.has(s.starterId)
+          ? "starter"
+          : "bench",
       minutes: s.playerId === null ? 0 : (md.players[s.playerId]?.minutes ?? 0),
       base: s.base,
       startBonus: s.startBonus,
@@ -237,6 +251,10 @@ export function matchdayView(
         captainBonus: shown.captainBonus,
         transferPenalty: score.transferPenalty,
         slots,
+        formationChange:
+          own && score.formation !== lineup.formation
+            ? { from: lineup.formation, to: score.formation }
+            : null,
         hidden: shown.hidden,
         bonus: bonuses.get(m.userId) ?? null,
       },
