@@ -205,14 +205,21 @@ function Aufstellung() {
       <P>
         <b>Die Bank springt ein.</b> Spielt einer deiner Starter keine einzige
         Minute, rückt automatisch der erste Bankspieler derselben Position nach,
-        der gespielt hat. Gesucht wird der Reihe nach: B1, B2, B3. Den Torwart
-        ersetzt nur der Ersatztorwart. Nachrücker bekommen keinen
-        Startelf-Bonus.
+        der gespielt hat. Ist keiner da, darf auch jemand von einer anderen
+        Position ran, solange die Formation erlaubt bleibt. Gesucht wird der
+        Reihe nach: B1, B2, B3. Den Torwart ersetzt nur der Ersatztorwart.
+        Gewechselt wird erst, wenn der Ausfall feststeht; dann bekommst du eine
+        Nachricht. Nachrücker bekommen keinen Startelf-Bonus.
       </P>
       <Tip>
         <b>Tipp:</b> B1 ist der wichtigste Platz auf der Bank. Setz dort
         jemanden hin, der sicher spielt.
       </Tip>
+      <P>
+        <b>Verletzt, gesperrt, fraglich:</b> Solche Spieler sind in deiner
+        Aufstellung markiert, Stand nach dem letzten Spiel ihres Vereins. Wer
+        sich erst danach verletzt oder geschont wird, trägt keine Markierung.
+      </P>
       <P>
         <b>Der Kapitän</b> zählt doppelt, im Guten wie im Schlechten: Aus −9
         werden −18. Spielt er gar nicht, verfällt die Verdopplung. Einen Vize

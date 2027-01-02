@@ -1,6 +1,7 @@
 "use client";
 
-import { Lock } from "lucide-react";
+import type { Availability } from "@fm/core";
+import { Ban, CircleHelp, Cross, Lock } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { PosBadge, type PosState } from "@/components/arena/pos-badge";
 import { PlayerPhoto } from "@/components/player-photo";
@@ -29,6 +30,33 @@ export interface TokenPlayer {
   image?: string;
   clubLogo: string;
   posLabel: string;
+  /** Voraussichtlicher Ausfall an diesem Spieltag. */
+  availability?: Availability["kind"];
+}
+
+export const AVAILABILITY_LABEL: Record<Availability["kind"], string> = {
+  injured: "verletzt",
+  suspended: "gesperrt",
+  doubtful: "fraglich",
+};
+
+/** Voraussichtlicher Ausfall: Zeichen und Wort, damit es nicht nur an der Farbe hängt. */
+export function AvailabilityTag({ kind }: { kind: Availability["kind"] }) {
+  const Icon = { injured: Cross, suspended: Ban, doubtful: CircleHelp }[kind];
+  return (
+    <span
+      data-testid="availability"
+      className={`inline-flex items-center gap-[3px] px-1 py-px text-[11px] leading-3 font-bold tracking-normal whitespace-nowrap normal-case [text-shadow:none] ${kind === "doubtful" ? "bg-lampe text-nacht" : "bg-karte-tief text-white"}`}
+    >
+      {/* Auf 320 px Breite (iPhone SE) reicht der Platz nur fürs Wort. */}
+      <Icon
+        aria-hidden
+        className="h-2.5 w-2.5 shrink-0 max-[359px]:hidden"
+        strokeWidth={3}
+      />
+      {AVAILABILITY_LABEL[kind]}
+    </span>
+  );
 }
 
 /** Punkte-Chip am Foto: ab 10 gelb, negativ rot, sonst dunkel. */
@@ -148,7 +176,11 @@ export function PlayerToken({
           <span className="truncate">{player.lastName}</span>
         </span>
         <span className="text-[11px] leading-3 font-semibold whitespace-nowrap text-white/95 [text-shadow:0_1px_2px_rgb(0_0_0/0.6)] lg:text-xs lg:leading-[13px]">
-          {sub}
+          {player.availability ? (
+            <AvailabilityTag kind={player.availability} />
+          ) : (
+            sub
+          )}
         </span>
       </span>
     </button>
@@ -270,11 +302,14 @@ export function BenchCard({
           className="absolute -right-3 -bottom-[3px] text-[11px] leading-3 lg:-right-2.5"
         />
       </span>
-      <span className="min-w-0 max-w-full">
+      <span className="max-w-full min-w-0 text-center lg:text-left">
         <span className="hidden lg:block">{slotLabel}</span>
         <span className="block truncate font-display text-sm font-extrabold uppercase lg:text-lg lg:leading-none lg:font-black">
           {player.lastName}
         </span>
+        {player.availability ? (
+          <AvailabilityTag kind={player.availability} />
+        ) : null}
       </span>
     </button>
   );
