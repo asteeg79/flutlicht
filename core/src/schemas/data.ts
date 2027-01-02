@@ -85,6 +85,8 @@ export const Fixture = z.object({
   awayTeamId: SofascoreId,
   kickoffUtc: IsoDateTime,
   originalKickoffUtc: IsoDateTime,
+  /** Frühere Anstoßzeit laut Sofascore-Spieltag; nur gesetzt, wenn sie vor kickoffUtc liegt. Sie hält die Sperre (2.5). */
+  lockKickoffUtc: IsoDateTime.optional(),
   status: MatchStatus,
   score: ScoreLine.optional(),
   dataState: DataState,

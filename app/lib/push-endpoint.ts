@@ -14,8 +14,13 @@ const PUSH_HOSTS = [
 
 export function isPushEndpoint(endpoint: string): boolean {
   if (!URL.canParse(endpoint)) return false;
-  const { protocol, port, hostname } = new URL(endpoint);
+  const { protocol, port, hostname, username, password } = new URL(endpoint);
   return (
+    // web-push liest die Adresse mit url.parse, und das beendet den Host schon bei ; ' { } und
+    // anderen Zeichen, die URL darin erlaubt: Der Server riefe sonst einen fremden Host auf.
+    /^[a-z0-9.-]+$/.test(hostname) &&
+    username === "" &&
+    password === "" &&
     protocol === "https:" &&
     port === "" &&
     PUSH_HOSTS.some((h) => hostname === h || hostname.endsWith(`.${h}`))

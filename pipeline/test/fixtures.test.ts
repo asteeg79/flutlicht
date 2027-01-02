@@ -23,7 +23,15 @@ const build = (
   buildFixtures({
     matches: [m],
     originals: {},
-    rounds: [{ id: 99, matchday: 5, homeTeamId: 2672, awayTeamId: 2677 }],
+    rounds: [
+      {
+        id: 99,
+        matchday: 5,
+        homeTeamId: 2672,
+        awayTeamId: 2677,
+        startUtc: "2026-10-10T13:30:00.000Z",
+      },
+    ],
     teams,
     dataKindOf: () => undefined,
     now: new Date("2026-10-10T12:00:00Z"),
@@ -74,6 +82,16 @@ describe("buildFixtures", () => {
       status: "postponed",
       originalKickoffUtc: "2026-10-10T13:30:00Z",
     });
+  });
+
+  it("merkt sich die frühere Anstoßzeit von Sofascore für die Sperre", () => {
+    expect(
+      build(match({ matchDateTimeUTC: "2026-10-11T15:30:00Z" })),
+    ).toMatchObject({
+      kickoffUtc: "2026-10-11T15:30:00Z",
+      lockKickoffUtc: "2026-10-10T13:30:00.000Z",
+    });
+    expect(build(match())).not.toHaveProperty("lockKickoffUtc");
   });
 
   it("bricht ab, wenn ein Verein in teams.json fehlt", () => {

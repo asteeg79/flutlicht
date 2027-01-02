@@ -6,7 +6,7 @@ import {
   matchdayCalendar,
   isScoredMatchday,
   isShadowMatchday,
-  matchdayBonuses,
+  bonusesOf,
   roundScore,
   scoreLeague,
   standings,
@@ -100,11 +100,16 @@ export interface LeagueTable {
 
 export function leagueTable(
   managers: readonly ManagerDoc[],
+  now: Date,
   game: GameSlice = gameData,
 ): LeagueTable {
   const { positions } = refs(game);
   const first = game.season.firstScoredMatchday;
-  const scores = scoreLeague(managers, game.points, positions, first);
+  // Die Tabelle sehen alle: Am laufenden Spieltag zählen nur gesperrte Spieler (2.8).
+  const calendar = matchdayCalendar(game.fixtures, finalizedAt(game.points));
+  const scores = scoreLeague(managers, game.points, positions, first, (n) =>
+    calendar.lockedPlayers(game.players, now, n),
+  );
   const statusOf = new Map(game.points.map((p) => [p.matchday, p.status]));
   const { rows, winners } = standings(scores, statusOf);
   const byId = new Map(managers.map((m) => [m.userId, m]));
@@ -205,12 +210,11 @@ export function matchdayView(
     game.fixtures,
     finalizedAt(game.points),
   ).lockedPlayers(game.players, now, n);
-  const bonuses = matchdayBonuses(managers, md, positions, first);
 
   const views = managers.flatMap((m): ManagerMatchdayView[] => {
     const round = roundScore(m, md, positions, first);
     if (!round) return [];
-    const { lineup, score } = round;
+    const { lineup } = round;
     const own = m.userId === viewerId;
     const shown = visibleScore(round, { own, status: md.status, locked });
     const slots = shown.slots.map((s): SlotView => ({
@@ -233,15 +237,20 @@ export function matchdayView(
         displayName: m.displayName,
         teamName: m.teamName,
         own,
-        total: score.total,
+        total: shown.total,
         captainBonus: shown.captainBonus,
-        transferPenalty: score.transferPenalty,
+        transferPenalty: round.score.transferPenalty,
         slots,
         hidden: shown.hidden,
-        bonus: bonuses.get(m.userId) ?? null,
+        bonus: null,
       },
     ];
   });
+  // Prämie aus den sichtbaren Punkten: Sonst verriete der Median die verdeckten Plätze.
+  const bonuses = bonusesOf(
+    new Map(views.map((v) => [v.userId, { total: v.total, shadow }])),
+  );
+  for (const v of views) v.bonus = bonuses.get(v.userId) ?? null;
   views.sort((a, b) => Number(b.own) - Number(a.own) || b.total - a.total);
   return { matchday: n, status: md.status, shadow, managers: views };
 }

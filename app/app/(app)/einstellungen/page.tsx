@@ -7,6 +7,7 @@ import { ProfileSettings } from "@/components/profile-settings";
 import { GuideLink } from "@/components/guide/guide-link";
 import { ArrowRight, CircleHelp } from "lucide-react";
 import { PushSettings } from "@/components/push-settings";
+import { SignOutButton } from "@/components/sign-out-button";
 import { signOut } from "@/lib/auth";
 import { currentManager } from "@/lib/session";
 import { APP_COMMIT, APP_VERSION, formatVersion } from "@/lib/version";
@@ -59,17 +60,13 @@ export default async function SettingsPage() {
           <InstallApp variant="settings" />
           <section>
             <h2 className={H2}>Benachrichtigungen</h2>
-            <PushSettings initialPrefs={manager.push?.prefs ?? null} />
+            <PushSettings
+              userId={manager.userId}
+              initialPrefs={manager.push?.prefs ?? null}
+            />
           </section>
           <section className="flex flex-col gap-1">
-            <form action={logout} className="mb-2.5">
-              <button
-                type="submit"
-                className="h-[50px] w-full border-2 border-text font-display text-xl font-black uppercase"
-              >
-                Abmelden
-              </button>
-            </form>
+            <SignOutButton action={logout} />
             {manager.role === "admin" ? (
               <Link
                 href="/admin"

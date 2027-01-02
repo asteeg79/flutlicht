@@ -60,16 +60,29 @@ const lineup = (t: number) =>
       statistics: { minutesPlayed: 90, rating: 7.0 },
     }));
 
-// Ein vollständiger Spielplan hat 306 Spiele; außer den zweien im Test noch keines gespielt.
-const OTHER_MATCHES = Array.from({ length: 304 }, (_, i) => ({
-  matchID: 3 + i,
-  matchDateTimeUTC: "2027-05-22T13:30:00Z",
-  group: { groupOrderID: 3 + (i % 32) },
-  team1: { teamId: i % 18 },
-  team2: { teamId: (i + 1) % 18 },
-  matchIsFinished: false,
-  matchResults: [],
-}));
+/** Ein vollständiger Spielplan: 34 Spieltage mit je 9 Spielen, jeder Verein einmal (Kreisverfahren). */
+const SCHEDULE = Array.from({ length: 34 }, (_, md) => {
+  const round = md % 17;
+  const ring = Array.from({ length: 17 }, (_, k) => 17 - ((k + round) % 17));
+  return [0, ...ring].slice(0, 9).map((home, k) => {
+    const away = ring[16 - k]!;
+    return md < 17 ? [home, away] : [away, home];
+  });
+}).flatMap((games, md) =>
+  games.map(([home, away], k) => ({
+    matchID: md * 9 + k + 1,
+    matchDateTimeUTC:
+      md === 0 ? "2026-09-20T13:30:00Z" : "2027-05-22T13:30:00Z",
+    group: { groupOrderID: md + 1 },
+    team1: { teamId: home! },
+    team2: { teamId: away! },
+    matchIsFinished: false,
+    matchResults: [] as object[],
+  })),
+);
+
+/** Spieltag 1 ist gespielt, mit Daten von Sofascore (Events 700–708). */
+const MATCHDAY_1 = SCHEDULE.slice(0, 9);
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "fm-build-"));
@@ -83,65 +96,62 @@ beforeEach(async () => {
   await put(
     raw("openligadb/season-2026.json"),
     envelope(
-      [
-        {
-          matchID: 1,
-          matchDateTimeUTC: "2026-09-20T13:30:00Z",
-          group: { groupOrderID: 1 },
-          team1: { teamId: 0 },
-          team2: { teamId: 1 },
-          matchIsFinished: true,
-          matchResults: [{ resultTypeID: 2, pointsTeam1: 1, pointsTeam2: 0 }],
-        },
-        {
-          matchID: 2,
-          matchDateTimeUTC: "2026-10-10T13:30:00Z",
-          group: { groupOrderID: 2 },
-          team1: { teamId: 2 },
-          team2: { teamId: 3 },
-          matchIsFinished: false,
-          matchResults: [],
-        },
-        ...OTHER_MATCHES,
-      ],
+      SCHEDULE.map((m) =>
+        m.group.groupOrderID === 1
+          ? {
+              ...m,
+              matchIsFinished: true,
+              matchResults: [
+                { resultTypeID: 2, pointsTeam1: 1, pointsTeam2: 0 },
+              ],
+            }
+          : m,
+      ),
       "2026-09-26T10:00:00Z",
     ),
   );
   await put(
     raw("sofascore/rounds/round-01.json"),
     envelope({
-      events: [
-        {
-          id: 700,
-          homeTeam: { id: 1000 },
-          awayTeam: { id: 1001 },
-          roundInfo: { round: 1 },
-        },
-      ],
+      events: MATCHDAY_1.map((m, i) => ({
+        id: 700 + i,
+        startTimestamp: Date.parse(m.matchDateTimeUTC) / 1000,
+        homeTeam: { id: 1000 + m.team1.teamId },
+        awayTeam: { id: 1000 + m.team2.teamId },
+        roundInfo: { round: 1 },
+      })),
     }),
   );
-  await put(
-    raw("sofascore/matches/700/final/lineups.json"),
-    envelope(
-      { home: { players: lineup(0) }, away: { players: lineup(1) } },
-      "2026-09-21T08:15:00Z",
-    ),
-  );
-  await put(
-    raw("sofascore/matches/700/final/incidents.json"),
-    envelope(
-      {
-        incidents: [
-          {
-            incidentType: "goal",
-            incidentClass: "regular",
-            player: { id: 10 },
-          },
-        ],
-      },
-      "2026-09-21T08:16:00Z",
-    ),
-  );
+  for (const [i, m] of MATCHDAY_1.entries()) {
+    await put(
+      raw(`sofascore/matches/${700 + i}/final/lineups.json`),
+      envelope(
+        {
+          home: { players: lineup(m.team1.teamId) },
+          away: { players: lineup(m.team2.teamId) },
+        },
+        "2026-09-21T08:15:00Z",
+      ),
+    );
+    await put(
+      raw(`sofascore/matches/${700 + i}/final/incidents.json`),
+      envelope(
+        {
+          incidents:
+            i === 0
+              ? [
+                  {
+                    incidentType: "goal",
+                    incidentClass: "regular",
+                    player: { id: 10 },
+                  },
+                ]
+              : [],
+        },
+        "2026-09-21T08:16:00Z",
+      ),
+    );
+  }
 });
 
 const readData = async (file: string) =>
@@ -165,13 +175,13 @@ describe("pipeline build (raw → data, KONZEPT 6.5)", () => {
     expect((await readData("players.json")).length).toBe(414);
     expect(
       (await readData("fixtures.json"))
-        .slice(0, 2)
+        .slice(8, 10)
         .map((f: { sofascoreEventId?: number; dataState: string }) => [
           f.sofascoreEventId,
           f.dataState,
         ]),
     ).toEqual([
-      [700, "final"],
+      [708, "final"],
       [undefined, "none"],
     ]);
     const md1 = await readData("points/md-01.json");
@@ -218,6 +228,52 @@ describe("pipeline build (raw → data, KONZEPT 6.5)", () => {
       expect(await readData("fixtures.json")).toHaveLength(306);
     },
   );
+
+  describe("falsche Angaben im Spielplan (KONZEPT 6.4)", () => {
+    const PLAN = () => raw("openligadb/season-2026.json");
+    /** Ändert den Spielplan nach einem guten Lauf und erwartet den Abbruch. */
+    const expectStop = async (
+      change: (matches: typeof SCHEDULE) => void,
+      message: string,
+    ) => {
+      await run();
+      const before = await readData("fixtures.json");
+      const season = JSON.parse(await readFile(PLAN(), "utf8"));
+      change(season.data);
+      await put(PLAN(), season);
+      await expect(run()).rejects.toThrow(message);
+      expect(await readData("fixtures.json")).toEqual(before);
+    };
+    const first = (matches: typeof SCHEDULE) => matches[0]!;
+
+    it("Spiel in einem anderen Spieltag", () =>
+      expectStop(
+        (m) => (first(m).group.groupOrderID = 2),
+        "Spieltag 1: 8 Spiele mit 16 Vereinen",
+      ));
+
+    it("getauschte Paarung, obwohl der Spieltag vollständig bleibt", () =>
+      expectStop((m) => {
+        [m[0]!.team2, m[1]!.team2] = [m[1]!.team2, m[0]!.team2];
+      }, "Spiel 700 (Sofascore, Spieltag 1) fehlt im Spielplan"));
+
+    it("Anstoß deutlich vor der Zeit von Sofascore", () =>
+      expectStop(
+        (m) => (first(m).matchDateTimeUTC = "2026-09-20T12:00:00Z"),
+        "Spiel 700: Anstoß 2026-09-20T12:00:00Z, laut Sofascore erst",
+      ));
+
+    it("Anstoß nach dem Abruf der Spieldaten", () =>
+      expectStop(
+        (m) => (first(m).matchDateTimeUTC = "2026-09-25T13:30:00Z"),
+        "Spieldaten schon vom 2026-09-21T08:16:00Z",
+      ));
+
+    it("beendetes Spiel mit Anstoß in der Zukunft", () =>
+      expectStop((m) => {
+        m[9]!.matchIsFinished = true;
+      }, "Spiel 10: beendet, Anstoß aber erst 2027-05-22T13:30:00Z"));
+  });
 
   it("überspringt Kader-Einträge ohne Geburtsdatum mit Warnung", async () => {
     // Sofascore führt neu gemeldete Nachwuchsspieler zunächst nur mit ID und Namen.

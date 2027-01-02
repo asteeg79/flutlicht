@@ -14,7 +14,10 @@ beforeEach(async () => {
 });
 
 // NextAuth selbst wird hier nicht gebraucht, nur authorizeCredentials.
-vi.mock("next-auth", () => ({ default: () => ({}) }));
+vi.mock("next-auth", () => ({
+  default: () => ({}),
+  CredentialsSignin: class extends Error {},
+}));
 
 const { registerManager, resetPassword, updateProfile } =
   await import("@/lib/accounts");
@@ -340,6 +343,38 @@ describe("Anmeldung und Passwort-Reset (KONZEPT 8.3)", () => {
         NOW,
       ),
     ).rejects.toMatchObject({ message });
+  });
+});
+
+describe("Limit je Konto (KONZEPT 8.3)", () => {
+  // Eigene Adressen: Der Zähler lebt im Speicher und gilt für alle Tests dieser Datei.
+  const email = "limit@example.org";
+
+  it("sperrt die Anmeldung nach 30 Versuchen, auch mit richtigem Passwort", async () => {
+    await seedInvites();
+    await registerManager(input({ email }), NOW);
+    const attempt = (password: string) =>
+      authorizeCredentials({ email: "Limit@Example.org", password });
+    for (let i = 0; i < 29; i++) expect(await attempt("falsch")).toBeNull();
+    expect(await attempt("zehn-zeichen")).not.toBeNull();
+    await expect(attempt("zehn-zeichen")).rejects.toMatchObject({
+      code: "too-many",
+    });
+  });
+
+  it("sperrt den Reset nach 30 Versuchen mit 429, auch für unbekannte Adressen", async () => {
+    const attempt = () =>
+      resetPassword(
+        {
+          email: "niemand@example.org",
+          code: "RSET2345",
+          password: "ganz-neues-pw",
+        },
+        NOW,
+      );
+    for (let i = 0; i < 30; i++)
+      await expect(attempt()).rejects.toMatchObject({ status: 400 });
+    await expect(attempt()).rejects.toMatchObject({ status: 429 });
   });
 });
 

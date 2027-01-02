@@ -9,10 +9,11 @@ import {
 } from "@fm/core";
 import { z } from "zod";
 import { isAdminEmail } from "@/lib/admin-email";
-import { BadRequest, Conflict, parse } from "@/lib/errors";
+import { BadRequest, Conflict, parse, TooManyRequests } from "@/lib/errors";
 import { finals, gameData } from "@/lib/game-data";
 import { updateManager } from "@/lib/manager-writes";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { isAccountLimited } from "@/lib/rate-limit";
 import {
   loadEmailIndex,
   loadLeague,
@@ -133,6 +134,7 @@ export async function updateProfile(
 
 export async function resetPassword(raw: unknown, now: Date): Promise<void> {
   const input = parse(ResetInput, raw);
+  if (await isAccountLimited("reset", input.email)) throw new TooManyRequests();
   const userId = (await loadEmailIndex())[input.email];
   const league = await loadLeague();
   const reset = userId ? findReset(league, input.code, userId, now) : undefined;

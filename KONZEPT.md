@@ -102,7 +102,9 @@ Preisformel zusätzlich nach Punkten der Vorsaison, öffentliche Version (Abschn
 ### 2.5 Sperren
 - Jeder Spieler ist ab **90 Minuten vor Anpfiff seines Spiels** am aktuellen
   Spieltag gesperrt (`lockAt = kickoffUtc − 90 min`). Maßgeblich ist die
-  aktuelle Anstoßzeit laut `data/fixtures.json`.
+  aktuelle Anstoßzeit laut `data/fixtures.json`. Liegt sie später als die in der Woche
+  vor dem Spieltag von Sofascore gemeldete, gilt die frühere (`lockKickoffUtc`): Ein
+  nach hinten verlegtes Spiel öffnet keine Sperre und kein Transferfenster wieder.
 - Ist ein Spieler gesperrt, darf er weder in die Startelf noch aus ihr heraus,
   nicht auf der Bank umsortiert werden und weder Kapitän werden noch aufhören, Kapitän zu sein.
 - Ungesperrte Spieler bleiben frei tauschbar, auch wenn andere schon gesperrt sind.
@@ -154,7 +156,8 @@ Preisformel zusätzlich nach Punkten der Vorsaison, öffentliche Version (Abschn
   Spieltag und dem ersten gewerteten Spieltag der Saison (`core/participation`).
   Verschiebt der Admin den Saisonstart, gilt das für Tabelle, Sieger und Prämie gleich.
 - Die Aufstellungen **anderer** Manager sind pro Spieler erst ab dessen Sperre
-  sichtbar, danach dauerhaft.
+  sichtbar, danach dauerhaft. Auch ihre Spieltagspunkte und die Gesamttabelle zählen bis
+  zur Finalisierung nur sichtbare Spieler, sonst ließen sich die verdeckten errechnen.
 
 ### 2.9 Sonderfälle
 - **Ausgefallenes oder verlegtes Spiel:** Ein Spiel zählt für Spieltag N nur, wenn es
@@ -503,7 +506,9 @@ flutlicht/
   (Exit 0 = Build überspringen). Reine `raw/`-Commits lösen dadurch keinen Build aus.
 - **Sanity-Guard** in `pipeline build` (Muster WM-Tipp): Abbruch ohne Schreiben, wenn
   < 18 Vereine, < 400 Spieler, der Spielplan nicht genau 306 Spiele, ein als beendet markiertes Spiel < 22 Spieler mit
-  Minuten hat oder ein Preis außerhalb [0.5, 30] liegt.
+  Minuten hat oder ein Preis außerhalb [0.5, 30] liegt. Ebenso, wenn ein Spieltag nicht aus
+  9 Spielen mit 18 Vereinen besteht oder der Spielplan Sofascore widerspricht: Paarung fehlt,
+  Anstoß über 1 h früher als dort gemeldet, Anstoß erst nach Spielende oder Spieldaten.
 - **Fehler-Alarm:** `_alert.yml` übernimmst du 1:1 (Issue mit Label `pipeline-failure`).
 
 ### 6.5 Pipeline `pipeline build` (deterministisch, idempotent)
@@ -673,10 +678,12 @@ Alle unter `withUser` (Workgrid), außer den ausdrücklich öffentlichen
   allererste Konto braucht dafür keinen Einladungscode.
 - **Session und Konto:** Jede Route und Seite prüft das Token am Manager-Dokument. Ein
   Passwort-Reset (`sessionVersion`) und das Löschen des Kontos beenden alle Sessions. Der
-  Reset meldet außerdem alle Push-Geräte ab.
+  Reset meldet außerdem alle Push-Geräte ab. Abmelden räumt den Browser auf: Push-Gerät,
+  gespeicherte Seiten und Live-Stand.
 - **Rate-Limit** aus Workgrid-`middleware.ts`. Zusätzlich gilt für Login, Registrierung
   und Reset: 10 Versuche pro 15 Min. pro IP. Die IP ist die des Besuchers: hinter Cloudflare
-  `cf-connecting-ip` (`lib/client-ip.ts`), IPv6 je /64. Tick und Lebenszeichen laufen an der
+  `cf-connecting-ip` (`lib/client-ip.ts`), IPv6 je /64. Login und Reset sind außerdem auf
+  je 30 Versuche pro 15 Min. und E-Mail-Adresse begrenzt, egal von welcher IP. Tick und Lebenszeichen laufen an der
   Middleware vorbei und prüfen nur ihr Bearer-Secret.
 - Einladungs- und Reset-Codes: 8 Zeichen aus `[A-HJ-NP-Z2-9]`, einmalig; Reset-Codes
   laufen nach 24 h ab. Je Konto gilt nur der neueste; ein Reset entwertet alle offenen.

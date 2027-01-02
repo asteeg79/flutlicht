@@ -11,6 +11,7 @@ beforeEach(async () => {
 // Statt des Cookies: das, was NextAuth aus dem JWT macht (Callbacks aus auth.config).
 let token: Record<string, unknown> | null = null;
 vi.mock("next-auth", () => ({
+  CredentialsSignin: class extends Error {},
   default: () => ({
     auth: async () =>
       token &&

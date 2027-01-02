@@ -21,7 +21,7 @@ export const allManagers = cache(listAllManagers);
 
 /** Gesamttabelle, je Request nur einmal berechnet (Seitenleiste, Team, Tabelle). */
 export const currentLeagueTable = cache(async () =>
-  leagueTable(await allManagers()),
+  leagueTable(await allManagers(), new Date()),
 );
 
 /** Nur für Admins; alle anderen sehen eine 404, nicht einmal die Existenz der Seite. */

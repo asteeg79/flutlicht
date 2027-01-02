@@ -73,7 +73,8 @@ export function roundScore(
 /**
  * Was ein Betrachter von einer Wertung sehen darf (2.8): die eigene ganz, nach der
  * Finalisierung alle; fremde Starter erst ab ihrer Sperre, den Kapitänsbonus erst
- * ab der Sperre des Kapitäns.
+ * ab der Sperre des Kapitäns. `total` zählt nur das Sichtbare: Aus der vollen Summe
+ * ließen sich die verdeckten Plätze errechnen.
  */
 export function visibleScore(
   round: RoundScore,
@@ -82,30 +83,60 @@ export function visibleScore(
     status: MatchdayPoints["status"];
     locked: ReadonlySet<number>;
   },
-): { slots: SlotScore[]; captainBonus: number; hidden: number } {
+): {
+  slots: SlotScore[];
+  captainBonus: number;
+  hidden: number;
+  total: number;
+} {
   const visible = (id: number) =>
     view.own || view.status === "final" || view.locked.has(id);
   const slots = round.score.slots.filter((s) => visible(s.starterId));
+  const captainBonus = visible(round.lineup.captain)
+    ? round.score.captainBonus
+    : 0;
   return {
     slots,
-    captainBonus: visible(round.lineup.captain) ? round.score.captainBonus : 0,
+    captainBonus,
     hidden: round.score.slots.length - slots.length,
+    total:
+      slots.reduce((sum, s) => sum + s.points, 0) +
+      captainBonus -
+      round.score.transferPenalty,
   };
 }
 
-/** Punkte je Manager und Spieltag; nur gewertete Spieltage (`participation`). */
+/**
+ * Punkte je Manager und Spieltag; nur gewertete Spieltage (`participation`). Mit
+ * `lockedOf` (gesperrte Spieler je Spieltag) zählt vor der Finalisierung nur, was alle
+ * sehen dürfen (`visibleScore`): für jede Ausgabe, die andere Manager zu sehen bekommen.
+ */
 export function scoreLeague(
   managers: readonly ScoringManager[],
   points: readonly MatchdayPoints[],
   positions: ReadonlyMap<number, Position>,
   firstScoredMatchday: number,
+  lockedOf?: (matchday: number) => ReadonlySet<number>,
 ): Map<string, Map<number, ManagerScore>> {
+  const lockedBy = new Map(
+    lockedOf ? points.map((md) => [md.matchday, lockedOf(md.matchday)]) : [],
+  );
   const out = new Map<string, Map<number, ManagerScore>>();
   for (const m of managers) {
     const byMatchday = new Map<number, ManagerScore>();
     for (const md of points) {
       const round = roundScore(m, md, positions, firstScoredMatchday);
-      if (round?.kind === "scored") byMatchday.set(md.matchday, round.score);
+      if (round?.kind !== "scored") continue;
+      const locked = lockedBy.get(md.matchday);
+      byMatchday.set(
+        md.matchday,
+        locked
+          ? {
+              ...round.score,
+              ...visibleScore(round, { own: false, status: md.status, locked }),
+            }
+          : round.score,
+      );
     }
     out.set(m.userId, byMatchday);
   }

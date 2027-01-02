@@ -253,6 +253,7 @@ const SofaRound = z.object({
   events: z.array(
     z.object({
       id: z.int(),
+      startTimestamp: z.int(),
       homeTeam: z.object({ id: z.int() }),
       awayTeam: z.object({ id: z.int() }),
       roundInfo: z.object({ round: z.int() }).optional(),
@@ -275,6 +276,7 @@ export async function readRounds(rawDir: string): Promise<RoundEvent[]> {
         matchday: e.roundInfo?.round ?? matchday,
         homeTeamId: e.homeTeam.id,
         awayTeamId: e.awayTeam.id,
+        startUtc: new Date(e.startTimestamp * 1000).toISOString(),
       });
     }
   }

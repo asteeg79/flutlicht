@@ -20,7 +20,11 @@ export interface LiveEvent {
   captain: boolean;
 }
 
-export const snapshotKey = (matchday: number) => `flutlicht-live-${matchday}`;
+/** Anfang aller Schlüssel; das Abmelden löscht sie (lib/sign-out-cleanup.ts). */
+export const SNAPSHOT_PREFIX = "flutlicht-live-";
+/** Je Konto: Im selben Browser kann sich ein anderer Manager anmelden. */
+export const snapshotKey = (userId: string, matchday: number) =>
+  `${SNAPSHOT_PREFIX}${userId}-${matchday}`;
 
 export function parseSnapshot(raw: string | null): LiveSnapshot | null {
   if (!raw) return null;

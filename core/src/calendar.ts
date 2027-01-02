@@ -9,7 +9,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type CalendarFixture = Pick<
   Fixture,
-  "matchday" | "kickoffUtc" | "homeTeamId" | "awayTeamId" | "status"
+  | "matchday"
+  | "kickoffUtc"
+  | "lockKickoffUtc"
+  | "homeTeamId"
+  | "awayTeamId"
+  | "status"
 >;
 
 export interface NextLock<F extends CalendarFixture = Fixture> {
@@ -47,10 +52,16 @@ export interface MatchdayCalendar<F extends CalendarFixture = Fixture> {
   nextLock(now: Date): NextLock<F> | null;
 }
 
-/** Sperre eines Spiels: Anpfiff − 90 Min. (2.5). */
-export function lockAt(fixture: Pick<Fixture, "kickoffUtc">): Date {
+/**
+ * Sperre eines Spiels: Anpfiff − 90 Min. (2.5). Wird ein Spiel nach hinten verlegt, bleibt
+ * die frühere Anstoßzeit maßgeblich: Eine Sperre öffnet sich nicht wieder.
+ */
+export function lockAt(
+  fixture: Pick<Fixture, "kickoffUtc" | "lockKickoffUtc">,
+): Date {
   return new Date(
-    Date.parse(fixture.kickoffUtc) - RULES.lockLeadMinutes * 60_000,
+    Date.parse(fixture.lockKickoffUtc ?? fixture.kickoffUtc) -
+      RULES.lockLeadMinutes * 60_000,
   );
 }
 
