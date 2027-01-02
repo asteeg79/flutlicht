@@ -197,7 +197,7 @@ test("Team: rote Badges nach ungültigem Tausch verschwinden wieder", async ({
   await expect(errors).toHaveCount(0, { timeout: 3000 });
 });
 
-test("App installieren: iPhone mit Anleitung, Android mit Knopf", async ({
+test("App installieren: Knopf öffnet die Schritte oder den Dialog des Browsers", async ({
   page,
   context,
 }, info) => {
@@ -209,11 +209,12 @@ test("App installieren: iPhone mit Anleitung, Android mit Knopf", async ({
   await context.clearCookies();
   await page.goto("/login");
   const login = page.getByRole("region", { name: "App installieren" });
+  const button = login.getByRole("button", { name: "App installieren" });
+  // Ohne Angebot des Browsers klappt der Knopf die Schritte auf.
+  await button.click();
   if (iphone) {
     await expect(login).toContainText("Zum Home-Bildschirm");
-    await expect(login.getByRole("button")).toHaveCount(0);
   } else {
-    // Ohne Angebot des Browsers: Hinweis aufs Browsermenü.
     await expect(login).toContainText("Browsermenü");
     // Chrome bietet die Installation an (hier simuliert): Knopf öffnet den Dialog.
     await page.evaluate(() => {
@@ -225,7 +226,8 @@ test("App installieren: iPhone mit Anleitung, Android mit Knopf", async ({
       });
       window.dispatchEvent(event);
     });
-    await login.getByRole("button", { name: "App installieren" }).click();
+    await expect(login).not.toContainText("Browsermenü");
+    await button.click();
     await expect(
       page.getByRole("status").filter({ hasText: "Home-Bildschirm" }),
     ).toBeVisible();
@@ -234,11 +236,60 @@ test("App installieren: iPhone mit Anleitung, Android mit Knopf", async ({
         () => (window as unknown as { promptCalls: number }).promptCalls,
       ),
     ).toBe(1);
-    // Das Angebot gilt einmal: danach wieder nur der Hinweis.
-    await expect(login.getByRole("button")).toHaveCount(0);
+    // Das Angebot gilt einmal: danach wieder die Schritte.
+    await expect(login).toContainText("Browsermenü");
   }
   await page.screenshot({
     path: `test-results/devices/${info.project.name}/login-installieren.png`,
     fullPage: true,
+  });
+});
+
+test("App installieren: Angebot vor dem Start der Seite geht nicht verloren", async ({
+  page,
+  context,
+}, info) => {
+  test.skip(
+    info.project.name.startsWith("iphone"),
+    "Safari kennt kein Angebot",
+  );
+  await context.clearCookies();
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () =>
+      window.dispatchEvent(
+        Object.assign(new Event("beforeinstallprompt"), {
+          prompt: async () => {},
+          userChoice: Promise.resolve({ outcome: "accepted" }),
+        }),
+      ),
+    );
+  });
+  await page.goto("/login");
+  await page
+    .getByRole("region", { name: "App installieren" })
+    .getByRole("button", { name: "App installieren" })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Home-Bildschirm" }),
+  ).toBeVisible();
+});
+
+test.describe("am Computer", () => {
+  test.use({
+    userAgent:
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    hasTouch: false,
+    isMobile: false,
+  });
+
+  test("App installieren: ohne Angebot Hinweis aufs Handy", async ({
+    page,
+    context,
+  }) => {
+    await context.clearCookies();
+    await page.goto("/login");
+    const login = page.getByRole("region", { name: "App installieren" });
+    await login.getByRole("button", { name: "App installieren" }).click();
+    await expect(login).toContainText("auf deinem Handy");
   });
 });

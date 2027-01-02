@@ -9,8 +9,16 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+declare global {
+  interface Window {
+    /** Vor dem Start von React abgefangen (INSTALL_SCRIPT). */
+    __installPrompt?: Event;
+  }
+}
+
 // Der Browser feuert beforeinstallprompt einmal, oft vor dem ersten Rendern. Deshalb
-// fängt InstallPromptCatcher (Root-Layout) es app-weit ab und hebt es hier auf.
+// fängt InstallPromptCatcher (Root-Layout) es app-weit ab und hebt es hier auf; was noch
+// früher kam, liegt in window.__installPrompt.
 let deferred: InstallPromptEvent | null = null;
 let installed = false;
 const listeners = new Set<() => void>();
@@ -29,6 +37,10 @@ export function catchInstallPrompt(): () => void {
   };
   window.addEventListener("beforeinstallprompt", onPrompt);
   window.addEventListener("appinstalled", onInstalled);
+  if (window.__installPrompt) {
+    onPrompt(window.__installPrompt);
+    delete window.__installPrompt;
+  }
   return () => {
     window.removeEventListener("beforeinstallprompt", onPrompt);
     window.removeEventListener("appinstalled", onInstalled);
