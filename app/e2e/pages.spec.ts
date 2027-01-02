@@ -27,6 +27,13 @@ test("Spieltag, Tabelle und Spielerprofil", async ({ page }) => {
 
   await page.getByRole("link", { name: "Tabelle", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Tabelle" })).toBeVisible();
+  // Alle Manager stehen da, auch vor dem ersten gewerteten Spieltag.
+  await expect(
+    page
+      .getByRole("list", { name: "Gesamttabelle" })
+      .getByRole("listitem")
+      .first(),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Bundesliga", exact: true }).click();
   await expect(page).toHaveURL(/\/tabelle\/bundesliga$/);
   await expect(

@@ -4,6 +4,7 @@ Getroffene Annahmen und Abweichungen von KONZEPT.md. Neueste Einträge oben.
 
 | Datum | Frage | Entscheidung | Begründung |
 |---|---|---|---|
+| 2027-01-02 | Was zeigt die Tabelle vor dem ersten gewerteten Spieltag? | Alle Manager mit 0 Punkten auf dem geteilten Platz 1, dazu den Hinweis, ab wann gewertet wird. Podest, Medaillen und Verlauf erscheinen erst mit dem ersten gewerteten Spieltag | Wunsch von Alex: Die Runde soll schon vor dem Start zu sehen sein. Ein Podest bei Gleichstand aller wäre zufällig besetzt |
 | 2027-01-02 | Rückrunde: Wie startet die Runde ab Spieltag 18 für alle neu? | Neustart im Admin-Bereich mit Rückfrage. Alles vor Spieltag 18 zählt nicht mehr und wird ausgeblendet, die Dokumente behalten die alten Stände. Bestehende behalten Team und Geld, Neue bekommen 85 Mio., bis zum Start darf jeder frei umbauen | Entscheidung von Alex. Der Saisonstart ließ sich in der laufenden Saison bisher nicht ändern; ausgelöst wird der Neustart bewusst von Hand |
 | 2027-01-02 | Rückrunde: Was passiert mit Spieltag 15 bis 17? | Schattenbetrieb über drei Spieltage (`RULES.shadowMatchdays`) statt einem (ändert den Eintrag vom 27.09.): sichtbar, ohne Wertung und Gutschrift | Alex wollte sie nicht zählen lassen; als Probe können neue Mitspieler üben |
 | 2027-01-02 | Rückrunde: Die Preise begannen mit dem ersten gewerteten Spieltag. Wie laufen sie beim Neustart weiter? | `pricesFromMatchday` in `raw/manual/season.json`, beim Neustart auf den bisherigen Start gesetzt | Sonst fielen alle Preise auf den Startwert und blieben bis Spieltag 18 stehen |
