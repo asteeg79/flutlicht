@@ -121,6 +121,66 @@ test("Team: Formationsleiste einzeilig, Auswahl lässt das Spielfeld sichtbar", 
   await expect(sheet).toHaveCount(0);
 });
 
+test("Team: Fünferreihen passen auf den Bildschirm, ohne sich zu überlappen", async ({
+  page,
+}, info) => {
+  const formations = page.getByRole("group", { name: "Formation wählen" });
+  for (const [formation, label] of [
+    ["3-5-2", "Mittelfeld"],
+    ["5-3-2", "Abwehr"],
+  ] as const) {
+    const button = formations.getByRole("button", { name: formation });
+    // Solange die letzte Änderung speichert, nimmt die Seite keinen Tipp an.
+    await expect(async () => {
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true", {
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 15_000 });
+    const row = page.locator(
+      `[data-testid=player-token][aria-label*="${label}"]`,
+    );
+    await expect(row).toHaveCount(5);
+    // Längster Gegner der Liga in allen Plätzen: So hängt der Test nicht am Spielplan.
+    await row.getByTestId("token-club").evaluateAll((els) => {
+      for (const el of els) el.textContent = "Leverkusen";
+    });
+    await expect(async () => {
+      // Erst messen, wenn das Einploppen vorbei ist: Vorher sind die Spieler kleiner.
+      await page
+        .getByTestId("player-token")
+        .evaluateAll((tokens) =>
+          Promise.all(
+            tokens
+              .flatMap((t) => t.getAnimations({ subtree: true }))
+              .map((a) => a.finished),
+          ).then(() => undefined),
+        );
+      // Gemessen wird, was man sieht: Foto, Abzeichen, Schild und Unterzeile.
+      const boxes = await row.evaluateAll((tokens) =>
+        tokens.map((t) => {
+          const r = [t, ...t.querySelectorAll("*")]
+            .map((e) => e.getBoundingClientRect())
+            .filter((x) => x.width > 0); // ohne Ausgeblendetes
+          return {
+            left: Math.min(...r.map((x) => x.left)),
+            right: Math.max(...r.map((x) => x.right)),
+          };
+        }),
+      );
+      const width = page.viewportSize()!.width;
+      expect(boxes[0]!.left).toBeGreaterThanOrEqual(0);
+      expect(boxes[4]!.right).toBeLessThanOrEqual(width);
+      // Die Abzeichen ragen absichtlich etwas heraus, mehr als 4 px Überlappung stört.
+      for (let i = 1; i < boxes.length; i++)
+        expect(boxes[i]!.left).toBeGreaterThan(boxes[i - 1]!.right - 4);
+    }).toPass({ timeout: 10_000 });
+    await page.screenshot({
+      path: `test-results/devices/${info.project.name}/team-${formation}.png`,
+    });
+  }
+});
+
 test("Team: rote Badges nach ungültigem Tausch verschwinden wieder", async ({
   page,
 }) => {
