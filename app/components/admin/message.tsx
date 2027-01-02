@@ -76,18 +76,18 @@ export function MessageAll() {
         </SmallButton>
       </div>
       {report ? (
-        <div role="status" className="mt-3 space-y-1 text-sm">
-          <p>
+        <output className="mt-3 block space-y-1 text-sm">
+          <span className="block">
             {report.reached.length > 0
               ? `Erreicht: ${report.reached.join(", ")}`
               : "Niemand wurde erreicht."}
-          </p>
+          </span>
           {report.missed.length > 0 ? (
-            <p className="text-muted">
+            <span className="block text-muted">
               Nicht erreicht (kein Push oder Fehler): {report.missed.join(", ")}
-            </p>
+            </span>
           ) : null}
-        </div>
+        </output>
       ) : null}
     </Section>
   );
