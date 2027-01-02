@@ -2,7 +2,12 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { setCaptain, swapPlayers, type Lineup } from "@fm/core";
+import {
+  setCaptain,
+  swapPlayers,
+  type Lineup,
+  type MatchdayPoints,
+} from "@fm/core";
 
 beforeEach(async () => {
   vi.stubEnv("FM_LOCAL_DATA_DIR", await mkdtemp(join(tmpdir(), "fm-lineup-")));
@@ -38,6 +43,7 @@ const ctx = (now: string, unfinalized: number[] = []) => ({
   players,
   fixtures,
   finals: finalsUntil(8, "2026-11-02T07:00:00Z"),
+  points: [] as MatchdayPoints[],
   startBudget: 85,
   firstScoredMatchday: 8,
   unfinalized,
@@ -68,6 +74,35 @@ describe("PUT /api/lineup mit Sperren (KONZEPT 2.5, Abnahme M7)", () => {
       message:
         "Spieler 15: Dieser Spieler ist gesperrt und kann nicht mehr ein- oder ausgewechselt werden.",
     });
+  });
+
+  it("sperrt nach einem Vereinswechsel, wer am Spieltag schon Punkte hat", async () => {
+    // Spieler 11 (jetzt Verein 3, Sperre erst Samstag) hat am Freitag für seinen alten Klub gespielt.
+    const doc = await withSquad();
+    const lineup = swapped(doc.lineup!, 11, 15);
+    const points = [
+      { matchday: 9, players: { "11": {} } },
+    ] as unknown as MatchdayPoints[];
+    const beforeLocks = "2026-11-06T17:59:00Z";
+    await expect(
+      updateLineup(
+        doc.userId,
+        { lineup, updatedAt: UPDATED },
+        { ...ctx("2026-11-06T18:00:00Z"), points },
+      ),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: expect.stringContaining("Spieler 1"),
+    });
+    expect(
+      (
+        await updateLineup(
+          doc.userId,
+          { lineup, updatedAt: UPDATED },
+          ctx(beforeLocks),
+        )
+      ).lineup,
+    ).toEqual(lineup);
   });
 
   it("erlaubt den Tausch zweier ungesperrter Spieler am laufenden Spieltag", async () => {

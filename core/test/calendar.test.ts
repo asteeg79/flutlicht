@@ -276,3 +276,60 @@ describe("nach hinten verlegtes Spiel (KONZEPT 2.5)", () => {
     expect(calendar.started(1, fridayNight)).toBe(true);
   });
 });
+
+describe("Sperren über den Spieltag hinaus (KONZEPT 2.5)", () => {
+  // Spieltag 5 läuft noch, Verein 1 hat sein Spiel von Spieltag 7 schon vorgezogen gespielt.
+  const fixtures = [
+    game(5, "2026-10-04T13:30:00Z", { homeTeamId: 1, awayTeamId: 2 }),
+    game(5, "2026-10-04T15:30:00Z", { homeTeamId: 3, awayTeamId: 4 }),
+    game(6, "2026-10-10T13:30:00Z", { homeTeamId: 1, awayTeamId: 3 }),
+    game(7, "2026-09-30T18:30:00Z", { homeTeamId: 1, awayTeamId: 4 }),
+    game(7, "2026-10-17T13:30:00Z", { homeTeamId: 2, awayTeamId: 3 }),
+  ];
+  const cal = matchdayCalendar(
+    fixtures,
+    finalsUntil(4, "2026-09-28T07:00:00Z"),
+  );
+  const players = [1, 2, 3, 4].map((id) => ({ id, teamId: id }));
+
+  it("ein vorgezogenes Spiel sperrt ab seinem eigenen Anpfiff", () => {
+    expect(
+      cal.lockedPlayers(players, new Date("2026-09-30T16:59:00Z")),
+    ).toEqual(new Set());
+    expect(
+      cal.lockedPlayers(players, new Date("2026-10-01T12:00:00Z")),
+    ).toEqual(new Set([1, 4]));
+    expect(cal.playerLock(players[0]!)).toEqual(
+      new Date("2026-09-30T17:00:00Z"),
+    );
+  });
+
+  it("gilt nur für die Aufstellung, nicht für die Ansicht eines anderen Spieltags", () => {
+    expect(
+      cal.lockedPlayers(players, new Date("2026-10-01T12:00:00Z"), 5),
+    ).toEqual(new Set());
+  });
+
+  it("endet mit der Finalisierung des Spieltags", () => {
+    const later = matchdayCalendar(
+      fixtures,
+      finalsUntil(7, "2026-10-19T07:00:00Z"),
+    );
+    expect(
+      later.lockedPlayers(players, new Date("2026-10-20T12:00:00Z")).size,
+    ).toBe(0);
+  });
+
+  it("wer am Spieltag schon Punkte hat, bleibt auch nach einem Vereinswechsel gesperrt", () => {
+    const moved = { id: 9, teamId: 3 };
+    const now = new Date("2026-10-04T13:45:00Z");
+    expect(cal.lockedPlayers([moved], now).size).toBe(0);
+    const withPoints = matchdayCalendar(
+      fixtures,
+      finalsUntil(4, "2026-09-28T07:00:00Z"),
+      [{ matchday: 5, players: { "9": {} as never } }],
+    );
+    expect(withPoints.lockedPlayers([moved], now)).toEqual(new Set([9]));
+    expect(withPoints.lockedPlayers([moved], now, 5)).toEqual(new Set([9]));
+  });
+});

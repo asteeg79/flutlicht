@@ -97,6 +97,8 @@ describe("API-Riegel in der Middleware", () => {
     // Kodierte Schreibweisen derselben Routen
     "/api/auth/%72egister",
     "/api/auth/callback/%63redentials",
+    "/api/auth//reset",
+    "/api/auth/callback%2F/credentials",
   ])("%s hat per POST das strenge Auth-Limit", async (path) => {
     limited.auth = true;
     expect((await middleware(request(path, { method: "POST" }))).status).toBe(

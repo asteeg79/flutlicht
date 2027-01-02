@@ -335,7 +335,11 @@ describe("Scraper-Alarm", () => {
 });
 
 describe("finalizeManager", () => {
-  const NO_BONUS = { firstScoredMatchday: 8, bonus: 0 };
+  const NO_BONUS = {
+    firstScoredMatchday: 8,
+    bonus: 0,
+    finalizedAt: "2026-11-02T07:00:00Z",
+  };
   const md8 = [
     { matchday: 8, kickoffUtc: "2026-10-30T19:30:00Z" },
     { matchday: 9, kickoffUtc: SAT },

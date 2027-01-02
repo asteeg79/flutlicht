@@ -4,7 +4,8 @@ import pytest
 
 from fm_scraper.jobs import match_final, round_events
 from fm_scraper.raw import read_raw
-from tests.conftest import FakeTransport, ok
+from fm_scraper.client import RawResponse
+from tests.conftest import FT, FakeTransport, ok
 
 
 def event(id_: int, status: str) -> dict:
@@ -31,20 +32,22 @@ def write_round(tmp_path, events):
 
 def test_match_final_holt_nur_beendete_spiele(make_client, tmp_path):
     write_round(tmp_path, [event(1, "finished"), event(2, "notstarted")])
-    request = FakeTransport(ok(b'{"home":{}}'), ok(b'{"incidents":[]}'))
+    request = FakeTransport(ok(FT), ok(b'{"home":{}}'))
     client, _ = make_client(request)
-    written = match_final.run(client, tmp_path, 5)
+    written, complete = match_final.run(client, tmp_path, 5)
+    assert complete
     assert [p.relative_to(tmp_path).as_posix() for p in written] == [
         "sofascore/matches/1/final/lineups.json",
         "sofascore/matches/1/final/incidents.json",
     ]
-    assert request.urls[0].endswith("/event/1/lineups")
-    assert read_raw(written[1]) == {"incidents": []}
+    assert request.urls[0].endswith("/event/1/incidents")
+    assert read_raw(written[1]) == json.loads(FT)
+    assert json.loads(written[1].read_text())["url"].endswith("/event/1/incidents")
 
 
 def test_match_final_mit_event_holt_nur_dieses_spiel(make_client, tmp_path):
     write_round(tmp_path, [event(1, "finished"), event(3, "finished")])
-    request = FakeTransport(ok(), ok())
+    request = FakeTransport(ok(FT), ok())
     client, _ = make_client(request)
     match_final.run(client, tmp_path, 5, event_id=3)
     assert all("/event/3/" in u for u in request.urls)
@@ -61,7 +64,7 @@ def test_match_final_ueberspringt_vorhandene_spiele(make_client, tmp_path):
     done = tmp_path / "sofascore/matches/1/final"
     done.mkdir(parents=True)
     (done / "incidents.json").write_text("{}")
-    request = FakeTransport(ok(), ok())
+    request = FakeTransport(ok(FT), ok())
     client, _ = make_client(request)
     match_final.run(client, tmp_path, 5)
     assert all("/event/3/" in u for u in request.urls)
@@ -78,9 +81,9 @@ def test_match_final_mit_rundendatei_von_vor_dem_spieltag(make_client, tmp_path)
     ]
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "fixtures.json").write_text(json.dumps(fixtures))
-    request = FakeTransport(ok(), ok())
+    request = FakeTransport(ok(FT), ok())
     client, _ = make_client(request)
-    written = match_final.run(client, raw, 5)
+    written, _ = match_final.run(client, raw, 5)
     assert len(written) == 2
     assert all("/event/1/" in u for u in request.urls)
 
@@ -90,3 +93,17 @@ def test_match_final_ohne_beendetes_spiel_ist_ein_fehler(make_client, tmp_path):
     client, _ = make_client(FakeTransport())
     with pytest.raises(SystemExit):
         match_final.run(client, tmp_path, 5)
+
+
+@pytest.mark.parametrize("antwort", [ok(b'{"incidents":[]}'), RawResponse(404, b"{}")])
+def test_match_final_speichert_kein_spiel_ohne_abpfiff(make_client, tmp_path, antwort):
+    """OpenLigaDB nennt ein Spiel beendet, das noch nicht gespielt ist: nichts speichern, später noch einmal."""
+    write_round(tmp_path, [event(1, "finished"), event(3, "finished")])
+    request = FakeTransport(antwort, ok(FT), ok())
+    client, _ = make_client(request)
+    written, complete = match_final.run(client, tmp_path, 5)
+    assert not complete
+    assert {p.parent.parent.name for p in written} == {"3"}
+    assert not match_final.has_final(tmp_path, 1)
+    # Ein Abruf für das offene Spiel, keine Aufstellung.
+    assert [u.split("/event/")[1] for u in request.urls] == ["1/incidents", "3/incidents", "3/lineups"]

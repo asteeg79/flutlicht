@@ -62,10 +62,11 @@ describe("PUT /api/me", () => {
   it("ändert nur das eigene Konto und liefert die neuen Namen", async () => {
     session = { user: { id: "u1" } };
     const res = await put({ displayName: "Tommy", teamName: "Kreidelinie FC" });
-    expect(updateProfile).toHaveBeenCalledWith("u1", {
-      displayName: "Tommy",
-      teamName: "Kreidelinie FC",
-    });
+    expect(updateProfile).toHaveBeenCalledWith(
+      "u1",
+      { displayName: "Tommy", teamName: "Kreidelinie FC" },
+      { session: expect.objectContaining({ userId: "u1" }) },
+    );
     expect(await res.json()).toEqual({
       displayName: "Tommy",
       teamName: "Kreidelinie FC",

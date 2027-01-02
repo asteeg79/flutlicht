@@ -15,6 +15,19 @@ const SALT_BYTES = 16;
 
 export const MIN_PASSWORD_LENGTH = 10;
 
+/**
+ * Passt zu keinem Passwort. Die Anmeldung prüft für unbekannte Adressen dagegen, damit sie
+ * so lange dauert wie bei einem bestehenden Konto.
+ */
+export const DUMMY_HASH = [
+  "scrypt",
+  N,
+  R,
+  P,
+  Buffer.alloc(SALT_BYTES).toString("base64"),
+  Buffer.alloc(KEYLEN).toString("base64"),
+].join("$");
+
 function scrypt(
   password: string,
   salt: Buffer,

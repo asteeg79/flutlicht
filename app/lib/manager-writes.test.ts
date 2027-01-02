@@ -68,6 +68,23 @@ describe("updateManager: ein Schreibweg für das Manager-Dokument", () => {
     expect(await storage.loadManager(doc.userId)).toEqual(doc);
   });
 
+  it("eine inzwischen beendete Session schreibt nichts mehr: 401", async () => {
+    const before = await saveDoc();
+    await updateManager(before.userId, (doc) => ({
+      ...doc,
+      sessionVersion: 1,
+    }));
+    await expect(
+      updateManager(before.userId, (doc) => ({ ...doc, teamName: "Alt" }), {
+        session: before,
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+    await updateManager(before.userId, (doc) => ({ ...doc, teamName: "Neu" }), {
+      session: { sessionVersion: 1 },
+    });
+    expect((await storage.loadManager(before.userId))?.teamName).toBe("Neu");
+  });
+
   it("unbekanntes Konto: 404", async () => {
     await expect(
       updateManager(OTHER, (d) => d, { stamp: NOW }),

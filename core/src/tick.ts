@@ -306,13 +306,25 @@ export function finalizeManager(
   matchday: number,
   calendar: Pick<MatchdayCalendar, "isBreak">,
   /** Spieltagsprämie (2.7), vorab für alle Manager mit `matchdayBonuses` berechnet. */
-  bonus: { firstScoredMatchday: number; bonus: number },
+  bonus: {
+    firstScoredMatchday: number;
+    bonus: number;
+    /** Stand der finalen Punkte; undefined, wenn es keine gibt. */
+    finalizedAt: string | undefined;
+  },
 ): ManagerDoc {
   const key = String(matchday);
   const kind = participation(doc, matchday, bonus.firstScoredMatchday);
-  // Eingefroren wird, was gewertet wird, und der Schattenbetrieb (zum Nachsehen).
+  // Eingefroren wird, was gewertet wird, und der Schattenbetrieb (zum Nachsehen). Den
+  // Schattenspieltag nur mit einer Aufstellung von davor: Eine spätere sähen sonst alle vor
+  // ihrer Sperre (2.8). Gewertete Spieltage schützt schon `finalizationPending`.
+  const inTime =
+    kind === "scored" ||
+    (kind === "shadow" &&
+      bonus.finalizedAt !== undefined &&
+      Date.parse(doc.updatedAt) <= Date.parse(bonus.finalizedAt));
   const lineupHistory =
-    doc.lineup && kind !== null && doc.lineupHistory[key] === undefined
+    doc.lineup && inTime && doc.lineupHistory[key] === undefined
       ? { ...doc.lineupHistory, [key]: doc.lineup }
       : doc.lineupHistory;
   // Gutgeschrieben wird nur an gewerteten Spieltagen und nur einmal.
@@ -354,5 +366,6 @@ export function matchdayFinalizer(
     finalizeManager(doc, matchday, calendar, {
       firstScoredMatchday,
       bonus: bonuses.get(doc.userId)?.bonus ?? 0,
+      finalizedAt: md?.generatedAt,
     });
 }

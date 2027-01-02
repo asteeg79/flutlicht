@@ -94,7 +94,10 @@ function supportende(zyklen, zyklus, heute) {
   if (!z) return { status: "unbekannt", ende: "" };
   if (z.eol === true) return { status: "abgelaufen", ende: "" };
   if (z.eol === false) return { status: "ok", ende: "" };
+  // Fremder Text landet im Issue, auch im Markdown der Tabelle: nur echte Daten annehmen.
   const ende = String(z.eol);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ende) || Number.isNaN(Date.parse(ende)))
+    return { status: "unbekannt", ende: "" };
   const tage = (Date.parse(ende) - heute.getTime()) / TAG_MS;
   let status = "ok";
   if (tage <= 0) status = "abgelaufen";

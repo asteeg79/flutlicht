@@ -4,11 +4,13 @@ from datetime import datetime, timezone
 
 import pytest
 
+from fm_scraper import config
 from fm_scraper.client import (
     Client,
     FetchError,
     PauseRequired,
     RawResponse,
+    TooLarge,
     _fetched_response,
     _page_response,
     classify,
@@ -241,3 +243,21 @@ def test_log_maskiert_zeilenumbrueche_aus_daten(make_client, caplog):
         client.get_json("u1\nGEFAELSCHT")
     assert all("\n" not in r.getMessage() for r in caplog.records)
     assert "u1\\nGEFAELSCHT" in caplog.text
+
+
+def test_zu_grosse_antwort_ist_ein_fehler_ohne_sperre(make_client, tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "MAX_RESPONSE_BYTES", 10)
+    fallback = FakeTransport()
+    client, _ = make_client(FakeTransport(ok(b"[" + b"1," * 10 + b"1]")), fallback)
+    with pytest.raises(TooLarge):
+        client.get_json("u1")
+    assert fallback.urls == []
+    assert not (tmp_path / "state.json").exists()
+    # 403 und 429 bleiben, was sie sind, egal wie groß der Inhalt ist.
+    assert classify(RawResponse(403, b"x" * 11), expect_json=True) == "blocked"
+    assert classify(RawResponse(429, b"x" * 11), expect_json=True) == "rate-limited"
+
+
+def test_browser_meldet_zu_grossen_inhalt():
+    assert _page_response({"status": 200, "tooLarge": True}).too_large
+    assert _fetched_response({"status": 200, "tooLarge": True}).too_large

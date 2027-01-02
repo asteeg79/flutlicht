@@ -2,7 +2,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { validateLineup } from "@fm/core";
+import { validateLineup, type MatchdayPoints } from "@fm/core";
 
 beforeEach(async () => {
   vi.stubEnv("FM_LOCAL_DATA_DIR", await mkdtemp(join(tmpdir(), "fm-squad-")));
@@ -33,6 +33,7 @@ const ctx = (now: string, finals = finalsUntil(7, "2026-10-26T07:00:00Z")) => ({
   players,
   fixtures,
   finals,
+  points: [] as MatchdayPoints[],
   startBudget: 85,
   firstScoredMatchday: 8,
   unfinalized: [] as number[],
@@ -305,5 +306,52 @@ describe("liveEditContext", () => {
       done: Object.fromEntries(all.map((md) => [`final:${md}`, at])),
     });
     expect((await liveEditContext()).unfinalized).toEqual([]);
+  });
+});
+
+describe("vorgezogenes Spiel (KONZEPT 2.5, 2.6)", () => {
+  // Spieltag 10: Verein 7 hat schon am 03.11. gespielt, das Fenster zu Spieltag 9 ist offen.
+  const early = {
+    ...fixtures[1]!,
+    openligaMatchId: 9,
+    matchday: 10,
+    homeTeamId: 1,
+    awayTeamId: 7,
+    kickoffUtc: "2026-11-03T19:30:00Z",
+    originalKickoffUtc: "2026-11-03T19:30:00Z",
+  };
+  const withEarly = {
+    ...ctx(WINDOW_9, finals8),
+    fixtures: [...fixtures, early],
+  };
+
+  it("lässt den Spieler weder kaufen noch verkaufen", async () => {
+    const doc = await withSquad();
+    await expect(
+      makeTransfer(
+        doc.userId,
+        { out: 15, in: 16, updatedAt: UPDATED },
+        withEarly,
+      ),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: "Dieser Spieler ist fixiert: Sein Spiel wurde vorgezogen.",
+    });
+  });
+
+  it("nennt im Erstkader, wer fixiert ist", async () => {
+    const doc = await saveDoc();
+    await expect(
+      buildInitialSquad(
+        doc.userId,
+        { players: SQUAD, updatedAt: UPDATED },
+        withEarly,
+      ),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: expect.stringContaining(
+        "Spieler 1: fixiert, das Spiel wurde vorgezogen.",
+      ),
+    });
   });
 });

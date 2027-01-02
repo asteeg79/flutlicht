@@ -42,6 +42,10 @@ export function shortReason(
       return ctx.missing !== undefined
         ? `fehlen ${mio(ctx.missing)}`
         : "Guthaben reicht nicht";
+    case "locked":
+      return "fixiert";
+    case "transfer-limit":
+      return "Limit erreicht";
     default:
       return v.message;
   }

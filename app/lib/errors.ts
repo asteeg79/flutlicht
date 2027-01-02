@@ -21,6 +21,13 @@ export class BadRequest extends ApiError {
   }
 }
 
+/** Keine gültige Session (mehr). */
+export class Unauthorized extends ApiError {
+  constructor() {
+    super(401, "Unauthorized");
+  }
+}
+
 export class NotFound extends ApiError {
   constructor(message = "Keine Daten") {
     super(404, message);

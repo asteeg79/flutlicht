@@ -76,6 +76,8 @@ export interface TransferContext {
   window: TransferWindow;
   /** Finale Spieltage, die der Tick noch nicht verbucht hat (`unfinalizedMatchdays`). */
   unfinalized: readonly number[];
+  /** Gesperrte Spieler (2.5). Im offenen Fenster nur die aus vorgezogenen Spielen. */
+  locked: ReadonlySet<number>;
   now: Date;
 }
 
@@ -124,12 +126,23 @@ export function transferViolation(
     window,
     players,
     unfinalized,
-  }: Pick<TransferContext, "window" | "players" | "unfinalized">,
+    locked,
+  }: Pick<TransferContext, "window" | "players" | "unfinalized" | "locked">,
 ): Violation | null {
   const blocked = tradeBlocker(state, window, unfinalized);
   if (blocked) return blocked;
   if (state.lineup === null) {
     return violation("no-squad", "Stelle zuerst deinen Erstkader auf.");
+  }
+  const { matchday } = window as OpenTransferWindow;
+  if (
+    state.transfers.filter((t) => t.matchday === matchday).length >=
+    RULES.maxTransfersPerMatchday
+  ) {
+    return violation(
+      "transfer-limit",
+      `Mehr als ${RULES.maxTransfersPerMatchday} Transfers sind an einem Spieltag nicht möglich.`,
+    );
   }
   if (!state.squad.includes(outId)) {
     return violation(
@@ -146,6 +159,14 @@ export function transferViolation(
   const pOut = players.get(outId);
   const pIn = players.get(inId);
   if (!pOut || !pIn) return violation("unknown-player", "Unbekannter Spieler.");
+  if (locked.has(outId) || locked.has(inId)) {
+    return violation(
+      "locked",
+      locked.has(inId)
+        ? "Dieser Spieler ist fixiert: Sein Spiel wurde vorgezogen."
+        : "Der abzugebende Spieler ist fixiert: Sein Spiel wurde vorgezogen.",
+    );
+  }
   if (pOut.position !== pIn.position) {
     return violation(
       "position",

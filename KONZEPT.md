@@ -117,6 +117,11 @@ Preisformel zusätzlich nach Punkten der Vorsaison, öffentliche Version (Abschn
   aktuelle Anstoßzeit laut `data/fixtures.json`. Liegt sie später als die in der Woche
   vor dem Spieltag von Sofascore gemeldete, gilt die frühere (`lockKickoffUtc`): Ein
   nach hinten verlegtes Spiel öffnet keine Sperre und kein Transferfenster wieder.
+- **Vorgezogene Spiele:** Läuft ein Spiel eines späteren Spieltags schon jetzt, sind die
+  Spieler beider Vereine ab dessen Sperre bis zur Finalisierung dieses Spieltags gesperrt,
+  auch für Transfers und im Erstkader. Ihre Punkte sind sonst bekannt, bevor sie zählen.
+- **Vereinswechsel:** Wer am Spieltag schon Punkte hat, bleibt gesperrt, auch wenn das
+  Spiel seines neuen Vereins noch kommt.
 - Ist ein Spieler gesperrt, darf er weder in die Startelf noch aus ihr heraus,
   nicht auf der Bank umsortiert werden und weder Kapitän werden noch aufhören, Kapitän zu sein.
 - Ungesperrte Spieler bleiben frei tauschbar, auch wenn andere schon gesperrt sind.
@@ -141,6 +146,8 @@ Preisformel zusätzlich nach Punkten der Vorsaison, öffentliche Version (Abschn
   (b) in Pausen, also wenn zwischen der Finalisierung von N und der ersten Sperre
   von N+1 **≥ 10 Tage** liegen (Länderspiel- und Winterpause, automatisch erkannt).
   Transfers in (a) und (b) zählen nicht und erhöhen auch nicht den Übertrag.
+- Mehr als 100 Transfers je Spieltag nimmt der Server nicht an, auch in (a) und (b)
+  (`RULES.maxTransfersPerMatchday`): Sonst wüchse das Dokument eines Managers unbegrenzt.
 
 ### 2.7 Guthaben & Kaderwert
 - Das **Startbudget** gilt für alle gleich (Berechnung in 4.2). Auch Nachzügler
@@ -389,7 +396,7 @@ die 5-Minuten-Prüfung selbst ist rein lokal.
 |---|---|---|
 | `round-events` | Di 10–14 Uhr zufällig, für den nächsten Spieltag | 1 |
 | `match-provisional` | Anpfiff + 135–155 Min. (zufällig). Ist das Spiel nicht `finished`: +15 Min., höchstens 3 Versuche | 2 (lineups, incidents) |
-| `match-final` | Finalisierungstag 08:00–10:00 Uhr zufällig, alle Spiele des Spieltags nacheinander | 2 × 9 |
+| `match-final` | Finalisierungstag 08:00–10:00 Uhr zufällig, alle Spiele des Spieltags nacheinander. Fehlt bei Sofascore der Abpfiff, wird das Spiel nicht gespeichert: am nächsten Tag noch einmal, höchstens 3 Versuche | 2 × 9 |
 | `squads` | Mo und Do 10–18 Uhr zufällig; im Transferfenster (Juli–Aug., Jan.) alle 2 Tage | 18 |
 | `backfill` | einmalig beim Start: bereits gespielte Spieltage, über 2–3 Tage verteilt | 2 × 9 × n |
 | `images` | einmalig + bei neuen Spielern; höchstens 60 pro Stunde | je 1 |

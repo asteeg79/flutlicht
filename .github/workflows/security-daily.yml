@@ -1,8 +1,8 @@
 name: Security-Tagesabgleich
 
 # Security-Agent, Phase 3 (Pilot): täglicher Abgleich gegen die Advisory-Feeds.
-# - OSV-Scanner prüft pnpm-lock.yaml, scraper/requirements-pi.txt (Pi) und
-#   scraper/requirements-ci.txt (CI) gegen OSV (enthält GHSA).
+# - OSV-Scanner prüft pnpm-lock.yaml, scraper/requirements-pi.txt und -build.txt (Pi)
+#   sowie scraper/requirements-ci.txt (CI) gegen OSV (enthält GHSA).
 # - CISA KEV markiert Lücken, die aktiv ausgenutzt werden; sie gelten als kritisch.
 # - endoflife.date prüft die Laufzeiten aus security/inventory.yml und Next.js.
 # Das Issue „Sicherheitslücken: offene Fristen“ (Label security-deadlines) hält den Stand
@@ -51,6 +51,7 @@ jobs:
           # requirements-*.txt werden nicht erkannt, daher der Parser vor dem Pfad.
           ./osv-scanner scan source --format json --output-file osv.json \
             --lockfile pnpm-lock.yaml --lockfile requirements.txt:scraper/requirements-pi.txt \
+            --lockfile requirements.txt:scraper/requirements-build.txt \
             --lockfile requirements.txt:scraper/requirements-ci.txt || [ $? -eq 1 ]
       - name: CISA KEV und endoflife.date laden
         run: |

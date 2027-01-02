@@ -21,11 +21,12 @@ function tooMany() {
 
 /**
  * Pfad ohne Prozent-Kodierung, wie ihn der Router liest: /api/auth/%72eset ist dieselbe
- * Route wie /api/auth/reset. Kaputte Kodierung beantwortet Next.js selbst mit 400.
+ * Route wie /api/auth/reset. Mehrfache Schrägstriche zählen als einer, falls der Router sie
+ * zusammenfasst. Kaputte Kodierung beantwortet Next.js selbst mit 400.
  */
 function decoded(pathname: string): string {
   try {
-    return decodeURIComponent(pathname);
+    return decodeURIComponent(pathname).replace(/\/{2,}/g, "/");
   } catch {
     return pathname;
   }

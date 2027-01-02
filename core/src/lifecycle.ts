@@ -53,7 +53,10 @@ export function moveToSeasonStart<
 
 export interface InitialSquadContext {
   players: readonly SquadCandidate[];
-  calendar: Pick<MatchdayCalendar, "firstMatchdayFor" | "started">;
+  calendar: Pick<
+    MatchdayCalendar,
+    "firstMatchdayFor" | "started" | "playerLock"
+  >;
   now: Date;
   startBudget: number;
   firstScoredMatchday: number;
@@ -91,6 +94,24 @@ export function applyInitialSquad<T extends ManagerStart>(
   if (picked.some((p) => p === undefined))
     return fail("unknown-player", "Unbekannter Spieler.");
   const squad = picked as SquadCandidate[];
+  // Ein vorgezogenes Spiel ab dem Startspieltag ist schon gelaufen: Seine Punkte sind bekannt.
+  const played = (p: SquadCandidate) => {
+    for (let md = firstMatchday; md <= RULES.matchdays; md++) {
+      const lock = ctx.calendar.playerLock(p, md);
+      if (lock !== null && ctx.now >= lock) return true;
+    }
+    return false;
+  };
+  const locked = squad.filter(played);
+  if (locked.length > 0)
+    return {
+      ok: false,
+      violations: locked.map((p) => ({
+        code: "locked",
+        message: "fixiert, das Spiel wurde vorgezogen.",
+        playerId: p.id,
+      })),
+    };
   const violations = validateSquad(squad, ctx.startBudget);
   if (violations.length > 0) return { ok: false, violations };
 

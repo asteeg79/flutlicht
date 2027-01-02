@@ -26,7 +26,7 @@ export default async function MarketPage({
     searchParams,
     liveEditContext(),
   ]);
-  const calendar = matchdayCalendar(ctx.fixtures, ctx.finals);
+  const calendar = matchdayCalendar(ctx.fixtures, ctx.finals, ctx.points);
   const w = calendar.transferWindow(ctx.now);
   const window: MarketWindow = w.open
     ? {
@@ -82,6 +82,7 @@ export default async function MarketPage({
       budget={gameData.season.startBudget}
       window={window}
       unfinalized={ctx.unfinalized}
+      locked={[...calendar.lockedPlayers(gameData.players, ctx.now)]}
       serverNow={ctx.now.toISOString()}
       initialPick={holen && w.open ? Number(holen) : null}
     />

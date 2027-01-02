@@ -246,6 +246,11 @@ function Fixiert() {
         tauschen, etwa wenn am Samstag eine Verletzung bekannt wird. Das Schloss
         am Spieler zeigt dir, wie lange er noch frei ist.
       </P>
+      <P>
+        Wird ein Spiel vorgezogen, sind die Spieler beider Vereine ab dann
+        fixiert, bis der Spieltag dieses Spiels abgerechnet ist. Auch kaufen und
+        verkaufen kannst du sie so lange nicht.
+      </P>
       <Tip>
         <b>Spionieren erlaubt, aber fair:</b> Die Aufstellungen der anderen
         siehst du Spieler für Spieler, sobald er fixiert ist. Vorher sieht

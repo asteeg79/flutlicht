@@ -41,21 +41,27 @@ async function listJson(dir: string, ext = ".json"): Promise<string[]> {
   return (await readdir(dir)).filter((f) => f.endsWith(ext)).sort(byCodeUnit);
 }
 
-const SofaSquad = z.object({
-  players: z.array(
-    z.object({
-      player: z.object({
-        id: z.int(),
-        name: z.string(),
-        shortName: z.string().optional(),
-        lastName: z.string().optional(),
-        position: z.string().optional(),
-        dateOfBirthTimestamp: z.number().optional(),
-        proposedMarketValueRaw: z.object({ value: z.number() }).optional(),
-      }),
-    }),
-  ),
+const SofaSquad = z.object({ players: z.array(z.unknown()) });
+
+const SofaPlayer = z.object({
+  player: z.object({
+    id: z.int(),
+    name: z.string(),
+    shortName: z.string().optional(),
+    lastName: z.string().optional(),
+    position: z.string().optional(),
+    /** Sekunden, 1900 bis 2100: Außerhalb davon gibt es kein lesbares Datum. */
+    dateOfBirthTimestamp: z
+      .number()
+      .min(-2_208_988_800)
+      .max(4_102_444_800)
+      .optional(),
+    proposedMarketValueRaw: z.object({ value: z.number() }).optional(),
+  }),
 });
+
+/** Mehr unlesbare Einträge in einem Kader heißen: Das Format hat sich geändert. */
+const MAX_BROKEN_PLAYERS = 3;
 
 /** Kader liegen gzip-komprimiert, sie sind der Großteil von raw/ (Entscheidung 2026-10-21). */
 const SQUAD_EXT = ".json.gz";
@@ -82,12 +88,23 @@ export async function readSquadSnapshots(
       JSON.parse(gunzipSync(contents[i]!).toString("utf8")),
     );
     const data = SofaSquad.parse(env.data);
+    let broken = 0;
     out.push({
       date,
       teamId: Number(file.slice(0, -SQUAD_EXT.length)),
       // Neu gemeldete Nachwuchsspieler kommen zunächst ohne Geburtsdatum (und ohne
       // Position und Marktwert). Sie zählen erst, wenn Sofascore sie vervollständigt.
-      players: data.players.flatMap(({ player: p }) => {
+      players: data.players.flatMap((entry, index) => {
+        const parsed = SofaPlayer.safeParse(entry);
+        // Ein einzelner kaputter Eintrag hält nicht die Pipeline an.
+        if (!parsed.success) {
+          if (++broken > MAX_BROKEN_PLAYERS) throw parsed.error;
+          warn(
+            `Kader ${date}/${file}: Eintrag ${index + 1} unlesbar, übersprungen`,
+          );
+          return [];
+        }
+        const p = parsed.data.player;
         if (p.dateOfBirthTimestamp === undefined) {
           warn(
             `Kader ${date}/${file}: Spieler ${p.id} (${p.name}) ohne Geburtsdatum, übersprungen`,

@@ -236,6 +236,14 @@ def test_fehlgeschlagene_jobs_werden_nach_drei_versuchen_aufgegeben(tmp_path):
     assert state["lastJob"] == {"key": "final:3", "at": gave_up, "outcome": "failed", "error": "HTTP 404 für u1"}
 
 
+def test_final_ohne_abpfiff_wird_am_naechsten_tag_wiederholt(tmp_path):
+    state = {"planned": {}, "done": {}}
+    now = at("2026-10-11 08:30")
+    record(state, Task("final:5", "match-final", matchday=5), now, "unfinished")
+    assert "final:5" not in state["done"]
+    assert datetime.fromisoformat(state["planned"]["final:5"]) == now + timedelta(days=1)
+
+
 def test_round_events_auch_nach_dem_anpfiff(tmp_path):
     assert "round:5" in keys(run_plan(at("2026-10-09 23:00"), MD5, tmp_path)[0])
 

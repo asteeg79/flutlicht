@@ -47,7 +47,7 @@ export async function updateLineup(
       const violations = diffLineupRespectsLocks(
         doc.lineup,
         input.lineup,
-        matchdayCalendar(ctx.fixtures, ctx.finals).lockedPlayers(
+        matchdayCalendar(ctx.fixtures, ctx.finals, ctx.points).lockedPlayers(
           squad,
           ctx.now,
         ),

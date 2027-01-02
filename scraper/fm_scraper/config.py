@@ -23,6 +23,12 @@ PAUSE_HOURS = 6
 NIGHT_HOURS = (0, 7)
 TIMEZONE = "Europe/Berlin"
 REQUEST_TIMEOUT_SECONDS = 30
+# Obergrenzen gegen kaputte oder böswillige Antworten: Der Pi hat wenig Speicher, und GitHub
+# nimmt Dateien über 100 MB nicht an. Spieldaten haben bisher höchstens 0,2 MB.
+MAX_RESPONSE_BYTES = 20 * 1024 * 1024
+MAX_UNPACKED_BYTES = 100 * 1024 * 1024
+MAX_RAW_FILE_CHARS = 20 * 1024 * 1024
+MAX_IMAGE_EDGE = 4096
 
 # Lebenszeichen an die eigene App (heartbeat.py), kein Sofascore-Abruf.
 HEARTBEAT_URL = "https://flutlicht.a-tec.dev/api/scraper/heartbeat"
