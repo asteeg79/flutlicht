@@ -1,6 +1,7 @@
 # Auswechseln: neuer Ablauf und Umsetzungsplan
 
-Stand 02.01.2027, mit Alex abgestimmt. **Noch nichts umgesetzt.** Ziel: live vor der ersten
+Stand 02.01.2027, mit Alex abgestimmt. **Umgesetzt am 02.01.2027**
+(Schritte 1–6, noch nicht live). Ziel: live vor der ersten
 Sperre von Spieltag 15 (Fr., 08.01.2027, 19:00 Uhr Berlin).
 
 ## 1 · Der neue Ablauf
