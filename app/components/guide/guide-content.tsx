@@ -166,10 +166,10 @@ function Start({ facts }: { facts: GuideFacts }) {
             <b>Kapitän bestimmen.</b> Seine Punkte zählen doppelt.
           </>,
           <>
-            <b>Aufs Handy holen.</b> Unter Optionen → „Flutlicht als App“ legst
-            du Flutlicht auf den Home-Bildschirm. Auf dem iPhone kommen nur so
-            Push-Nachrichten an, und die erinnern dich, bevor der Spieltag
-            losgeht.
+            <b>Aufs Handy holen.</b> Leg Flutlicht als App auf den
+            Home-Bildschirm, am besten gleich zu Beginn. Auf dem iPhone kommen
+            nur so Push-Nachrichten an, und die erinnern dich, bevor der
+            Spieltag losgeht.
           </>,
         ].map((step, i) => (
           <li key={i} className="flex gap-3">
@@ -180,6 +180,27 @@ function Start({ facts }: { facts: GuideFacts }) {
           </li>
         ))}
       </ol>
+      {/* Dieselben Wege wie in components/install-app.tsx, hier für beide Geräte. */}
+      <P>
+        <b>So installierst du die App:</b>
+      </P>
+      <List>
+        <Li>
+          <b>iPhone:</b> Flutlicht in Safari öffnen, unten auf das Menü und dann
+          auf „Teilen“ tippen (ältere iPhones: direkt auf das Teilen-Symbol).
+          „Zum Home-Bildschirm“ wählen, falls nötig erst „Mehr anzeigen“, dann
+          „Hinzufügen“.
+        </Li>
+        <Li>
+          <b>Android:</b> Flutlicht in Chrome öffnen und auf der Login-Seite auf
+          „App installieren“ tippen. Fehlt der Knopf: im Browsermenü ⋮ „App
+          installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.
+        </Li>
+        <Li>
+          Danach Flutlicht über das neue Symbol öffnen, anmelden und unter
+          Optionen die Push-Nachrichten einschalten.
+        </Li>
+      </List>
       <P>
         Deine Aufstellung gilt weiter, bis du sie änderst. Schaust du mal ein
         Wochenende nicht rein, spielt dein Team trotzdem.

@@ -23,6 +23,14 @@ test("Anleitung ohne Konto lesen: Login → Kapitel → Zurück schließt", asyn
   await expect(guide).toBeVisible();
   await guide.getByRole("button", { name: "Weiter: Startklar" }).click();
   await expect(page).toHaveURL(/anleitung=start$/);
+  // Installation für beide Geräte, auch ohne Konto lesbar.
+  await expect(page.getByText("So installierst du die App:")).toBeVisible();
+  await expect(page.getByText(/^iPhone: Flutlicht in Safari/)).toBeVisible();
+  await expect(page.getByText(/^Android: Flutlicht in Chrome/)).toBeVisible();
+  await page
+    .getByText("So installierst du die App:")
+    .evaluate((el) => el.scrollIntoView());
+  await page.screenshot({ path: "test-results/anleitung-installieren.png" });
   await guide.getByRole("button", { name: "Punkte", exact: true }).click();
   await expect(guide.getByRole("heading", { name: "Punkte" })).toBeVisible();
   // Kapitelwechsel ersetzen den Verlaufseintrag: ein Zurück schließt den Dialog.
