@@ -115,6 +115,18 @@ test("Admin erzeugt einen Einladungscode, ein neuer Manager registriert sich dam
   const code = (await invites.locator("code").first().textContent())!;
   expect(code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
 
+  // Nachricht an alle: erst der zweite Tipp sendet. Im Test hat niemand Push an.
+  const message = page.getByRole("region", { name: "Nachricht an alle" });
+  await expect(message.getByRole("button", { name: "Senden" })).toBeDisabled();
+  await message.getByLabel("Titel").fill("Neu ab Spieltag 15");
+  await message.getByLabel(/^Text/).fill("Bank prüfen bis Fr., 19 Uhr!");
+  await message.getByRole("button", { name: "Senden" }).click();
+  await expect(message.getByRole("status")).toBeHidden();
+  await message.getByRole("button", { name: "Wirklich an alle" }).click();
+  await expect(message.getByRole("status")).toContainText(
+    "Niemand wurde erreicht.",
+  );
+
   // Zuordnung und fehlende Werte starten zugeklappt und lassen sich öffnen.
   const values = page.getByRole("region", { name: "Fehlende Werte" });
   await expect(values.getByText("ohne Marktwert")).toBeHidden();

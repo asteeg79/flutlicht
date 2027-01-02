@@ -431,6 +431,61 @@ describe("raw/manual/ per Commit (KONZEPT 11)", () => {
   });
 });
 
+describe("Nachricht an alle", () => {
+  const device = (id: string) => ({
+    endpoint: `https://fcm.googleapis.com/fcm/send/${id}`,
+    keys: { p256dh: "p", auth: "a" },
+  });
+  const prefs = { reminder: false, daily: false, final: false, subs: false };
+  const uid = (c: string) => `${c.repeat(8)}-0000-4000-8000-000000000000`;
+  const message = { title: " Neu ", body: "Bank prüfen!" };
+
+  it("erreicht alle Geräte, meldet die übrigen Manager und räumt abgelaufene ab", async () => {
+    const subscriptions = [device("gut"), device("alt")];
+    const anna = await saveDoc({
+      userId: uid("a"),
+      displayName: "Anna",
+      push: { subscriptions, prefs },
+    });
+    const bert = await saveDoc({
+      userId: uid("b"),
+      displayName: "Bert",
+      push: { subscriptions: [device("alt")], prefs },
+    });
+    await saveDoc({ userId: uid("c"), displayName: "Cleo" });
+    const send = vi.fn(async (t: { endpoint: string }) =>
+      t.endpoint.endsWith("alt") ? ("expired" as const) : ("sent" as const),
+    );
+    expect(await admin.messageAll(message, NOW, send)).toEqual({
+      reached: ["Anna"],
+      missed: ["Bert", "Cleo"],
+    });
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(send).toHaveBeenCalledWith(device("gut"), {
+      title: "Neu",
+      body: "Bank prüfen!",
+      url: "/team",
+      tag: `message:${NOW.toISOString()}`,
+    });
+    const saved = await storage.loadManager(anna.userId);
+    expect(saved?.push?.subscriptions).toEqual([device("gut")]);
+    expect((await storage.loadManager(bert.userId))?.push).toBeUndefined();
+  });
+
+  it.each([
+    { ...message, title: "  " },
+    { ...message, body: "" },
+    { ...message, title: "x".repeat(51) },
+    { ...message, body: "x".repeat(181) },
+    { title: "Neu" },
+  ])("lehnt leere und zu lange Texte ab, ohne zu senden", async (raw) => {
+    const send = vi.fn(async () => "sent" as const);
+    await saveDoc({ push: { subscriptions: [device("gut")], prefs } });
+    await expect(admin.messageAll(raw, NOW, send)).rejects.toThrow();
+    expect(send).not.toHaveBeenCalled();
+  });
+});
+
 describe("withAdmin", () => {
   it("weist Nicht-Admins mit 403 ab", async () => {
     const player = await saveDoc();
@@ -439,6 +494,12 @@ describe("withAdmin", () => {
     }));
     vi.resetModules();
     const { GET } = await import("@/app/api/admin/invites/route");
+    const { POST } = await import("@/app/api/admin/message/route");
+    const message = new Request("http://x/api/admin/message", {
+      method: "POST",
+      body: JSON.stringify({ title: "Neu", body: "Bank prüfen!" }),
+    });
+    expect((await POST(message)).status).toBe(403);
     const res = await GET(new Request("http://x/api/admin/invites"));
     expect(res.status).toBe(403);
     await storage.saveManager({ ...player, role: "admin" });

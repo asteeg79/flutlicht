@@ -815,6 +815,7 @@ im WM-Tipp-Worker.
 |---|---|
 | Einladungscodes erzeugen/widerrufen | `league.json.enc` |
 | Reset-Code für Manager erzeugen | `league.json.enc`, 24 h gültig |
+| Nachricht an alle | Push mit freiem Titel (50 Zeichen) und Text (180) an alle Geräte; zeigt, wer erreicht wurde. Kein Speichern, keine eigene Push-Einstellung |
 | Spieler-Zuordnung klären | Liste aus `data/review/mapping.json` → Auswahl → `raw/manual/mapping.json` |
 | Fehlende Werte / Positionen setzen | `raw/manual/values.json`, `raw/manual/positions.json` |
 | Spieldaten von Hand nachtragen | Formular je Spiel (beide Kader, Felder aus 7.4) → `raw/manual/matches/{eventId}.json` |
